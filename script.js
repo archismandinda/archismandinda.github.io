@@ -1221,13 +1221,21 @@ function whileVisible(el, fn, every) {
     const on = !b.classList.contains('on');
     $$('.cp-chips button').forEach(x => { x.classList.toggle('on', on && x === b); x.setAttribute('aria-pressed', on && x === b); });
     if (!on) { prev.hidden = true; send.href = `mailto:${EMAIL}`; send.textContent = 'Email me ✉'; return; }
-    const m = MSG[b.dataset.msg];
+    showDraft(MSG[b.dataset.msg]);
+  });
+  function showDraft(m) {
     prev.hidden = false;
     prev.innerHTML = `<small>Subject</small><b></b><small>Message</small><p></p>`;
     $('b', prev).textContent = m.s;
     $('p', prev).textContent = m.b.trim();
     send.href = `mailto:${EMAIL}?subject=${encodeURIComponent(m.s)}&body=${encodeURIComponent(m.b)}`;
     send.textContent = 'Open this draft ✉';
+  }
+  // Other features (easter eggs) can hand the composer a ready-made draft
+  document.addEventListener('draft', e => {
+    $$('.cp-chips button').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', false); });
+    showDraft(e.detail);
+    $('.composer').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
   });
   const copy = $('#cp-copy');
   copy.addEventListener('click', async () => {
@@ -1235,4 +1243,350 @@ function whileVisible(el, fn, every) {
     catch (e) { copy.textContent = EMAIL; }
     setTimeout(() => { copy.textContent = 'Copy email address'; }, 2200);
   });
+}
+
+/* ---------- easter eggs: 5 secrets ---------- */
+{
+  const EMAIL = 'archismandinda@gmail.com';
+  const store = {
+    get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
+    set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+  };
+
+  // Toasts (queued so two never overlap)
+  const toastEl = document.createElement('div');
+  toastEl.className = 'egg-toast'; toastEl.setAttribute('role', 'status');
+  document.body.appendChild(toastEl);
+  const queue = [];
+  let busy = false;
+  function toast(html, ms = 3400) { queue.push([html, ms]); if (!busy) nextToast(); }
+  function nextToast() {
+    const item = queue.shift();
+    if (!item) { busy = false; return; }
+    busy = true;
+    toastEl.innerHTML = item[0];
+    toastEl.classList.add('show');
+    setTimeout(() => { toastEl.classList.remove('show'); setTimeout(nextToast, 300); }, item[1]);
+  }
+  toastEl.addEventListener('click', () => toastEl.classList.remove('show'));
+
+  // Secrets counter
+  const EGGS = { tab: 'Your tab misses you', cancel: 'Clean exit', combo: 'Top gifter', prd: 'PM mode', offline: 'Offline mode' };
+  const found = new Set(store.get('ad-eggs', []));
+  const eggN = $('#egg-n');
+  const renderEggs = () => { eggN.textContent = found.size; $('.secrets').classList.toggle('all', found.size === 5); };
+  renderEggs();
+  function foundEgg(id) {
+    if (found.has(id)) return;
+    found.add(id); store.set('ad-eggs', [...found]); renderEggs();
+    toast(`🥚 Secret found: <b>${EGGS[id]}</b> · ${found.size}/5`);
+    if (found.size === 5) toast('🥚 All 5 secrets found. You’re thorough. I like that in a teammate.', 4200);
+  }
+
+  console.log('%cYou opened DevTools. You’re my kind of user. 👋', 'font: 900 16px system-ui; color: #c6ff3d; background: #07060b; padding: 6px 10px; border-radius: 6px');
+  console.log('%cType “prd” anywhere on the page (or ↑↑↓↓←→←→BA) to see how this page was designed. 4 more secrets are hiding.', 'font: 600 12px system-ui; color: #ff2e93');
+
+  /* 1. Your tab misses you */
+  const fav = $('#fav'), favA = fav.href;
+  const favB = favA.replace('%3C/svg%3E', "%3Ccircle cx='52' cy='12' r='12' fill='%23ff2d55'/%3E%3C/svg%3E");
+  const title = document.title;
+  const today = new Date().toISOString().slice(0, 10);
+  const days = store.get('ad-days', []);
+  if (!days.includes(today)) { days.push(today); store.set('ad-days', days.slice(-60)); }
+  let leftAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      leftAt = Date.now();
+      document.title = '(1) New gift from Archisman 🎁';
+      fav.href = favB;
+      return;
+    }
+    document.title = title; fav.href = favA;
+    if (Date.now() - leftAt < 2000) return;
+    toast(days.length > 1
+      ? `🔥 <b>D${days.length} retained user.</b> You’re my best cohort.`
+      : '👋 <b>Welcome back.</b> D1 retention: 100%.');
+    foundEgg('tab');
+  });
+
+  /* 2. Cancel this portfolio */
+  const OFFERS = {
+    seen: { h: 'Take the 1-page version?', p: 'Everything on this page, on one page. A 30-second skim.', btn: '<a class="btn" href="Archisman_Dinda_Resume.pdf" download>Get the 1-page résumé</a>' },
+    hiring: { h: 'Pause instead?', p: 'Not hiring right now? No problem. Get a calendar reminder to check back in 30 days.', btn: '<button class="btn" data-ics>Remind me in 30 days</button>' },
+    coffee: { h: 'Talk to a human?', p: 'Skip the scrolling. Coffee’s on me.', btn: '<button class="btn" data-coffee>Draft a coffee chat</button>' }
+  };
+  const cx = document.createElement('div');
+  cx.className = 'cxd'; cx.hidden = true;
+  cx.setAttribute('role', 'dialog'); cx.setAttribute('aria-modal', 'true'); cx.setAttribute('aria-label', 'Cancel subscription');
+  document.body.appendChild(cx);
+  let lastFocus = null;
+  function cxStep(n, reason) {
+    const html = {
+      1: `<p class="cxd-k">Step 1 of 3</p><h3>Why are you leaving?</h3><p>One tap. It helps me get better.</p>
+          <div class="cxd-opts"><button data-r="seen">👀 Seen enough</button><button data-r="hiring">🙅 Not hiring right now</button><button data-r="coffee">☕ Need a coffee first</button></div>`,
+      2: reason && `<p class="cxd-k">Step 2 of 3</p><h3>${OFFERS[reason].h}</h3><p>${OFFERS[reason].p}</p>
+          <div class="hero-cta">${OFFERS[reason].btn}</div><button class="link" data-step="3">Continue to cancel</button>`,
+      3: `<p class="cxd-k">Step 3 of 3</p><h3>Before you go</h3>
+          <ul class="cxd-lose"><li>7 working prototypes</li><li>${found.size} of 5 secrets found</li><li>0 dark patterns, including this one</li></ul>
+          <div class="hero-cta"><button class="btn" data-keep>Keep my subscription</button><button class="btn ghost" data-churn>Yes, cancel</button></div>`
+    }[n];
+    cx.innerHTML = `<div class="cxd-card"><button class="cxd-x" data-x aria-label="Close">×</button>${html}</div>`;
+    $('button:not(.cxd-x), a', cx)?.focus();
+  }
+  const closeCx = () => { cx.hidden = true; lastFocus?.focus(); };
+  $('#cancel-open').addEventListener('click', e => { lastFocus = e.currentTarget; cx.hidden = false; cxStep(1); });
+  cx.addEventListener('click', e => {
+    const t = e.target;
+    if (t === cx || t.closest('[data-x]')) return closeCx();
+    const r = t.closest('[data-r]'); if (r) return cxStep(2, r.dataset.r);
+    if (t.closest('[data-step]')) return cxStep(3);
+    if (t.closest('[data-keep]')) { closeCx(); return toast('💚 <b>You’re still in.</b> Your plan is unchanged.'); }
+    if (t.closest('[data-coffee]')) { closeCx(); return document.dispatchEvent(new CustomEvent('draft', { detail: { s: 'Coffee chat?', b: 'Hi Archisman,\n\nI almost cancelled your portfolio, but coffee sounds better. When works for you?\n\n' } })); }
+    if (t.closest('[data-ics]')) { ics(); closeCx(); return toast('📅 <b>Paused.</b> See you in 30 days.'); }
+    if (t.closest('[data-churn]')) { cx.hidden = true; churn(); }
+  });
+  function ics() {
+    const d = new Date(Date.now() + 30 * 864e5), p = n => String(n).padStart(2, '0');
+    const day = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
+    const now = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    const url = location.origin + location.pathname;
+    const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//portfolio//reminder//EN', 'BEGIN:VEVENT',
+      `UID:${Date.now()}@portfolio`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${day}`,
+      'SUMMARY:Check back in with Archisman Dinda (PM)', `DESCRIPTION:${url}`, `URL:${url}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' }));
+    a.download = 'check-in-with-archisman.ics';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  let churned = [], churnEl = null;
+  function churn() {
+    const sel = '.hero .kicker, .hero h1 .line, .hero-sub, .hero-cta > *, .sticker, .spin-badge, .band, .intro > *, .case-text > *, .case-text dt, .case-text dd, .phone, .console, .try, .origin > *, .how h2, .how-grid > div, .timeline h2, .timeline li, .mega, .composer > *, .socials, .secrets, .copy, .disclaimer';
+    const all = $$(sel).filter(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width; });
+    churned = all.filter(el => !all.some(o => o !== el && o.contains(el)));
+    churned.forEach(el => {
+      el.style.setProperty('--dd', (Math.random() * 0.9).toFixed(2) + 's');
+      el.style.setProperty('--dx', (40 + Math.random() * 120).toFixed(0) + 'px');
+      el.style.setProperty('--dy', (-30 - Math.random() * 120).toFixed(0) + 'px');
+      el.style.setProperty('--dr', (Math.random() * 30 - 15).toFixed(0) + 'deg');
+      el.classList.remove('undust'); el.classList.add('dust');
+    });
+    document.documentElement.classList.add('churned');
+    churnEl = document.createElement('div');
+    churnEl.className = 'churn';
+    churnEl.innerHTML = `<div><p class="churn-h">Churned. 👋</p>
+      <p>Cancelled cleanly: one reason, one matched offer, no guilt trip. The same principles behind the cancellation journey I redesigned at Sony (−5% churn, −10% support tickets).</p>
+      <button class="btn" data-undo>↺ Undo</button><small>or press Esc</small></div>`;
+    document.body.appendChild(churnEl);
+    setTimeout(() => $('[data-undo]', churnEl)?.focus(), 1300);
+    churnEl.addEventListener('click', e => { if (e.target.closest('[data-undo]')) undo(); });
+    foundEgg('cancel');
+  }
+  function undo() {
+    if (!churnEl) return;
+    churned.forEach(el => { el.classList.remove('dust'); el.classList.add('undust'); setTimeout(() => el.classList.remove('undust'), 900); });
+    churnEl.remove(); churnEl = null;
+    document.documentElement.classList.remove('churned');
+    toast('🎉 <b>Welcome back.</b> Resubscribed. That was the easy part.');
+  }
+
+  /* 3. Gift combo on "Let's talk" */
+  const mega = $('.mega'), hint = $('.mega-hint');
+  const giftLayer = document.createElement('div');
+  giftLayer.className = 'gift-layer'; giftLayer.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(giftLayer);
+  const comboEl = document.createElement('span');
+  comboEl.className = 'combo-badge'; comboEl.setAttribute('aria-live', 'polite');
+  mega.after(comboEl);
+  let combo = 0, comboT, lionDone = false;
+  mega.addEventListener('click', e => {
+    combo++;
+    clearTimeout(comboT);
+    comboT = setTimeout(() => { combo = 0; comboEl.classList.remove('show'); }, 1300);
+    comboEl.textContent = `x${combo} COMBO`;
+    comboEl.classList.add('show');
+    comboEl.classList.remove('bump'); void comboEl.offsetWidth; comboEl.classList.add('bump');
+    hint?.remove();
+    if (!calm) {
+      const g = document.createElement('span');
+      g.textContent = combo < 20 ? '🌹' : combo < 50 ? (Math.random() < .5 ? '🚀' : '💎') : '🦁';
+      g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
+      g.style.setProperty('--gx', (Math.random() * 120 - 60).toFixed(0) + 'px');
+      g.addEventListener('animationend', () => g.remove());
+      giftLayer.appendChild(g);
+      while (giftLayer.children.length > 40) giftLayer.firstChild.remove();
+    }
+    if (combo === 10) foundEgg('combo');
+    if (combo === 50 && !lionDone) { lionDone = true; lion(); }
+  });
+  function lion() {
+    const l = document.createElement('div');
+    l.className = 'lion'; l.setAttribute('aria-hidden', 'true');
+    l.innerHTML = '<span>🦁</span><p>👑 TOP GIFTER: YOU</p>';
+    document.body.appendChild(l);
+    setTimeout(() => l.remove(), 1800);
+    const c = document.createElement('button');
+    c.className = 'btn cashout'; c.textContent = 'Cash out 💸';
+    c.addEventListener('click', () => { c.remove(); document.dispatchEvent(new CustomEvent('draft', { detail: { s: 'I just sent you a Lion 🦁', b: 'Hi Archisman,\n\nTop gifter here (50x combo on your portfolio). Let’s talk about \n\n' } })); });
+    setTimeout(() => comboEl.after(c), 1600);
+  }
+
+  /* 4. PM Mode: type "prd", ↑↑↓↓←→←→BA, or tap the logo 5 times */
+  const sess = { t0: Date.now(), depth: 0, clicks: [], proto: 0, seen: new Set() };
+  addEventListener('scroll', () => {
+    const d = (scrollY + innerHeight) / document.documentElement.scrollHeight;
+    if (d > sess.depth) sess.depth = d;
+  }, { passive: true });
+  document.addEventListener('pointerdown', e => {
+    if (e.target.closest('.hud, .pin, .pin-note')) return;
+    sess.clicks.push([e.pageX, e.pageY]);
+    if (sess.clicks.length > 400) sess.clicks.shift();
+    if (e.target.closest('.phone, .console')) sess.proto++;
+  });
+  const seenIo = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) sess.seen.add(e.target.id); }), { threshold: 0.35 });
+  $$('.case').forEach(c => seenIo.observe(c));
+
+  const NOTES = [
+    ['.hero .rot-wrap', 'One sentence, five verbs. Each is a behaviour one of my products was built to drive: tap, swipe, gift, share, binge.'],
+    ['.intro h2', 'The page has one job: turn a 6-second skim into a session. So the work is something you use, not something you read.'],
+    ['#sony .try', 'Prototypes demo themselves once, then hand over on your first touch. Nobody knows a mockup is tappable until they see a tap.'],
+    ['.tray-btn', 'A completion loop: a badge for every finished flow, the same mechanic as creator badges at TakaTak. Collecting all 7 unlocks the ask.'],
+    ['.timeline h2', 'Every row goes somewhere. A hover arrow that does nothing is a broken promise, and this one was, until a user pointed it out.'],
+    ['.composer .cp-h', 'A blank email is friction. Four chips remove the “what do I even write” moment.'],
+    ['#cancel-open', 'An honest cancellation flow, applied to this page: ask why, make a matched offer, then let people leave cleanly.'],
+    ['.secrets', 'What I cut: a skills bar chart, a “passionate about” paragraph, and scroll-jacking. People hate having their scroll taken over.']
+  ];
+  let pm = null;
+  const isFixed = el => { for (; el && el !== document.body; el = el.parentElement) if (getComputedStyle(el).position === 'fixed') return true; return false; };
+  function placePins() {
+    if (!pm) return;
+    pm.pins.forEach(({ el, pin, note }) => {
+      // pin at the end of the text itself, not the (often full-width) box
+      const rg = document.createRange(); rg.selectNodeContents(el);
+      const tr = rg.getBoundingClientRect(), r = tr.width ? tr : el.getBoundingClientRect(), fx = isFixed(el);
+      pin.style.position = note.style.position = fx ? 'fixed' : 'absolute';
+      const x = Math.min(r.right + (fx ? 0 : scrollX), (fx ? innerWidth : document.documentElement.clientWidth) - 30) - 6;
+      const y = r.top + (fx ? 0 : scrollY) - 12;
+      pin.style.left = x + 'px'; pin.style.top = y + 'px';
+      note.style.left = Math.max(8, Math.min(x - 250, innerWidth - 300)) + 'px'; note.style.top = (y + 36) + 'px';
+    });
+  }
+  function enterPM() {
+    if (pm) return;
+    document.body.classList.add('pm');
+    $('.tray')?.classList.add('show');
+    const hud = document.createElement('aside');
+    hud.className = 'hud';
+    hud.innerHTML = `<p class="hud-h">PM MODE <span>your session</span></p>
+      <dl><dt>Time on page</dt><dd data-k="time"></dd><dt>Deepest scroll</dt><dd data-k="depth"></dd><dt>Clicks</dt><dd data-k="clicks"></dd><dt>Case studies seen</dt><dd data-k="seen"></dd><dt>Prototype taps</dt><dd data-k="proto"></dd></dl>
+      <div class="hud-b"><button data-h="heat">Heatmap</button><button data-h="ab">A/B: variant B</button><button data-h="exit">Exit · Esc</button></div>
+      <small>Measured in your browser. Nothing is sent anywhere.</small>`;
+    document.body.appendChild(hud);
+    const pins = NOTES.map(([sel, text], i) => {
+      const el = $(sel); if (!el) return null;
+      const pin = document.createElement('button');
+      pin.className = 'pin'; pin.textContent = i + 1; pin.setAttribute('aria-label', `Design note ${i + 1}`); pin.setAttribute('aria-expanded', 'false');
+      const note = document.createElement('div');
+      note.className = 'pin-note'; note.hidden = true; note.textContent = text;
+      pin.addEventListener('click', () => { const open = note.hidden; pm.pins.forEach(p => { p.note.hidden = true; p.pin.setAttribute('aria-expanded', 'false'); }); note.hidden = !open; pin.setAttribute('aria-expanded', open); });
+      document.body.append(pin, note);
+      return { el, pin, note };
+    }).filter(Boolean);
+    pm = { hud, pins, heat: null };
+    const tick = () => {
+      const s = Math.round((Date.now() - sess.t0) / 1000);
+      sess.depth = Math.max(sess.depth, (scrollY + innerHeight) / document.documentElement.scrollHeight);
+      const v = { time: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, depth: Math.round(Math.min(sess.depth, 1) * 100) + '%', clicks: sess.clicks.length, seen: `${sess.seen.size}/7`, proto: sess.proto };
+      $$('dd', hud).forEach(d => { d.textContent = v[d.dataset.k]; });
+      placePins();
+    };
+    tick();
+    pm.timer = setInterval(tick, 500);
+    hud.addEventListener('click', e => {
+      const k = e.target.closest('[data-h]')?.dataset.h;
+      if (k === 'exit') exitPM();
+      if (k === 'ab') { const on = document.body.classList.toggle('variant-b'); e.target.textContent = on ? 'Back to variant A' : 'A/B: variant B'; banner(on); }
+      if (k === 'heat') heat(e.target);
+    });
+    addEventListener('resize', placePins);
+    toast('📝 <b>PM mode.</b> Tap the numbered pins for the thinking behind this page.', 3800);
+    foundEgg('prd');
+  }
+  function banner(on) {
+    $('.vb-banner')?.remove();
+    if (!on) return;
+    const b = document.createElement('div');
+    b.className = 'vb-banner';
+    b.textContent = 'Variant B · the “safe” portfolio. Would you have scrolled this far?';
+    document.body.appendChild(b);
+  }
+  function heat(btn) {
+    if (pm.heat) { pm.heat.remove(); pm.heat = null; btn.textContent = 'Heatmap'; return; }
+    const h = document.createElement('div');
+    h.className = 'heat'; h.setAttribute('aria-hidden', 'true');
+    h.style.height = document.documentElement.scrollHeight + 'px';
+    h.innerHTML = sess.clicks.map(([x, y]) => `<i style="left:${x}px;top:${y}px"></i>`).join('');
+    document.body.appendChild(h);
+    pm.heat = h;
+    btn.textContent = sess.clicks.length ? 'Hide heatmap' : 'No clicks yet';
+  }
+  function exitPM() {
+    if (!pm) return;
+    clearInterval(pm.timer);
+    pm.hud.remove(); pm.heat?.remove();
+    pm.pins.forEach(p => { p.pin.remove(); p.note.remove(); });
+    document.body.classList.remove('pm', 'variant-b');
+    banner(false);
+    removeEventListener('resize', placePins);
+    pm = null;
+  }
+  const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
+  let keys = [];
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if (churnEl) undo(); else if (!cx.hidden) closeCx(); else exitPM(); return; }
+    if (e.target.closest?.('input, textarea, [contenteditable]') || e.metaKey || e.ctrlKey) return;
+    keys = [...keys, e.key.toLowerCase()].slice(-10);
+    if (keys.slice(-3).join('') === 'prd' || keys.join() === KONAMI.join()) { keys = []; pm ? exitPM() : enterPM(); }
+  });
+  let logoTaps = 0, logoT;
+  $('.logo').addEventListener('click', () => {
+    logoTaps++; clearTimeout(logoT);
+    logoT = setTimeout(() => { logoTaps = 0; }, 1500);
+    if (logoTaps === 5) { logoTaps = 0; enterPM(); }
+  });
+
+  /* 5. Offline? TripCash mode */
+  const RATES = { EUR: 92.8, THB: 2.55, JPY: 0.57, USD: 85.6 };
+  let bp = null;
+  function boarding(why) {
+    if (bp) return;
+    bp = document.createElement('div');
+    bp.className = 'bp'; bp.setAttribute('role', 'dialog'); bp.setAttribute('aria-label', 'Offline converter');
+    bp.innerHTML = `<button class="bp-x" aria-label="Close">×</button>
+      <div class="bp-top"><span>BOARDING PASS</span><span class="bp-off">✈︎ OFFLINE</span></div>
+      <div class="bp-route"><b>BLR</b><i>✈</i><b>LIS</b></div>
+      <p class="bp-h">${why === 'offline' ? 'You’re offline. So is TripCash, by design.' : 'No signal? TripCash doesn’t need it.'}</p>
+      <div class="bp-conv"><input id="bp-amt" inputmode="decimal" value="12" aria-label="Amount"><select id="bp-cur" aria-label="Currency">${Object.keys(RATES).map(c => `<option>${c}</option>`).join('')}</select><span>=</span><b id="bp-inr"></b></div>
+      <div class="bp-split"><span>Split this flight snack</span><button data-p="-1" aria-label="Fewer people">−</button><b id="bp-n">2</b><button data-p="1" aria-label="More people">+</button><em id="bp-each"></em></div>
+      <div class="bp-foot"><small>Rates baked into this page · illustrative</small><a href="https://tripcash.app" target="_blank" rel="noopener">Try the real app ↗</a></div>`;
+    document.body.appendChild(bp);
+    let n = 2;
+    const calc = () => {
+      const v = (parseFloat($('#bp-amt', bp).value) || 0) * RATES[$('#bp-cur', bp).value];
+      $('#bp-inr', bp).textContent = '₹' + fmt(v);
+      $('#bp-n', bp).textContent = n;
+      $('#bp-each', bp).textContent = `₹${fmt(v / n)} each`;
+    };
+    calc();
+    bp.addEventListener('input', calc);
+    bp.addEventListener('click', e => {
+      const p = e.target.closest('[data-p]');
+      if (p) { n = Math.max(1, Math.min(9, n + +p.dataset.p)); calc(); }
+      if (e.target.closest('.bp-x')) { bp.remove(); bp = null; }
+    });
+    foundEgg('offline');
+  }
+  addEventListener('offline', () => boarding('offline'));
+  addEventListener('online', () => { if (bp) toast('📶 <b>Back online.</b> The converter never noticed.'); });
+  $('#tc-offline').addEventListener('click', () => boarding('tap'));
 }
