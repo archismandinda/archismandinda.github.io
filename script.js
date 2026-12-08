@@ -1,6 +1,10 @@
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const fmt = n => n.toLocaleString('en-IN');
+const fmt = n => Math.round(n).toLocaleString('en-IN');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+/* ---------- page-level effects ---------- */
 
 // Hero word rotator
 const words = ['tap', 'swipe', 'gift', 'share', 'come back to'];
@@ -8,189 +12,605 @@ const rot = $('.rotator');
 let wi = 0;
 setInterval(() => {
   rot.classList.add('out');
-  setTimeout(() => {
-    wi = (wi + 1) % words.length;
-    rot.textContent = words[wi];
-    rot.classList.remove('out');
-  }, 250);
-}, 2000);
+  setTimeout(() => { wi = (wi + 1) % words.length; rot.textContent = words[wi]; rot.classList.remove('out'); }, 260);
+}, 2200);
 
-// Seamless marquee: duplicate the items once
-const track = $('.marquee-track');
-track.innerHTML += track.innerHTML;
+// Seamless marquee bands
+$$('.band-track').forEach(t => { t.innerHTML += t.innerHTML; });
 
-// Scroll progress bar
+// Scroll progress
 const bar = $('.progress');
 addEventListener('scroll', () => {
-  const max = document.documentElement.scrollHeight - innerHeight;
-  bar.style.transform = `scaleX(${scrollY / max})`;
+  bar.style.transform = `scaleX(${scrollY / (document.documentElement.scrollHeight - innerHeight)})`;
 }, { passive: true });
 
-// Reveal sections and count up metrics as they enter view
+// Reveal + count-up
 function countUp(el) {
-  const to = +el.dataset.to, suffix = el.dataset.suffix || '';
-  const start = performance.now(), dur = 1200;
+  const to = +el.dataset.to, suffix = el.dataset.suffix || '', t0 = performance.now();
   const step = t => {
-    const p = Math.min((t - start) / dur, 1);
+    const p = Math.min((t - t0) / 1300, 1);
     el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))) + suffix;
     if (p < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
-const io = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add('in');
-    $$('.count', e.target).forEach(countUp);
-    io.unobserve(e.target);
-  });
-}, { threshold: 0.15 });
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in');
+  $$('.count', e.target).forEach(countUp);
+  io.unobserve(e.target);
+}), { threshold: 0.12 });
 $$('.reveal').forEach(el => io.observe(el));
 
-// Confetti-style burst inside a phone
-function burst(container, emojis, x, y, n = 14) {
+// Custom cursor, magnetic buttons, sticker parallax, phone tilt (desktop only)
+if (fine) {
+  const cur = $('.cursor');
+  addEventListener('mousemove', e => {
+    cur.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+    cur.style.opacity = 1;
+    const t = e.target;
+    cur.classList.toggle('small', !!t.closest('.phone'));
+    cur.classList.toggle('big', !t.closest('.phone') && !!t.closest('a, button'));
+  });
+
+  $$('.magnetic').forEach(b => {
+    b.addEventListener('mousemove', e => {
+      const r = b.getBoundingClientRect();
+      b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px, ${(e.clientY - r.top - r.height / 2) * .35}px)`;
+    });
+    b.addEventListener('mouseleave', () => { b.style.transform = ''; });
+  });
+
+  const hero = $('.hero');
+  hero.addEventListener('mousemove', e => {
+    const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+    $$('.sticker', hero).forEach(s => {
+      const d = parseFloat(s.style.getPropertyValue('--d'));
+      s.style.setProperty('--px', `${x * d * -40}px`);
+      s.style.setProperty('--py', `${y * d * -40}px`);
+    });
+  });
+
+  if (matchMedia('(min-width: 901px)').matches) {
+    $$('.phone-wrap').forEach(w => {
+      const ph = $('.phone', w);
+      w.addEventListener('mousemove', e => {
+        const r = w.getBoundingClientRect();
+        ph.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - .5) * 14}deg`);
+        ph.style.setProperty('--rx', `${-((e.clientY - r.top) / r.height - .5) * 10}deg`);
+      });
+      w.addEventListener('mouseleave', () => { ph.style.removeProperty('--ry'); ph.style.removeProperty('--rx'); });
+    });
+  }
+}
+
+/* ---------- shared prototype helpers ---------- */
+
+function burst(container, emojis, x, y, n = 16) {
   for (let i = 0; i < n; i++) {
     const p = document.createElement('span');
     p.className = 'particle';
     p.textContent = emojis[i % emojis.length];
-    p.style.left = x + 'px';
-    p.style.top = y + 'px';
-    const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 90;
+    p.style.left = x + 'px'; p.style.top = y + 'px';
+    const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 100;
     p.style.setProperty('--dx', Math.cos(a) * d + 'px');
-    p.style.setProperty('--dy', Math.sin(a) * d - 40 + 'px');
+    p.style.setProperty('--dy', Math.sin(a) * d - 50 + 'px');
     p.style.setProperty('--r', (Math.random() * 360 - 180) + 'deg');
     container.appendChild(p);
-    setTimeout(() => p.remove(), 1000);
+    setTimeout(() => p.remove(), 1100);
   }
 }
 
-// 01 Challenge: follow + join
-const follow = $('#ch-follow');
-follow.addEventListener('click', () => {
-  const on = follow.classList.toggle('on');
-  follow.textContent = on ? 'Following' : 'Follow';
-});
-let entries = 48210;
-const join = $('#ch-join'), chBurst = $('#ch-burst');
-join.addEventListener('click', () => {
-  if (join.classList.contains('done')) return;
-  entries++;
-  $('#ch-count').textContent = fmt(entries);
-  join.classList.add('done');
-  join.textContent = '✓ You’re in. Entry #' + fmt(entries);
-  burst(chBurst, ['🎉', '✨', '🔥', '💃'], 139, 470, 18);
-});
-
-// 02 Gifting: send gifts, total ticks up
-let gifted = 1240;
-const stage = $('#gift-stage'), total = $('#gift-total');
-$$('.gift-tray button').forEach(b => b.addEventListener('click', () => {
-  const g = document.createElement('span');
-  g.className = 'fly';
-  g.textContent = b.dataset.gift;
-  g.style.left = (30 + Math.random() * 50) + '%';
-  g.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
-  stage.appendChild(g);
-  setTimeout(() => g.remove(), 1600);
-  gifted += +b.dataset.cost;
-  total.textContent = fmt(gifted);
-  total.parentElement.classList.remove('bump');
-  void total.parentElement.offsetWidth;
-  total.parentElement.classList.add('bump');
-}));
-
-// 03 Comments: like, reply in threads, profiles, video reply, report
-const list = $('#cm-list'), form = $('#cm-form'), input = $('#cm-text');
-const profile = $('#cm-profile'), vcam = $('#cm-cam');
-let replyTo = null;
-const updateCount = () => { $('#cm-count').textContent = $$('#cm-list > li:not(.reported)').length + $$('.cm-thread li').length; };
-list.addEventListener('click', e => {
-  const t = e.target, li = t.closest('#cm-list > li');
-  const like = t.closest('.like');
-  if (like) {
-    const n = $('span', like), on = like.classList.toggle('on');
-    n.textContent = +n.textContent + (on ? 1 : -1);
-    like.firstChild.textContent = on ? '♥ ' : '♡ ';
-  } else if (t.closest('.cm-reply')) {
-    replyTo = li;
-    input.placeholder = 'Reply to @' + li.dataset.user + '…';
-    input.focus();
-  } else if (t.closest('.cm-user')) {
-    const u = t.closest('li').dataset.user || 'you';
-    $('#pf-name').textContent = '@' + u;
-    $('#pf-av').textContent = u[0].toUpperCase();
-    profile.hidden = false;
-  } else if (t.closest('.cm-video')) {
-    $('#vr-user').textContent = '@' + li.dataset.user;
-    $('#vr-text').textContent = $('.cm-body > p', li).textContent;
-    vcam.hidden = false;
-  } else if (t.closest('.cm-report')) {
-    li.classList.add('reported');
-    li.innerHTML = '<p class="reported-msg">🚩 Reported. You won’t see comments from this account.</p>';
-    updateCount();
+// Generic follow pills
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-follow]');
+  if (f) {
+    const on = f.classList.toggle('on');
+    f.textContent = on ? '✓ Following' : '+ Follow';
   }
-});
-form.addEventListener('submit', e => {
-  e.preventDefault();
-  const text = input.value.trim();
-  if (!text) return;
-  const li = document.createElement('li');
-  li.dataset.user = 'you';
-  li.innerHTML = '<span class="avatar">Y</span><div class="cm-body"><button class="cm-user">you</button><p></p></div><button class="like">♡ <span>0</span></button>';
-  $('p', li).textContent = text;
-  (replyTo ? $('.cm-thread', replyTo) : list).appendChild(li);
-  li.scrollIntoView({ block: 'nearest' });
-  replyTo = null;
-  input.placeholder = 'Add a comment…';
-  input.value = '';
-  updateCount();
-});
-$('#pf-follow').addEventListener('click', e => {
-  const on = e.target.classList.toggle('on');
-  e.target.textContent = on ? 'Following' : 'Follow';
-});
-$$('.cm-overlay .cm-close').forEach(b => b.addEventListener('click', () => {
-  b.closest('.cm-overlay').hidden = true;
-  $('#pf-follow').classList.remove('on'); $('#pf-follow').textContent = 'Follow';
-  $('#vr-rec').classList.remove('on'); $('#vr-hint').textContent = 'Tap to record your video reply';
-}));
-$('#vr-rec').addEventListener('click', e => {
-  const on = e.target.classList.toggle('on');
-  $('#vr-hint').textContent = on ? '● Recording…' : 'Posted. The comment is now a video. ✨';
+  const c = e.target.closest('[data-close]');
+  if (c) c.closest('.overlay').hidden = true;
 });
 
-// 04 Audio: browse → camera → record
-const browse = $('#au-browse'), cam = $('#au-cam'), rec = $('#au-rec'), hint = $('#au-hint');
-$('#au-use').addEventListener('click', () => { browse.hidden = true; cam.hidden = false; });
-$('#au-back').addEventListener('click', () => {
-  cam.hidden = true; browse.hidden = false;
-  rec.classList.remove('on'); hint.textContent = 'Tap to record';
-});
-rec.addEventListener('click', () => {
-  const on = rec.classList.toggle('on');
-  hint.textContent = on ? '● Recording with Monsoon Lo-fi…' : 'Nice. That’s a new creator. ✨';
-});
+// Animate a progress bar to 100% over ms
+function fill(el, ms) {
+  el.style.transition = 'none'; el.style.width = '0';
+  void el.offsetWidth;
+  el.style.transition = `width ${ms}ms linear`; el.style.width = '100%';
+  return wait(ms);
+}
 
-// 05 Cancellation flow: reason-specific save offers
-const offers = {
-  price: { tag: 'Stay for less', h: 'Keep watching for less', p: 'Switch to the Mobile plan and keep your profile, watchlist and live sports on your phone.', btn: 'Switch to Mobile', saved: 'Switched to the Mobile plan from 14 Mar.' },
-  done:  { tag: 'Coming up', h: '3 new seasons land this month', p: 'Pause instead. We’ll hold your profile and watchlist and remind you when they drop.', btn: 'Pause for 1 month', saved: 'Paused until 14 Apr. We’ll remind you before new seasons drop.' },
-  time:  { tag: 'Take a break', h: 'A break, not a goodbye', p: 'Pause for up to 3 months. No charges while paused; your history stays put.', btn: 'Pause for 3 months', saved: 'Paused until 14 Jun. No charges until then.' }
-};
-let reason = 'price';
-const cx = $('#cx');
-cx.addEventListener('click', e => {
-  const b = e.target.closest('[data-next]');
-  if (!b) return;
-  if (b.dataset.reason) {
-    reason = b.dataset.reason;
+// Only run ambient loops while a prototype is on screen
+function whileVisible(el, fn, every) {
+  let id = null;
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !id) id = setInterval(fn, every);
+    if (!e.isIntersecting && id) { clearInterval(id); id = null; }
+  }).observe(el);
+}
+
+/* ---------- 01 MX TakaTak: challenge ---------- */
+{
+  const ch = $('#ch'), join = $('#ch-join'), rec = $('#ch-rec'), done = $('#ch-done');
+  let entries = 48210, busy = false;
+  join.addEventListener('click', async () => {
+    if (busy || join.classList.contains('done')) return;
+    busy = true;
+    rec.hidden = false;
+    const cd = $('#ch-cd'), hint = $('#ch-hint');
+    $('#ch-bar').style.width = '0';
+    for (const n of ['3', '2', '1']) {
+      cd.textContent = n; cd.style.animation = 'none'; void cd.offsetWidth; cd.style.animation = '';
+      hint.textContent = 'Get ready…';
+      await wait(550);
+    }
+    cd.textContent = '●';
+    hint.textContent = 'Recording your Mirror Move…';
+    await fill($('#ch-bar'), 1600);
+    rec.hidden = true;
+    entries++;
+    $('#ch-count').textContent = fmt(entries);
+    $('#ch-entry').textContent = '#' + fmt(entries);
+    done.hidden = false;
+    burst(ch, ['🎉', '✨', '🔥', '💃', '🏅'], 148, 230, 22);
+    join.classList.add('done');
+    join.textContent = `✓ Entered · #${fmt(entries)}`;
+    busy = false;
+  });
+  $('#ch-back').addEventListener('click', () => { done.hidden = true; });
+}
+
+/* ---------- 02 Moj: live gifting ---------- */
+{
+  const gift = $('#gift'), stage = $('#gift-stage'), chat = $('#chat');
+  const GOAL = 5000;
+  let coins = 900, total = 1240, you = 0, hit = false, last = '', lastT = 0, combo = 0;
+  const others = [{ n: '@sam.k', v: 2400 }, { n: '@pri_', v: 1650 }, { n: '@jay.r', v: 980 }];
+
+  function renderGifters() {
+    const all = [...others, ...(you ? [{ n: 'You', v: you, me: true }] : [])].sort((a, b) => b.v - a.v).slice(0, 3);
+    $('#gifters').innerHTML = all.map((g, i) =>
+      `<li class="${g.me ? 'you' : ''}"><b>${['🥇', '🥈', '🥉'][i]} ${g.n}</b>${fmt(g.v)} 🪙</li>`).join('');
+  }
+  function say(html) {
+    const li = document.createElement('li');
+    li.innerHTML = html;
+    chat.appendChild(li);
+    while (chat.children.length > 6) chat.firstChild.remove();
+  }
+  function setGoal() {
+    $('#goal-bar').style.width = Math.min(total / GOAL, 1) * 100 + '%';
+    if (!hit && total >= GOAL) {
+      hit = true;
+      $('.goal', gift).classList.add('hit');
+      $('.goal p', gift).innerHTML = '🎤 <b>Goal reached!</b> New song coming up';
+      say('<span class="g">🎤 Goal reached! Thank you all 🙏</span>');
+      burst(gift, ['🎤', '🎉', '✨', '🪙'], 148, 140, 24);
+    }
+  }
+  function bumpWallet() {
+    $('#coins').textContent = fmt(coins);
+    const w = $('.wallet', gift); w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump');
+  }
+  function openCoins(title) {
+    $('#coin-sheet .ov-h').textContent = title;
+    $('#coin-sheet').hidden = false;
+  }
+
+  $$('.gift-tray button', gift).forEach(b => b.addEventListener('click', () => {
+    const cost = +b.dataset.cost;
+    if (coins < cost) return openCoins('Out of coins');
+    coins -= cost; total += cost; you += cost;
+    bumpWallet();
+
+    const g = document.createElement('span');
+    g.className = 'fly'; g.textContent = b.dataset.gift;
+    g.style.left = (25 + Math.random() * 45) + '%';
+    g.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
+    stage.appendChild(g);
+    setTimeout(() => g.remove(), 1700);
+
+    const now = Date.now();
+    combo = (b.dataset.gift === last && now - lastT < 1300) ? combo + 1 : 1;
+    last = b.dataset.gift; lastT = now;
+    if (combo > 1) {
+      const c = $('#combo');
+      c.textContent = `${b.dataset.gift} x${combo} COMBO!`;
+      c.classList.remove('show'); void c.offsetWidth; c.classList.add('show');
+    }
+    say(`<b>you</b> sent <span class="g">${b.dataset.name} ${b.dataset.gift}${combo > 1 ? ' x' + combo : ''}</span>`);
+    renderGifters();
+    setGoal();
+  }));
+  $('#recharge').addEventListener('click', () => openCoins('Get coins'));
+  $('[data-topup]', gift).addEventListener('click', e => {
+    coins += +e.target.dataset.topup;
+    bumpWallet();
+    $('#coin-sheet').hidden = true;
+  });
+
+  const pool = [
+    ['priya', 'this voice 😭🔥'], ['rahul', 'sent <span class="g">Rose 🌹</span>'], ['ana', 'play Tum Hi Ho next!'],
+    ['vik', '❤️❤️❤️'], ['sam.k', 'sent <span class="g">Diamond 💎</span>'], ['neha', 'from Pune 👋'], ['jay.r', 'goosebumps fr']
+  ];
+  let pi = 0;
+  whileVisible(gift, () => {
+    const [u, m] = pool[pi++ % pool.length];
+    say(`<b>${u}</b>${m}`);
+    const v = $('#viewers');
+    v.textContent = fmt(+v.textContent.replace(/,/g, '') + Math.round(Math.random() * 40 - 12));
+  }, 1700);
+  whileVisible(gift, () => {
+    const h = document.createElement('span');
+    h.className = 'heart';
+    h.textContent = ['❤️', '💛', '🧡', '💖'][Math.floor(Math.random() * 4)];
+    h.style.setProperty('--dx', (Math.random() * -60) + 'px');
+    stage.appendChild(h);
+    setTimeout(() => h.remove(), 2600);
+  }, 650);
+
+  renderGifters();
+  setGoal();
+  say('<b>priya</b>this voice 😭🔥');
+  say('<b>sam.k</b>sent <span class="g">Rocket 🚀</span>');
+}
+
+/* ---------- 03 Moj: comments ---------- */
+{
+  const cm = $('#cm'), list = $('#cm-list'), input = $('#cm-text'), toast = $('#cm-toast');
+  const following = new Set(['ananya', 'kabir.sings']);
+  const hue = { ananya: 20, dev_k: 200, 'kabir.sings': 35, trollz99: 0, 'meera.r': 290, 'arjun.flips': 120, you: 160 };
+  let replyTo = null, toastT;
+
+  const data = [
+    { user: 'ananya', text: 'The transition at 0:12 😮', likes: 214, pinned: true },
+    { user: 'dev_k', text: 'Tutorial please!!', likes: 88, replies: [{ user: 'kabir.sings', creator: true, text: 'Dropping one Friday 🙌', likes: 40 }] },
+    { user: 'trollz99', text: 'u r so bad at this lol', likes: 2 },
+    { user: 'meera.r', text: 'Saving this for later 📌', likes: 31 },
+    { user: 'arjun.flips', text: 'Duet? 👀', likes: 57 },
+  ];
+
+  function say(msg) {
+    toast.textContent = msg; toast.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('show'), 1600);
+  }
+  function plus(u) {
+    if (u === 'you') return '';
+    const on = following.has(u);
+    return `<button class="plus ${on ? 'on' : ''}" data-u="${u}" aria-label="${on ? 'Unfollow' : 'Follow'} ${u}">${on ? '✓' : '+'}</button>`;
+  }
+  function item(c, nested) {
+    const li = document.createElement('li');
+    li.dataset.user = c.user;
+    const mine = c.user === 'you';
+    li.innerHTML = `
+      <div class="av-wrap"><span class="avatar ${nested ? '' : ''}" style="--h:${hue[c.user] ?? 250}">${c.user[0].toUpperCase()}</span>${plus(c.user)}</div>
+      <div class="cm-body">
+        ${c.pinned ? '<span class="pin-tag">📌 Pinned by creator</span>' : ''}
+        <button class="cm-user">${c.user}</button>${c.creator ? '<span class="creator-tag">CREATOR</span>' : ''}
+        <p></p>
+        <div class="cm-actions">
+          ${nested ? '' : '<button class="cm-reply">Reply</button>'}
+          ${nested || mine ? '' : '<button class="cm-video">🎥 Video reply</button>'}
+          <button class="more" aria-label="More">⋯</button>
+        </div>
+        ${nested ? '' : '<ul class="cm-thread"></ul>'}
+      </div>
+      <button class="like"><i>♡</i><span>${c.likes}</span></button>`;
+    $('p', li).textContent = c.text;
+    if (c.pinned) li.classList.add('pinned');
+    (c.replies || []).forEach(r => $('.cm-thread', li).appendChild(item(r, true)));
+    return li;
+  }
+  function count() { $('#cm-count').textContent = $$('li[data-user]', list).length; }
+  function setFollow(u, on) {
+    on ? following.add(u) : following.delete(u);
+    $$(`.plus[data-u="${u}"]`, list).forEach(p => {
+      p.classList.toggle('on', on); p.textContent = on ? '✓' : '+';
+      p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
+    });
+    const pf = $('#pf-follow');
+    if ($('#pf-name').textContent === '@' + u) { pf.classList.toggle('on', on); pf.textContent = on ? '✓ Following' : '+ Follow'; }
+    say(on ? `Following @${u}` : `Unfollowed @${u}`);
+  }
+  function closeMenus() { $$('.menu', list).forEach(m => m.remove()); }
+  function gone(li, msg) {
+    li.removeAttribute('data-user');
+    li.className = '';
+    li.innerHTML = `<p class="gone">${msg}</p>`;
+  }
+
+  data.forEach(c => list.appendChild(item(c)));
+  count();
+
+  list.addEventListener('click', e => {
+    const t = e.target, li = t.closest('li[data-user]');
+    if (!t.closest('.menu') && !t.closest('.more')) closeMenus();
+    if (!li) return;
+    const u = li.dataset.user;
+
+    if (t.closest('.plus')) return setFollow(u, !following.has(u));
+
+    const like = t.closest('.like');
+    if (like && like.parentElement === li) {
+      const on = like.classList.toggle('on'), n = $('span', like);
+      n.textContent = +n.textContent + (on ? 1 : -1);
+      $('i', like).textContent = on ? '♥' : '♡';
+      return;
+    }
+    if (t.closest('.cm-reply')) {
+      replyTo = li; input.placeholder = `Reply to @${u}…`; input.focus(); return;
+    }
+    if (t.closest('.cm-user')) {
+      $('#pf-name').textContent = '@' + u;
+      $('#pf-av').textContent = u[0].toUpperCase();
+      $('#pf-av').style.setProperty('--h', hue[u] ?? 250);
+      const pf = $('#pf-follow'), on = following.has(u);
+      pf.classList.toggle('on', on); pf.textContent = on ? '✓ Following' : '+ Follow';
+      pf.hidden = u === 'you';
+      $('#cm-profile').hidden = false;
+      return;
+    }
+    if (t.closest('.cm-video')) {
+      $('#vr-user').textContent = '@' + u;
+      $('#vr-text').textContent = $('.cm-body > p', li).textContent;
+      $('#vr-bar').style.width = '0';
+      $('#vr-hint').textContent = 'Tap to record your video reply';
+      $('#vr-rec').classList.remove('on');
+      $('#cm-cam').hidden = false;
+      return;
+    }
+    if (t.closest('.more')) {
+      closeMenus();
+      const m = document.createElement('div');
+      m.className = 'menu';
+      m.innerHTML = u === 'you'
+        ? '<button class="danger" data-act="delete">🗑 Delete</button>'
+        : `<button data-act="report">🚩 Report</button><button class="danger" data-act="block">🚫 Block @${u}</button>`;
+      li.style.position = 'relative';
+      m.style.top = (t.closest('.more').offsetTop + 18) + 'px';
+      li.appendChild(m);
+      return;
+    }
+    const act = t.closest('[data-act]');
+    if (act) {
+      const a = act.dataset.act;
+      if (a === 'delete') { li.remove(); say('Comment deleted'); }
+      if (a === 'report') { gone(li, '🚩 Reported. Thanks for keeping comments safe.'); say('Report sent'); }
+      if (a === 'block') {
+        $$(`li[data-user="${u}"]`, list).forEach((x, i) => i === 0 ? gone(x, `🚫 You blocked @${u}. Their comments are hidden.`) : x.remove());
+        following.delete(u); say(`Blocked @${u}`);
+      }
+      count();
+    }
+  });
+
+  $('#cm-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    const li = item({ user: 'you', text, likes: 0 }, !!replyTo);
+    (replyTo ? $('.cm-thread', replyTo) : list).appendChild(li);
+    li.scrollIntoView({ block: 'nearest' });
+    replyTo = null; input.placeholder = 'Add a comment…'; input.value = '';
+    count();
+  });
+
+  $('#pf-follow').addEventListener('click', () => {
+    const u = $('#pf-name').textContent.slice(1);
+    setFollow(u, !following.has(u));
+  });
+
+  $('#vr-rec').addEventListener('click', async e => {
+    const r = e.currentTarget;
+    if (r.classList.contains('on')) return;
+    r.classList.add('on');
+    $('#vr-hint').textContent = '● Recording…';
+    await fill($('#vr-bar'), 2000);
+    r.classList.remove('on');
+    $('#vr-hint').textContent = 'Posted. The comment is now a video ✨';
+    burst(cm, ['🎬', '✨', '💬'], 148, 300, 14);
+  });
+}
+
+/* ---------- 04 Moj: sound → creation ---------- */
+{
+  const au = $('#au'), wave = $('#wave'), disc = $('#au-disc'), play = $('#au-play');
+  let uses = 12400, speeds = ['0.5x', '1x', '2x'], si = 1;
+  for (let i = 0; i < 26; i++) {
+    const b = document.createElement('i');
+    b.style.setProperty('--h', (25 + Math.random() * 75) + '%');
+    b.style.setProperty('--dl', (Math.random() * -.5) + 's');
+    wave.appendChild(b);
+  }
+  const go = v => $$('.au-view', au).forEach(x => { x.hidden = x.dataset.view !== v; });
+
+  play.addEventListener('click', () => {
+    const on = wave.classList.toggle('playing');
+    disc.classList.toggle('playing', on);
+    play.textContent = on ? '❚❚' : '▶';
+  });
+  $('#au-save').addEventListener('click', e => {
+    const on = e.currentTarget.classList.toggle('on');
+    e.currentTarget.textContent = on ? '★' : '☆';
+  });
+  au.addEventListener('click', e => {
+    const g = e.target.closest('[data-go]');
+    if (g) {
+      go(g.dataset.go);
+      if (g.dataset.go === 'done') {
+        uses++;
+        $('#au-uses').textContent = fmt(uses);
+        $('#au-joined').textContent = fmt(uses);
+        burst(au, ['✨', '🎵', '🎉', '🌧️'], 148, 260, 22);
+      }
+      if (g.dataset.go === 'browse') { $('#au-bar').style.width = '0'; $('#au-hint').textContent = 'Hold the vibe. Tap to record.'; }
+    }
+    const tool = e.target.closest('[data-tool]');
+    if (tool) {
+      if (tool.dataset.tool === 'speed') { si = (si + 1) % 3; tool.firstChild.textContent = speeds[si]; }
+      else tool.classList.toggle('on');
+    }
+    const chip = e.target.closest('.len-chips button');
+    if (chip) $$('.len-chips button', au).forEach(c => c.classList.toggle('on', c === chip));
+  });
+  $('#au-rec').addEventListener('click', async e => {
+    const r = e.currentTarget;
+    if (r.classList.contains('on')) return;
+    r.classList.add('on');
+    $('#au-hint').textContent = '● Recording with Monsoon Lo-fi…';
+    await fill($('#au-bar'), 2400);
+    r.classList.remove('on');
+    go('post');
+  });
+}
+
+/* ---------- 05 Sony: cancellation ---------- */
+{
+  const cx = $('#cx');
+  const offers = {
+    price: { tag: 'Stay for less', h: 'Keep watching for less', p: 'Switch to the Mobile plan. Live sports and your watchlist, on your phone.', btn: () => 'Switch to Mobile', saved: () => 'Switched to the Mobile plan from 14 Mar.' },
+    done: { tag: 'Coming up', h: '3 new seasons land this month', p: 'Pause instead. We’ll hold your profile and watchlist and remind you when they drop.', chips: ['1 month', '2 months', '3 months'], pick: 0, btn: m => `Pause for ${m}`, saved: m => `Paused for ${m}. We’ll remind you before new seasons drop.` },
+    time: { tag: 'Take a break', h: 'A break, not a goodbye', p: 'Pause with no charges. Your history and watchlist stay put.', chips: ['1 month', '2 months', '3 months'], pick: 2, btn: m => `Pause for ${m}`, saved: m => `Paused for ${m}. No charges until then.` }
+  };
+  let reason = 'price', months = '';
+  const dotsFor = { 0: 1, 1: 2, 2: 3, 3: 4, 4: 4, 5: 4 };
+
+  function showOffer() {
     const o = offers[reason];
     $('#cx-tag').textContent = o.tag;
     $('#cx-offer-h').textContent = o.h;
     $('#cx-offer-p').textContent = o.p;
-    $('#cx-offer-btn').textContent = o.btn;
+    const chips = $('#cx-chips');
+    chips.innerHTML = (o.chips || []).map((c, i) => `<button class="${i === o.pick ? 'on' : ''}">${c}</button>`).join('');
+    months = o.chips ? o.chips[o.pick] : '';
+    $('#cx-offer-btn').textContent = o.btn(months);
   }
-  if (b.dataset.next === '4') $('#cx-saved').textContent = b.dataset.saved || offers[reason].saved;
-  $$('.cx-step', cx).forEach(s => { s.hidden = s.dataset.step !== b.dataset.next; });
-  if (b.dataset.next === '4') burst(cx, ['🎉', '✨', '💚'], 139, 160, 16);
-});
+  $('#cx-chips').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    $$('#cx-chips button').forEach(c => c.classList.toggle('on', c === b));
+    months = b.textContent;
+    $('#cx-offer-btn').textContent = offers[reason].btn(months);
+  });
+  cx.addEventListener('click', e => {
+    const b = e.target.closest('[data-next]');
+    if (!b) return;
+    if (b.dataset.reason) { reason = b.dataset.reason; showOffer(); }
+    const next = b.dataset.next;
+    if (next === '4') $('#cx-saved').textContent = b.dataset.saved || offers[reason].saved(months);
+    $$('.cx-step', cx).forEach(s => { s.hidden = s.dataset.step !== next; });
+    $$('#cx-dots i').forEach((d, i) => d.classList.toggle('on', i < dotsFor[next]));
+    if (next === '4') burst(cx, ['🎉', '✨', '💚'], 148, 200, 18);
+  });
+}
+
+/* ---------- 06 TripCash ---------- */
+{
+  const tc = $('#tc');
+  // Illustrative INR rates
+  const cur = {
+    EUR: { sym: '€', rate: 92.8, start: '50' },
+    THB: { sym: '฿', rate: 2.55, start: '1200' },
+    JPY: { sym: '¥', rate: 0.57, start: '3000' },
+    USD: { sym: '$', rate: 85.6, start: '40' }
+  };
+  let c = 'EUR', amt = '50';
+
+  function calc() {
+    const v = parseFloat(amt) || 0, mk = +$('#tc-mk').value;
+    $('#tc-amt').textContent = amt || '0';
+    $('#tc-sym').textContent = cur[c].sym;
+    $('#tc-mk-l').textContent = mk + '%';
+    $('#tc-mkt').textContent = '₹' + fmt(v * cur[c].rate);
+    $('#tc-real').textContent = '₹' + fmt(v * cur[c].rate * (1 + mk / 100));
+  }
+  $('#tc-keys').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const k = b.dataset.k === 'del' ? 'del' : b.textContent;
+    if (k === 'del') amt = amt.slice(0, -1);
+    else if (k === '.' && amt.includes('.')) return;
+    else if (amt.length >= 7) return;
+    else amt = (amt === '0' && k !== '.') ? k : amt + k;
+    calc();
+  });
+  $('#tc-mk').addEventListener('input', calc);
+  $('#tc-curs').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    c = b.dataset.cur; amt = cur[c].start;
+    $$('#tc-curs button').forEach(x => x.classList.toggle('on', x === b));
+    calc();
+  });
+  $('.seg', tc).addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    $$('.seg button', tc).forEach(x => x.classList.toggle('on', x === b));
+    $$('.tc-view', tc).forEach(v => { v.hidden = v.dataset.view !== b.dataset.tab; });
+  });
+
+  // Split + settle up in the fewest transfers
+  const names = { Y: 'You', A: 'Asha', R: 'Rohan', M: 'Meera' };
+  const all = { Y: 1, A: 1, R: 1, M: 1 };
+  const exps = [
+    { ico: '🍽️', what: 'Dinner at Time Out', by: 'A', amt: 120, w: all, how: 'Equal' },
+    { ico: '🏠', what: 'Apartment, 3 nights', by: 'M', amt: 480, w: { Y: 2, A: 1, R: 1, M: 2 }, how: 'By shares 2:1:1:2' },
+    { ico: '🍷', what: 'Wine tasting', by: 'R', amt: 90, w: { A: 1, R: 1, M: 1 }, how: 'Equal · without You' },
+    { ico: '🚋', what: 'Tram 28 tickets', by: 'Y', amt: 36, w: all, how: 'Equal' }
+  ];
+  const extra = [
+    { ico: '☕', what: 'Pastéis & coffee', by: 'Y', amt: 18, w: all, how: 'Equal' },
+    { ico: '🚕', what: 'Taxi to airport', by: 'A', amt: 44, w: all, how: 'Equal' },
+    { ico: '🎟️', what: 'Fado show', by: 'M', amt: 100, w: { Y: 1, R: 1, M: 1 }, how: 'Equal · without Asha' }
+  ];
+  let xi = 0;
+  const eur = n => '€' + n.toFixed(2).replace(/\.00$/, '');
+
+  function row(x) {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="ico">${x.ico}</span><div><b>${x.what}</b><small>${names[x.by]} paid · ${x.how}</small></div><span class="amtx">${eur(x.amt)}</span>`;
+    return li;
+  }
+  exps.forEach(x => $('#tc-exp').appendChild(row(x)));
+
+  $('#tc-add').addEventListener('click', () => {
+    const x = extra[xi++ % extra.length];
+    exps.push(x);
+    const li = row(x);
+    $('#tc-exp').appendChild(li);
+    li.scrollIntoView({ block: 'nearest' });
+  });
+
+  function settle() {
+    const bal = { Y: 0, A: 0, R: 0, M: 0 };
+    exps.forEach(x => {
+      const total = Object.values(x.w).reduce((a, b) => a + b, 0);
+      bal[x.by] += x.amt;
+      for (const [p, s] of Object.entries(x.w)) bal[p] -= x.amt * s / total;
+    });
+    const cents = Object.entries(bal).map(([p, v]) => [p, Math.round(v * 100)]);
+    const debt = cents.filter(([, v]) => v < 0).map(([p, v]) => ({ p, v: -v })).sort((a, b) => b.v - a.v);
+    const cred = cents.filter(([, v]) => v > 0).map(([p, v]) => ({ p, v })).sort((a, b) => b.v - a.v);
+    const out = [];
+    while (debt.length && cred.length) {
+      const d = debt[0], k = cred[0], m = Math.min(d.v, k.v);
+      out.push({ from: d.p, to: k.p, v: m / 100 });
+      d.v -= m; k.v -= m;
+      if (!d.v) debt.shift();
+      if (!k.v) cred.shift();
+      debt.sort((a, b) => b.v - a.v); cred.sort((a, b) => b.v - a.v);
+    }
+    return out;
+  }
+  $('#tc-settle').addEventListener('click', () => {
+    const t = settle();
+    $('#tc-n').textContent = t.length;
+    $('#tc-transfers').innerHTML = t.map((x, i) =>
+      `<li style="animation-delay:${i * .12}s"><span>${names[x.from]} <span class="arrow">→</span> ${names[x.to]}</span><span>${eur(x.v)} <small style="color:var(--muted)">₹${fmt(x.v * cur.EUR.rate)}</small></span></li>`).join('');
+    $('#tc-sheet').hidden = false;
+    burst(tc, ['💸', '✨', '✅'], 148, 420, 14);
+  });
+
+  calc();
+}
