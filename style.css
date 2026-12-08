@@ -52,7 +52,18 @@ button { font: inherit; cursor: pointer; color: inherit; }
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
 }
 .logo { font-weight: 900; font-size: 20px; text-decoration: none; letter-spacing: -.04em; }
-.logo span { display: inline-block; color: var(--lime); animation: spin 6s linear infinite; }
+.logo .star { display: inline-block; color: var(--lime); animation: spin 6s linear infinite; }
+/* full name at the top of the page; folds into "AD" once you scroll */
+.logo { white-space: nowrap; }
+.lg-x { display: inline-block; vertical-align: bottom; overflow: hidden; max-width: var(--w, 6em); transition: max-width .7s cubic-bezier(.65,0,.35,1), opacity .5s ease; }
+.top.mini .lg-x { max-width: 0; opacity: 0; }
+/* the name leads the hero on every screen */
+.hero-name { margin: 0 0 12px; font-size: clamp(26px, 2.6vw, 40px); font-weight: 900; letter-spacing: -.035em; line-height: 1.1; }
+/* phones and small tablets: no room for the full name in the bar */
+@media (max-width: 640px) {
+  .lg-x { display: none; }
+  .hero-name { margin-bottom: 8px; }
+}
 .top-links { display: flex; gap: 22px; align-items: center; font-size: 14px; font-weight: 600; }
 .top-links a { text-decoration: none; color: var(--muted); transition: color .2s; white-space: nowrap; }
 .top-links a:hover { color: var(--text); }
@@ -74,8 +85,8 @@ button { font: inherit; cursor: pointer; color: inherit; }
   display: flex; flex-direction: column; justify-content: center;
   padding: 130px clamp(20px, 5vw, 64px) 70px;
 }
-.kicker { display: flex; align-items: center; gap: 10px; text-transform: uppercase; letter-spacing: .16em; font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 26px; }
-.live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 0 var(--lime); animation: ping 2.4s cubic-bezier(.25,.6,.4,1) infinite; }
+.kicker { display: flex; align-items: flex-start; gap: 10px; text-transform: uppercase; letter-spacing: .16em; font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 26px; }
+.live-dot { flex: none; margin-top: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 0 var(--lime); animation: ping 2.4s cubic-bezier(.25,.6,.4,1) infinite; }
 /* the ring fades fully before the next starts (0 spread hides behind the dot), so it never snaps back */
 @keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lime) 75%, transparent); } 80%, 100% { box-shadow: 0 0 0 11px color-mix(in srgb, var(--lime) 0%, transparent); } }
 h1 { margin: 0; font-size: clamp(60px, 12.5vw, 210px); line-height: .84; font-weight: 900; letter-spacing: -.055em; text-transform: uppercase; }

@@ -121,6 +121,16 @@ const glideTo = (() => {
   };
 })();
 
+// Logo: full name at the top, folds into "AD" once you scroll down
+{
+  const top = $('.top'), parts = $$('.lg-x', top);
+  const size = () => parts.forEach(p => p.style.setProperty('--w', p.scrollWidth + 'px'));
+  size(); addEventListener('resize', size);
+  document.fonts?.ready.then(size);
+  const fold = () => top.classList.toggle('mini', scrollY > 80);
+  fold(); addEventListener('scroll', fold, { passive: true });
+}
+
 // In-page links (nav, rail, buttons, report) glide to their section
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]');
