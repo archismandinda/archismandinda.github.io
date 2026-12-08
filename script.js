@@ -18,11 +18,14 @@ setInterval(() => {
 // Seamless marquee bands
 $$('.band-track').forEach(t => { t.innerHTML += t.innerHTML; });
 
-// Scroll progress
-const bar = $('.progress');
-addEventListener('scroll', () => {
-  bar.style.transform = `scaleX(${scrollY / (document.documentElement.scrollHeight - innerHeight)})`;
-}, { passive: true });
+// Scroll progress (CSS scroll timeline where supported, JS otherwise)
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!CSS.supports('animation-timeline: scroll()')) {
+  const bar = $('.progress');
+  addEventListener('scroll', () => {
+    bar.style.transform = `scaleX(${scrollY / (document.documentElement.scrollHeight - innerHeight)})`;
+  }, { passive: true });
+}
 
 // Reveal + count-up
 function countUp(el) {
@@ -822,4 +825,159 @@ function whileVisible(el, fn, every) {
   });
 
   calc();
+}
+
+/* ---------- scroll: self-playing demos ---------- */
+// When a prototype scrolls into view, a ghost finger taps through its first step,
+// then points at the next one and hands over. Any real touch, click or key stops it.
+// Each demo plays once, one at a time, and never under reduced motion.
+{
+  const DEMOS = {
+    pl:   { taps: ['#pl-sections li[data-k="meta"] button', '#pl-sections li[data-k="video"] button'], point: '#pl-sections li[data-k="images"] button', gap: 1100 },
+    ch:   { taps: ['#ch .board li:nth-child(3) .fbtn'], point: '#ch-join' },
+    gift: { taps: ['[data-gift="🌹"]', '[data-gift="🌹"]', '[data-gift="🌹"]'], point: '[data-gift="🚀"]', gap: 420 },
+    cm:   { taps: ['#cm-list .like'], point: '#cm-list .plus:not(.on)' },
+    au:   { taps: ['#au-play'], point: '[data-go="cam"]' },
+    cx:   { taps: ['#cx [data-next="1"]'], point: '#cx [data-reason="price"]' },
+    tc:   { taps: ['[data-cur="THB"]'], point: '#tc-mk' }
+  };
+  let running = null;
+  const played = new Set(), visible = new Set();
+
+  function setup(id) {
+    const screen = document.getElementById(id);
+    const wrap = screen.closest('.phone-wrap, .console-wrap');
+    const finger = document.createElement('span');
+    finger.className = 'ghost-tap'; finger.setAttribute('aria-hidden', 'true');
+    const chip = document.createElement('span');
+    chip.className = 'demo-chip'; chip.setAttribute('aria-hidden', 'true');
+    wrap.append(finger, chip);
+    const d = { id, wrap, finger, chip, ...DEMOS[id], stop: false };
+
+    const takeOver = e => {
+      if (!e.isTrusted) return;
+      played.add(id);
+      if (running === d) { d.stop = true; end(d, true); }
+    };
+    ['pointerdown', 'keydown', 'focusin'].forEach(t => wrap.addEventListener(t, takeOver));
+
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { visible.add(d); setTimeout(next, 500); }
+      else visible.delete(d);
+    }, { threshold: 0.6 }).observe(wrap);
+  }
+
+  function next() {
+    if (running) return;
+    const d = [...visible].find(x => !played.has(x.id));
+    if (d) play(d);
+  }
+
+  function moveTo(d, sel) {
+    const t = $(sel, document.getElementById(d.id).closest('.phone, .console'));
+    if (!t) return null;
+    const w = d.wrap.getBoundingClientRect(), r = t.getBoundingClientRect();
+    d.finger.style.transform = `translate(${r.left - w.left + r.width / 2}px, ${r.top - w.top + r.height / 2}px)`;
+    return t;
+  }
+
+  async function play(d) {
+    running = d; played.add(d.id); d.stop = false;
+    d.chip.textContent = '▶ Watch, then tap to take over';
+    d.wrap.classList.add('demoing');
+    await wait(500);
+    for (const sel of d.taps) {
+      if (d.stop) return;
+      const t = moveTo(d, sel);
+      await wait(550);
+      if (d.stop || !t) break;
+      d.finger.classList.remove('tap'); void d.finger.offsetWidth; d.finger.classList.add('tap');
+      t.click();
+      await wait(d.gap || 750);
+    }
+    if (d.stop) return;
+    if (moveTo(d, d.point)) {
+      d.finger.classList.add('point');
+      d.chip.textContent = '👆 Your turn';
+      await wait(2600);
+    }
+    if (!d.stop) end(d, false);
+  }
+
+  function end(d, byUser) {
+    d.wrap.classList.remove('demoing');
+    d.finger.classList.remove('point', 'tap');
+    if (byUser) d.chip.textContent = '';
+    running = null;
+    setTimeout(next, 400);
+  }
+
+  if (!calm) Object.keys(DEMOS).forEach(setup);
+}
+
+/* ---------- scroll: case rail, velocity marquee ---------- */
+{
+  // Side rail: one bar per case study, filling as you read it; click to jump.
+  const cases = $$('.case');
+  const names = ['Sony platforms', 'TakaTak challenges', 'Moj gifting', 'Moj comments', 'Moj creators', 'Sony subscriptions', 'TripCash'];
+  const rail = document.createElement('nav');
+  rail.className = 'rail'; rail.setAttribute('aria-label', 'Case studies');
+  rail.innerHTML = cases.map((c, i) => {
+    if (!c.id) c.id = 'case-' + (i + 1);
+    return `<a href="#${c.id}" style="--accent:${c.style.getPropertyValue('--accent')}"><i></i><span>${String(i + 1).padStart(2, '0')} ${names[i] || ''}</span></a>`;
+  }).join('');
+  document.body.appendChild(rail);
+  const bars = $$('a', rail);
+
+  let tops = [];
+  const pageTop = el => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
+  const measure = () => { tops = cases.map(c => [pageTop(c), c.offsetHeight]); updateRail(); };
+  function updateRail() {
+    const mid = scrollY + innerHeight / 2;
+    let active = -1;
+    tops.forEach(([top, h], i) => {
+      const p = Math.min(Math.max((mid - top) / h, 0), 1);
+      bars[i].style.setProperty('--p', p);
+      if (p > 0 && p < 1) active = i;
+    });
+    bars.forEach((b, i) => b.classList.toggle('on', i === active));
+    rail.classList.toggle('show', tops.length && mid > tops[0][0] && mid < tops.at(-1)[0] + tops.at(-1)[1]);
+  }
+  let queued = false;
+  addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; updateRail(); });
+  }, { passive: true });
+  new ResizeObserver(measure).observe($('main'));
+  addEventListener('load', measure);
+  measure();
+
+  // Marquee bands: drift on their own, speed up with scroll and follow its direction.
+  const bands = $('.bands');
+  if (bands && !calm) {
+    bands.classList.add('js');
+    const tracks = $$('.band-track', bands).map((el, i) => ({ el, x: 0, dir: i ? 1 : -1, secs: i ? 36 : 30 }));
+    let on = false, last = 0, lastY = scrollY, v = 0, sign = 1;
+    const frame = t => {
+      if (!on) return;
+      const dt = Math.min(t - (last || t), 50); last = t;
+      const dy = scrollY - lastY; lastY = scrollY;
+      if (dy) sign = Math.sign(dy);
+      v += ((dt ? Math.abs(dy) / dt : 0) - v) * 0.12;
+      const boost = 1 + Math.min(v * 6, 8);
+      tracks.forEach(k => {
+        const half = k.el.scrollWidth / 2;
+        k.x += k.dir * sign * (half / k.secs / 1000) * boost * dt;
+        if (k.x <= -half) k.x += half;
+        if (k.x > 0) k.x -= half;
+        k.el.style.transform = `translate3d(${k.x}px, 0, 0)`;
+      });
+      requestAnimationFrame(frame);
+    };
+    new IntersectionObserver(([e]) => {
+      on = e.isIntersecting;
+      if (on) { last = 0; lastY = scrollY; requestAnimationFrame(frame); }
+    }).observe(bands);
+  }
 }
