@@ -1791,7 +1791,7 @@ GROUP BY i.description, a.touchpoint;`;
     $('.tray')?.classList.add('show');
     const hud = document.createElement('aside');
     hud.className = 'hud';
-    hud.innerHTML = `<p class="hud-h">PM MODE <span>your session</span></p>
+    hud.innerHTML = `<p class="hud-h">PM MODE <span>your session</span><button class="hud-x" data-h="min" aria-label="Collapse PM mode">×</button></p>
       <dl><dt>Time on page</dt><dd data-k="time"></dd><dt>Deepest scroll</dt><dd data-k="depth"></dd><dt>Clicks</dt><dd data-k="clicks"></dd><dt>Case studies seen</dt><dd data-k="seen"></dd><dt>Prototype taps</dt><dd data-k="proto"></dd></dl>
       <div class="hud-b"><button data-h="heat">Heatmap</button><button data-h="ab">A/B: variant B</button><button data-h="exit">Exit · Esc</button></div>
       <small>Measured in your browser. Nothing is sent anywhere.</small>`;
@@ -1817,7 +1817,10 @@ GROUP BY i.description, a.touchpoint;`;
     tick();
     pm.timer = setInterval(tick, 500);
     hud.addEventListener('click', e => {
+      // × folds the panel into a small pill (so it stops covering the page on a phone); tapping the pill opens it again
+      if (hud.classList.contains('min')) { hud.classList.remove('min'); return; }
       const k = e.target.closest('[data-h]')?.dataset.h;
+      if (k === 'min') { hud.classList.add('min'); return; }
       if (k === 'exit') exitPM();
       if (k === 'ab') { const on = document.body.classList.toggle('light'); e.target.textContent = on ? 'Back to variant A' : 'A/B: variant B'; banner(on); }
       if (k === 'heat') heat(e.target);
@@ -2335,4 +2338,35 @@ GROUP BY i.description, a.touchpoint;`;
   $('#rp-open2').addEventListener('click', open);
   let nudged = false;
   function nudge() { nudged = true; rec.classList.add('ready'); setTimeout(() => rec.classList.remove('ready'), 6000); }
+}
+
+/* ---------- Phone: Reels | Full site switch under the bar ---------- */
+// It slides away while you scroll down and comes back on scroll up; "Reels" opens the reel for the section on screen.
+{
+  const sw = $('.mode-m'), toReels = $('#to-reels');
+  if (sw && !EMBED) {
+    let lastY = scrollY;
+    addEventListener('scroll', () => {
+      const y = scrollY, d = y - lastY;
+      if (Math.abs(d) < 6) return;
+      sw.classList.toggle('away', d > 0 && y > 120);
+      lastY = y;
+    }, { passive: true });
+    toReels.addEventListener('click', () => {
+      const el = document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.case[id], #work, #how, #contact');
+      toReels.href = 'reels.html?view=reels' + (el ? '#' + el.id : '');
+    });
+  }
+}
+
+/* ---------- Contact: the phone number shows only when asked for, and is copied ---------- */
+{
+  const b = $('#cp-num');
+  b?.addEventListener('click', async () => {
+    const n = ['+91', '72048', '71195'].join(' ');
+    let copied = false;
+    try { await navigator.clipboard.writeText(n.replace(/ /g, '')); copied = true; } catch (e) { /* clipboard blocked: the number is on screen */ }
+    b.innerHTML = `${n} <i>${copied ? '✓' : '☏'}</i>`;
+    b.setAttribute('aria-label', copied ? `${n}, copied` : n);
+  });
 }
