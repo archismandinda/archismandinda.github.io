@@ -22,8 +22,8 @@
   <link rel="icon" id="fav" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c6ff3d'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='900' text-anchor='middle' fill='%23000'%3EAD%3C/text%3E%3C/svg%3E">
   <script>(function(m){if(m){document.documentElement.classList.add('embed');document.documentElement.dataset.embed=m[1];}})(location.search.match(/[?&]embed=([a-z]+)/));</script>
   <!-- phones land on reels unless the visitor picked the full site (?view=full is remembered on this device) -->
-  <script>(function(){var s=location.search,v;if(/[?&]embed=/.test(s))return;try{if(/[?&]view=full\b/.test(s)){localStorage.setItem('viewPref','full');history.replaceState(null,'',location.pathname+location.hash);}v=localStorage.getItem('viewPref');}catch(e){}if(v!=='full'&&matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<600)location.replace('reels.html'+location.hash);})();</script>
-  <link rel="stylesheet" href="style.css?v=38">
+  <script>(function(){var s=location.search,v;if(/[?&]embed=/.test(s))return;if(/[?&]view=full\b/.test(s)){try{localStorage.setItem('viewPref','full');}catch(e){}history.replaceState(null,'',location.pathname+location.hash);return;}try{v=localStorage.getItem('viewPref');}catch(e){}if(v!=='full'&&matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<600)location.replace('reels.html'+location.hash);})();</script>
+  <link rel="stylesheet" href="style.css?v=39">
 </head>
 <body>
   <!-- One line-icon set for the whole site (24px grid, 1.75 stroke, round caps) -->
@@ -154,7 +154,7 @@
           <div class="con-bar">
             <span class="dots"><i></i><i></i><i></i></span>
             <div class="con-tabs"><button class="on" data-ctab="publish">① Publish</button><button data-ctab="feature">② Feature</button></div>
-            <button class="con-reset" id="pl-reset" title="Reset demo">↺</button>
+            <button class="con-reset" id="pl-reset" title="Reset demo" aria-label="Reset demo">↺</button>
           </div>
 
           <!-- Publish: content platform -->
@@ -359,7 +359,7 @@
             <ul class="cm-list" id="cm-list"></ul>
             <form class="cm-input" id="cm-form">
               <span class="avatar small" style="--h:160">Y</span>
-              <input id="cm-text" placeholder="Add a comment…" maxlength="60" autocomplete="off">
+              <input id="cm-text" aria-label="Add a comment" placeholder="Add a comment…" maxlength="60" autocomplete="off">
               <button>Post</button>
             </form>
             <div class="overlay sheet-wrap" id="cm-profile" hidden>
@@ -544,7 +544,7 @@
           <div class="con-bar">
             <span class="dots"><i></i><i></i><i></i></span>
             <div class="con-tabs"><button class="on" data-mtab="explore">① Explore</button><button data-mtab="query">② Query</button></div>
-            <button class="con-reset" id="ms-reset" title="Reset demo">↺</button>
+            <button class="con-reset" id="ms-reset" title="Reset demo" aria-label="Reset demo">↺</button>
           </div>
           <div class="con-view" data-mview="explore">
             <p class="crumb">hdfs://datalake <span>›</span> grocery_dc <span>›</span> <b id="ms-crumb"></b></p>
@@ -692,7 +692,7 @@
       </div>
     </section>
 
-    <section class="timeline reveal">
+    <section class="timeline reveal" id="path">
       <h2>Path</h2>
       <ol>
         <li><a href="#tripcash"><span>2026</span><b>TripCash</b><em>Side project · designed, built and shipped</em></a></li>
@@ -733,6 +733,6 @@
     <p class="copy">© 2026 Archisman Dinda · <button class="cancel-link" id="cancel-open">Cancel subscription to this portfolio</button></p>
   </footer>
 
-  <script src="script.js?v=37"></script>
+  <script src="script.js?v=38"></script>
 </body>
 </html>

@@ -25,6 +25,7 @@ const emOf = w => {
 };
 rot.style.width = emOf(words[0]) + 'em';
 setInterval(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // visitors who asked for less motion keep one word
   wi = (wi + 1) % words.length;
   rot.classList.add('out');
   rot.style.width = emOf(words[wi]) + 'em';
@@ -37,7 +38,7 @@ setInterval(() => {
 }, 2400);
 
 // Seamless marquee bands
-$$('.band-track').forEach(t => { t.innerHTML += t.innerHTML; });
+$$('.band-track').forEach(t => { [...t.children].forEach(c => { const d = c.cloneNode(true); d.setAttribute('aria-hidden', 'true'); t.append(d); }); });
 
 // Scroll progress (CSS scroll timeline where supported, JS otherwise)
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -281,7 +282,7 @@ function whileVisible(el, fn, every) {
   ];
   let st, done, imgFixed, version, toastT, clock;
 
-  const t = () => { clock += 1 + Math.floor(Math.random() * 3); return `10:${String(clock).padStart(2, '0')}`; };
+  const t = () => { clock += 1 + Math.floor(Math.random() * 3); return `${10 + Math.floor(clock / 60)}:${String(clock % 60).padStart(2, '0')}`; };
   function say(m) { toast.textContent = m; toast.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('show'), 1800); }
   function log(m) {
     const li = document.createElement('li');
@@ -367,6 +368,7 @@ function whileVisible(el, fn, every) {
     if (a === 'qc') {
       setState('qc'); log('Sent for QC');
       await wait(1400);
+      if (st !== 'qc') return; // reset while QC was running
       log('QC approved on pre-production'); setState('ready'); say('QC approved');
     }
     if (a === 'schedule') { setState('scheduled'); log('Scheduled for 6:00 PM'); say('Scheduled for 6:00 PM'); }
@@ -1117,9 +1119,13 @@ SELECT   i.description,
            / SUM(a.units)          AS cost_per_unit
 FROM     dc_activity a
 JOIN     item_dim   i ON a.item_id = i.item_id
-JOIN     cost_pools p ON a.dc_id = p.dc_id
-                     AND a.month = p.month
-WHERE    a.dt BETWEEN '2019-01-01' AND '2019-12-31'
+JOIN    (SELECT dc_id, month,
+                 SUM(cost_per_min) AS cost_per_min
+          FROM   cost_pools
+          GROUP BY dc_id, month) p
+           ON a.dc_id = p.dc_id
+          AND a.month = p.month
+WHERE    a.month BETWEEN '2019-01' AND '2019-12'
 GROUP BY i.description, a.touchpoint;`;
   $('#ms-sql').innerHTML = SQL.split('\n').map(l => l.startsWith('--') ? `<span class="c">${l}</span>`
     : l.replace(/'[^']*'/g, m => `<span class="s">${m}</span>`).replace(/\b(SELECT|SUM|AS|FROM|JOIN|ON|AND|WHERE|BETWEEN|GROUP BY)\b/g, '<span class="k">$1</span>')).join('\n');
@@ -2322,7 +2328,7 @@ GROUP BY i.description, a.touchpoint;`;
     const k = e.target.closest('[data-rp]')?.dataset.rp;
     if (k === 'close') close();
     if (k === 'go') { close(); }
-    if (k === 'draft') { const m = e.target.closest('[data-rp]').dataset.msgK; close(); $(`.cp-chips [data-msg="${m}"]`)?.click(); $('.composer').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); }
+    if (k === 'draft') { const m = e.target.closest('[data-rp]').dataset.msgK; close(); const chip = $(`.cp-chips [data-msg="${m}"]`); if (chip && !chip.classList.contains('on')) chip.click(); $('.composer').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); }
     if (k === 'send') {
       const A = last;
       const lines = [`Persona: ${A.title}`, ...A.insights.slice(0, 3).map(i => `• ${i.h}`), A.top ? `Most time on: ${A.top.name}` : '', A.intent ? `Your guess: ${A.intent.k}. Verdict: ` : 'Why I’m actually here: '].filter(Boolean);

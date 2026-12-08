@@ -58,7 +58,7 @@ $$('[data-full]').forEach(a => a.addEventListener('click', () => { a.href = './?
   const words = ['tap', 'swipe', 'gift', 'share', 'binge'], rot = $('.rotator');
   let wi = 0;
   setInterval(() => {
-    if (document.hidden || !reels[0].classList.contains('on')) return;
+    if (calm || document.hidden || !reels[0].classList.contains('on')) return;
     wi = (wi + 1) % words.length;
     rot.classList.add('out');
     setTimeout(() => {
@@ -253,3 +253,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
   // 3. lose the connection: reels keep working, like TripCash
   addEventListener('offline', () => { toast('You’re offline. Reels still work, like TripCash.'); foundEgg('offline'); });
 }
+
+// keyboard users see where focus is; touch and mouse users don't get a ring round the screen
+addEventListener('keydown', e => { if (/^(Tab|Arrow|Page|Home|End| )/.test(e.key)) document.documentElement.classList.add('kbd'); });
+addEventListener('pointerdown', () => document.documentElement.classList.remove('kbd'));
