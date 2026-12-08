@@ -1520,7 +1520,7 @@ GROUP BY i.description, a.touchpoint;`;
     if (!b) return;
     const on = !b.classList.contains('on');
     $$('.cp-chips button').forEach(x => { x.classList.toggle('on', on && x === b); x.setAttribute('aria-pressed', on && x === b); });
-    if (!on) { prev.hidden = true; send.href = `mailto:${EMAIL}`; send.innerHTML = 'Email me <i>→</i>'; return; }
+    if (!on) { prev.hidden = true; send.href = `mailto:${EMAIL}`; send.innerHTML = 'Email me <i><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></i>'; return; }
     showDraft(MSG[b.dataset.msg]);
   });
   function showDraft(m) {
@@ -1529,7 +1529,7 @@ GROUP BY i.description, a.touchpoint;`;
     $('b', prev).textContent = m.s;
     $('p', prev).textContent = m.b.trim();
     send.href = `mailto:${EMAIL}?subject=${encodeURIComponent(m.s)}&body=${encodeURIComponent(m.b)}`;
-    send.innerHTML = 'Open this draft <i>→</i>';
+    send.innerHTML = 'Open this draft <i><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></i>';
   }
   // Other features (easter eggs) can hand the composer a ready-made draft
   document.addEventListener('draft', e => {
@@ -1539,9 +1539,9 @@ GROUP BY i.description, a.touchpoint;`;
   });
   const copy = $('#cp-copy');
   copy.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(EMAIL); copy.innerHTML = 'Copied <i>✓</i>'; }
+    try { await navigator.clipboard.writeText(EMAIL); copy.innerHTML = 'Copied <i><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></i>'; }
     catch (e) { copy.textContent = EMAIL; }
-    setTimeout(() => { copy.innerHTML = 'Copy email <i>⧉</i>'; }, 2200);
+    setTimeout(() => { copy.innerHTML = 'Copy email <i><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></i>'; }, 2200);
   });
 }
 
@@ -2366,7 +2366,7 @@ GROUP BY i.description, a.touchpoint;`;
     const n = ['+91', '72048', '71195'].join(' ');
     let copied = false;
     try { await navigator.clipboard.writeText(n.replace(/ /g, '')); copied = true; } catch (e) { /* clipboard blocked: the number is on screen */ }
-    b.innerHTML = `${n} <i>${copied ? '✓' : '☏'}</i>`;
+    b.innerHTML = `${n} <i><svg class="ic" aria-hidden="true"><use href="#i-${copied ? 'check' : 'phone'}"/></svg></i>`;
     b.setAttribute('aria-label', copied ? `${n}, copied` : n);
   });
 }
