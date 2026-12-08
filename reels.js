@@ -4,7 +4,9 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const app = $('.app'), feed = $('.feed'), reels = $$('.reel');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EMAIL = 'archismandinda@gmail.com';
-const RAIL_ON = new Set(['hero', 'sony', 'subscriptions', 'gifting', 'comments', 'creators', 'takatak', 'musigma', 'tripcash']);
+
+// arriving via "Switch to reels" makes reels the default again on this device
+if (/[?&]view=reels\b/.test(location.search)) try { localStorage.removeItem('viewPref'); } catch (e) { /* storage blocked */ }
 
 // progress segments, one per reel
 const segs = $('.segs');
@@ -23,7 +25,6 @@ function activate(r) {
   const i = reels.indexOf(r);
   reels.forEach(x => x.classList.toggle('on', x === r));
   bars.forEach((b, j) => { b.style.setProperty('--f', j <= i ? 1 : 0); b.classList.toggle('now', j === i); });
-  app.classList.toggle('no-rail', !RAIL_ON.has(r.id));
   likeBtn.setAttribute('aria-pressed', liked.has(r.id));
   setUrl(r.id);
 }
@@ -45,6 +46,8 @@ document.addEventListener('click', e => {
 });
 // AD: back to the first reel with a clean address, same as the big site
 $('[data-home]').addEventListener('click', e => { e.preventDefault(); closeAll(); goTo('hero'); setUrl('hero'); });
+// Full site: open the full HTML at the section on screen, and remember the choice
+$$('[data-full]').forEach(a => a.addEventListener('click', () => { a.href = './?view=full' + (cur.id === 'hero' ? '' : '#' + cur.id); }));
 
 // hero word: same words and rhythm as the big site; it has a line of its own, so nothing moves
 {
@@ -68,30 +71,17 @@ const toastEl = $('.toast'), toastT$ = $('.toast-t');
 let toastT;
 function toast(m) { toastT$.textContent = m; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 2200); }
 
-// like (rail or double tap) and share; call, résumé and contact are plain links
+// like (rail or double tap); WhatsApp, call, résumé and contact are plain links
 function like(on = !liked.has(cur.id)) {
   on ? liked.add(cur.id) : liked.delete(cur.id);
   likeBtn.setAttribute('aria-pressed', on);
   if (on && navigator.vibrate) try { navigator.vibrate(12); } catch (e) { /* not allowed */ }
 }
-rail.addEventListener('click', async e => {
-  const b = e.target.closest('[data-act]');
-  if (!b) return;
-  const act = b.dataset.act;
-  if (act === 'like') like();
-  if (act === 'share') {
-    const url = new URL(cur.id === 'hero' ? './' : './#' + cur.id, location.href).href;
-    const title = cur.dataset.name ? `${cur.dataset.name} · Archisman Dinda` : 'Archisman Dinda · Product Manager';
-    try {
-      if (navigator.share) await navigator.share({ title, url });
-      else { await navigator.clipboard.writeText(url); toast('Link copied'); }
-    } catch (err) { /* share sheet dismissed */ }
-  }
-});
+likeBtn.addEventListener('click', () => like());
 
 let lastTap = 0, lastX = 0, lastY = 0;
 feed.addEventListener('pointerup', e => {
-  if (e.target.closest('button, a') ||!RAIL_ON.has(cur.id)) return;
+  if (e.target.closest('button, a')) return;
   const t = performance.now();
   if (t - lastTap < 320 && Math.hypot(e.clientX - lastX, e.clientY - lastY) < 40) {
     like(true);
@@ -107,7 +97,7 @@ feed.addEventListener('pointerup', e => {
 // overlays: the prototype and the full story
 const proto = $('.proto'), frame = $('iframe', proto), story = $('.story');
 let protoId = null;
-function lock(on) { feed.classList.toggle('locked', on); app.classList.toggle('no-rail', on || !RAIL_ON.has(cur.id)); }
+function lock(on) { feed.classList.toggle('locked', on); app.classList.toggle('no-rail', on); }
 function closeProto() {
   if (proto.hidden) return;
   if (calm) { proto.hidden = true; lock(false); feed.focus({ preventScroll: true }); return; }
