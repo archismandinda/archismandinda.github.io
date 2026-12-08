@@ -762,3 +762,17 @@ h2 em { font-style: italic; background: var(--grad); background-size: 200% 100%;
 /* small phones: the rotating word gets its own line, so every word has the same height */
 .rot-wrap { white-space: nowrap; }
 @media (max-width: 520px) { .rot-wrap { display: block; } }
+
+/* back-to-top: lime button with a progress ring */
+.to-top {
+  position: fixed; right: 24px; bottom: 24px; z-index: 55; width: 54px; height: 54px; border-radius: 50%;
+  border: 0; padding: 0; color: #000; font-size: 22px; font-weight: 900;
+  background: radial-gradient(closest-side, var(--lime) 82%, transparent 84%),
+              conic-gradient(var(--pink) calc(var(--p, 0) * 360deg), rgba(255,255,255,.15) 0);
+  box-shadow: 0 12px 30px -8px rgba(198,255,61,.45);
+  opacity: 0; scale: .6; pointer-events: none; transition: opacity .25s, scale .25s cubic-bezier(.3,1.6,.5,1);
+}
+.to-top.show { opacity: 1; scale: 1; pointer-events: auto; }
+.to-top:hover { scale: 1.08; }
+.to-top:active { scale: .92; }
+@media (max-width: 640px) { .to-top { right: 16px; bottom: 16px; width: 48px; height: 48px; font-size: 20px; } }

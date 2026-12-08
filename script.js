@@ -987,7 +987,15 @@ function whileVisible(el, fn, every) {
     });
     bars.forEach((b, i) => b.classList.toggle('on', i === active));
     rail.classList.toggle('show', tops.length && mid > tops[0][0] && mid < tops.at(-1)[0] + tops.at(-1)[1]);
+    // back-to-top: appears after the first screen, its ring fills with page progress
+    const max = document.documentElement.scrollHeight - innerHeight;
+    toTop.classList.toggle('show', scrollY > innerHeight * 0.8);
+    toTop.style.setProperty('--p', max > 0 ? scrollY / max : 0);
   }
+  const toTop = document.createElement('button');
+  toTop.className = 'to-top'; toTop.setAttribute('aria-label', 'Back to top'); toTop.textContent = '↑';
+  toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }));
+  document.body.appendChild(toTop);
   let queued = false;
   addEventListener('scroll', () => {
     if (queued) return;
