@@ -127,7 +127,8 @@ document.addEventListener('click', e => {
   if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   const id = a.getAttribute('href').slice(1);
   const el = id ? document.getElementById(id) : null;
-  if (!id) { e.preventDefault(); glideTo(0); return; }
+  // the logo ("#"): back to the top and a clean homepage URL
+  if (!id) { e.preventDefault(); history.pushState(null, '', location.pathname + location.search); glideTo(0); return; }
   if (!el) return;
   e.preventDefault();
   history.pushState(null, '', '#' + id);
