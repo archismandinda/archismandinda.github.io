@@ -562,6 +562,7 @@ body.light .co-sony { border: 1px solid var(--line); box-shadow: 0 10px 24px -14
 .bals .owes { color: var(--t-warn); font-weight: 800; }
 
 .disclaimer { color: var(--muted); font-size: 13px; text-align: center; padding: 20px 0 0; margin: 0; }
+.intro .disclaimer { text-align: inherit; padding: 12px 0 0; opacity: .8; }
 
 /* origin, how, timeline */
 .origin { padding: 130px 0; max-width: 900px; --accent: #ffbf1f; }
@@ -616,7 +617,11 @@ body.light .co-sony { border: 1px solid var(--line); box-shadow: 0 10px 24px -14
 }
 @media (max-width: 860px) {
   .top { gap: 16px; padding-left: 16px; }
-  .top-links a:not(.pill) { display: none; }
+  .top-links a:not(.pill, .nav-contact) { display: none; }
+  /* phones: Contact stays in the bar next to Résumé, as an outlined pill */
+  .top-links { gap: 10px; }
+  .top-links .nav-contact { color: var(--text); border: 1.5px solid var(--lime); padding: 6.5px 14px; border-radius: 999px; }
+  body.light .top-links .nav-contact { border-color: #14111c; }
 }
 @media (max-width: 640px) {
   h1 .line:nth-child(2) { padding-left: 0; }

@@ -57,7 +57,7 @@ const glideTo = (() => {
   const maxY = () => document.documentElement.scrollHeight - innerHeight;
   const clamp = v => Math.max(0, Math.min(maxY(), v));
   let y = scrollY, target = scrollY, raf = 0, last = 0, tween = null;
-  const stop = () => { cancelAnimationFrame(raf); raf = 0; tween = null; };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; tween = null; clearTimeout(settleT); settling = fromWheel = false; };
   const tick = t => {
     const dt = Math.min(t - (last || t - 16.7), 50); last = t;
     if (tween) {
@@ -73,6 +73,17 @@ const glideTo = (() => {
     }
     scrollTo({ top: y, behavior: 'instant' });
     raf = (tween || y !== target) ? requestAnimationFrame(tick) : 0;
+    if (!raf) { if (fromWheel && !settling) settleT = setTimeout(settle, 140); settling = fromWheel = false; }
+  };
+  // Soft section stop: once a wheel scroll comes to rest, if a section's start is within 80px of the top,
+  // ease the last bit into place. Stopping anywhere else stays exactly where you stopped.
+  const starts = $$('.intro, .case, .origin, .how, .timeline, #contact');
+  let settleT = 0, settling = false, fromWheel = false;
+  const settle = () => {
+    if (raf) return;
+    const near = starts.map(s => s.getBoundingClientRect().top).find(d => Math.abs(d) <= 80 && Math.abs(d) > 1);
+    if (near === undefined) return;
+    y = scrollY; target = clamp(scrollY + near); settling = true; run();
   };
   const run = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } };
   // does something under the pointer still have room to scroll this way? then it keeps the wheel
@@ -90,7 +101,7 @@ const glideTo = (() => {
     if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY) || inner(e.target, e.deltaY)) return;
     e.preventDefault();
     if (!raf) y = target = scrollY;
-    tween = null;
+    tween = null; clearTimeout(settleT); settling = false; fromWheel = true;
     const d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
     target = clamp(target + d);
     run();
@@ -1000,44 +1011,44 @@ function whileVisible(el, fn, every) {
   const ZONES = { raw: 'Raw · landed as-is', curated: 'Curated · cleaned and joined', mart: 'Marts · ready to answer' };
   const T = {
     wms_task_events: { z: 'raw', d: 'Every task the warehouse system logs: receive, put away, pick, load.', part: 'dt, dc_id',
-      cols: [['event_id', 'string', '', 1], ['dc_id', 'int', 'One of the 54 grocery DCs'], ['associate_id', 'string', 'Hashed worker ID'], ['task_type', 'string', 'RECEIVE · PUTAWAY · PICK · LOAD'], ['item_id', 'bigint'], ['units', 'int'], ['start_ts', 'timestamp'], ['end_ts', 'timestamp']],
-      rows: [['e81f02', '6041', 'a7c2…', 'PICK', '4471029', '24', '06:12:08', '06:13:51'], ['e81f03', '6041', 'a7c2…', 'PICK', '3307114', '6', '06:13:55', '06:14:40'], ['e81f9a', '6012', '19bd…', 'PUTAWAY', '5120876', '80', '06:14:02', '06:21:37']],
+      cols: [['event_id', 'string', '', 1], ['dc_id', 'string', 'One of the 54 grocery DCs'], ['associate_id', 'string', 'Hashed worker ID'], ['task_type', 'string', 'RECEIVE · PUTAWAY · PICK · LOAD'], ['item_id', 'bigint'], ['units', 'int'], ['start_ts', 'timestamp'], ['end_ts', 'timestamp']],
+      rows: [['e81f02', 'DC-01', 'a7c2…', 'PICK', '4471029', '24', '06:12:08', '06:13:51'], ['e81f03', 'DC-01', 'a7c2…', 'PICK', '3307114', '6', '06:13:55', '06:14:40'], ['e81f9a', 'DC-02', '19bd…', 'PUTAWAY', '5120876', '80', '06:14:02', '06:21:37']],
       down: ['dc_activity'] },
     labor_punches: { z: 'raw', d: 'Clock-ins and clock-outs from time and attendance.', part: 'dt, dc_id',
-      cols: [['associate_id', 'string', 'Hashed worker ID', 1], ['dc_id', 'int'], ['shift_id', 'string'], ['dept', 'string', 'Dry · Chill · Freezer · Shipping'], ['punch_in', 'timestamp'], ['punch_out', 'timestamp']],
-      rows: [['a7c2…', '6041', 'S1', 'Chill', '05:58', '14:31'], ['19bd…', '6012', 'S1', 'Freezer', '06:02', '14:40'], ['c03e…', '6041', 'S2', 'Shipping', '14:00', '22:35']],
+      cols: [['associate_id', 'string', 'Hashed worker ID', 1], ['dc_id', 'string'], ['shift_id', 'string'], ['dept', 'string', 'Dry · Chill · Freezer · Shipping'], ['punch_in', 'timestamp'], ['punch_out', 'timestamp']],
+      rows: [['a7c2…', 'DC-01', 'S1', 'Chill', '05:58', '14:31'], ['19bd…', 'DC-02', 'S1', 'Freezer', '06:02', '14:40'], ['c03e…', 'DC-01', 'S2', 'Shipping', '14:00', '22:35']],
       down: ['dc_activity'] },
     inbound_receipts: { z: 'raw', d: 'Supplier deliveries received at the dock, by trailer.', part: 'dt, dc_id',
-      cols: [['asn_id', 'string', 'Advance ship notice', 1], ['vendor_id', 'int'], ['dc_id', 'int'], ['trailer_id', 'string'], ['item_id', 'bigint'], ['cases', 'int'], ['received_ts', 'timestamp']],
-      rows: [['ASN-77120', '20418', '6041', 'TR-5521', '4471029', '420', '04:40'], ['ASN-77134', '11902', '6012', 'TR-0937', '5120876', '960', '05:15'], ['ASN-77141', '20418', '6041', 'TR-5528', '3307114', '300', '05:52']],
+      cols: [['asn_id', 'string', 'Advance ship notice', 1], ['vendor_id', 'int'], ['dc_id', 'string'], ['trailer_id', 'string'], ['item_id', 'bigint'], ['cases', 'int'], ['received_ts', 'timestamp']],
+      rows: [['ASN-77120', '20418', 'DC-01', 'TR-5521', '4471029', '420', '04:40'], ['ASN-77134', '11902', 'DC-02', 'TR-0937', '5120876', '960', '05:15'], ['ASN-77141', '20418', 'DC-01', 'TR-5528', '3307114', '300', '05:52']],
       down: ['dc_activity', 'landed_cost'] },
     outbound_loads: { z: 'raw', d: 'Trailers loaded and dispatched to stores.', part: 'dt, dc_id',
-      cols: [['load_id', 'string', '', 1], ['dc_id', 'int'], ['store_id', 'int'], ['trailer_id', 'string'], ['cube_fill_pct', 'decimal'], ['route_miles', 'decimal'], ['depart_ts', 'timestamp']],
-      rows: [['LD-30219', '6041', '2287', 'TR-7740', '0.93', '118.4', '09:20'], ['LD-30220', '6041', '1934', 'TR-7752', '0.88', '64.0', '09:45'], ['LD-30307', '6012', '3310', 'TR-1206', '0.97', '201.7', '10:05']],
+      cols: [['load_id', 'string', '', 1], ['dc_id', 'string'], ['store_id', 'int'], ['trailer_id', 'string'], ['cube_fill_pct', 'decimal'], ['route_miles', 'decimal'], ['depart_ts', 'timestamp']],
+      rows: [['LD-30219', 'DC-01', '2287', 'TR-7740', '0.93', '118.4', '09:20'], ['LD-30220', 'DC-01', '1934', 'TR-7752', '0.88', '64.0', '09:45'], ['LD-30307', 'DC-02', '3310', 'TR-1206', '0.97', '201.7', '10:05']],
       down: ['abc_touchpoint_cost'] },
     dc_activity: { z: 'curated', d: 'Worker-level activity: who handled which item, at which touchpoint, for how long.', part: 'month, dc_id',
-      cols: [['associate_id', 'string', 'Hashed worker ID'], ['dc_id', 'int'], ['item_id', 'bigint'], ['touchpoint', 'string', 'Receiving · Putaway & storage · Picking · Outbound load'], ['minutes', 'decimal', 'Labour minutes on this item'], ['units', 'int'], ['month', 'string']],
-      rows: [['a7c2…', '6041', '4471029', 'Picking', '1.72', '24', '2019-06'], ['19bd…', '6012', '5120876', 'Putaway', '7.58', '80', '2019-06'], ['c03e…', '6041', '4471029', 'Outbound', '0.94', '24', '2019-06']],
+      cols: [['associate_id', 'string', 'Hashed worker ID'], ['dc_id', 'string'], ['item_id', 'bigint'], ['touchpoint', 'string', 'Receiving · Putaway & storage · Picking · Outbound load'], ['minutes', 'decimal', 'Labour minutes on this item'], ['units', 'int'], ['month', 'string']],
+      rows: [['a7c2…', 'DC-01', '4471029', 'Picking', '1.72', '24', '2019-06'], ['19bd…', 'DC-02', '5120876', 'Putaway', '7.58', '80', '2019-06'], ['c03e…', 'DC-01', '4471029', 'Outbound', '0.94', '24', '2019-06']],
       up: ['wms_task_events', 'labor_punches', 'inbound_receipts'], down: ['abc_touchpoint_cost'] },
     item_dim: { z: 'curated', d: 'One row per product: pack, size and storage temperature.', part: 'none',
       cols: [['item_id', 'bigint', '', 1], ['description', 'string'], ['category', 'string'], ['case_pack', 'int', 'Units per case'], ['cube_cu_ft', 'decimal', 'Space one case takes'], ['temp_zone', 'string', 'AMBIENT · CHILLED · FROZEN']],
       rows: [['4471029', 'Whole milk, 1 gal', 'Dairy', '4', '1.10', 'CHILLED'], ['3307114', 'Eggs, 12 ct', 'Dairy', '15', '0.95', 'CHILLED'], ['5120876', 'Frozen pizza', 'Frozen', '12', '1.45', 'FROZEN']],
       down: ['abc_touchpoint_cost', 'landed_cost'] },
     dc_dim: { z: 'curated', d: 'The 54 grocery distribution centres in the network.', part: 'none',
-      cols: [['dc_id', 'int', '', 1], ['region', 'string'], ['temp_zones', 'string', 'Which temperatures it can store'], ['dock_doors', 'int'], ['stores_served', 'int']],
-      rows: [['6012', 'Southeast', 'AMB · CHL · FRZ', '96', '118'], ['6041', 'Midwest', 'AMB · CHL', '72', '94'], ['6077', 'Southwest', 'AMB · CHL · FRZ', '110', '131']],
+      cols: [['dc_id', 'string', '', 1], ['region', 'string'], ['temp_zones', 'string', 'Which temperatures it can store'], ['dock_doors', 'int'], ['stores_served', 'int']],
+      rows: [['DC-02', 'Southeast', 'AMB · CHL · FRZ', '96', '118'], ['DC-01', 'Midwest', 'AMB · CHL', '72', '94'], ['DC-03', 'Southwest', 'AMB · CHL · FRZ', '110', '131']],
       down: ['abc_touchpoint_cost'] },
     cost_pools: { z: 'curated', d: 'Each DC’s monthly costs, grouped into pools and turned into a cost per labour minute.', part: 'month',
-      cols: [['dc_id', 'int'], ['month', 'string'], ['pool', 'string', 'LABOUR · EQUIPMENT · FACILITY · ENERGY'], ['amount_usd', 'decimal'], ['paid_minutes', 'bigint'], ['cost_per_min', 'decimal', 'amount_usd ÷ paid_minutes']],
-      rows: [['6041', '2019-06', 'LABOUR', '2,418,300', '6,912,000', '0.350'], ['6041', '2019-06', 'ENERGY', '311,900', '6,912,000', '0.045'], ['6012', '2019-06', 'FACILITY', '702,450', '8,064,000', '0.087']],
+      cols: [['dc_id', 'string'], ['month', 'string'], ['pool', 'string', 'LABOUR · EQUIPMENT · FACILITY · ENERGY'], ['amount_usd', 'decimal'], ['paid_minutes', 'bigint'], ['cost_per_min', 'decimal', 'amount_usd ÷ paid_minutes']],
+      rows: [['DC-01', '2019-06', 'LABOUR', '2,418,300', '6,912,000', '0.350'], ['DC-01', '2019-06', 'ENERGY', '311,900', '6,912,000', '0.045'], ['DC-02', '2019-06', 'FACILITY', '702,450', '8,064,000', '0.087']],
       down: ['abc_touchpoint_cost'] },
     abc_touchpoint_cost: { z: 'mart', d: 'Activity-based costing: cost per unit at every handling touchpoint.', part: 'month',
-      cols: [['item_id', 'bigint'], ['dc_id', 'int'], ['touchpoint', 'string', 'Inbound freight → store delivery'], ['cost_per_unit', 'decimal', 'USD'], ['month', 'string']],
-      rows: [['4471029', '6041', 'Receiving', '0.031', '2019-06'], ['4471029', '6041', 'Picking', '0.058', '2019-06'], ['5120876', '6012', 'Putaway & storage', '0.207', '2019-06']],
+      cols: [['item_id', 'bigint'], ['dc_id', 'string'], ['touchpoint', 'string', 'Inbound freight → store delivery'], ['cost_per_unit', 'decimal', 'USD'], ['month', 'string']],
+      rows: [['4471029', 'DC-01', 'Receiving', '0.031', '2019-06'], ['4471029', 'DC-01', 'Picking', '0.058', '2019-06'], ['5120876', 'DC-02', 'Putaway & storage', '0.207', '2019-06']],
       up: ['dc_activity', 'item_dim', 'dc_dim', 'cost_pools', 'outbound_loads'], down: ['landed_cost'] },
     landed_cost: { z: 'mart', d: 'True landed cost per unit: purchase price plus every touchpoint to the shelf.', part: 'month',
-      cols: [['item_id', 'bigint'], ['dc_id', 'int'], ['purchase_cost', 'decimal', 'What the supplier charges'], ['handling_cost', 'decimal', 'Sum of all touchpoints'], ['landed_cost', 'decimal', 'What it really costs on the shelf'], ['month', 'string']],
-      rows: [['4471029', '6041', '2.05', '0.45', '2.50', '2019-06'], ['3307114', '6041', '1.20', '0.34', '1.54', '2019-06'], ['5120876', '6012', '3.10', '0.62', '3.72', '2019-06']],
+      cols: [['item_id', 'bigint'], ['dc_id', 'string'], ['purchase_cost', 'decimal', 'What the supplier charges'], ['handling_cost', 'decimal', 'Sum of all touchpoints'], ['landed_cost', 'decimal', 'What it really costs on the shelf'], ['month', 'string']],
+      rows: [['4471029', 'DC-01', '2.05', '0.45', '2.50', '2019-06'], ['3307114', 'DC-01', '1.20', '0.34', '1.54', '2019-06'], ['5120876', 'DC-02', '3.10', '0.62', '3.72', '2019-06']],
       up: ['abc_touchpoint_cost', 'inbound_receipts', 'item_dim'] }
   };
   const TP = ['Inbound freight', 'Receiving', 'Putaway & storage', 'Picking', 'Outbound load', 'Store delivery'];
@@ -1614,7 +1625,7 @@ GROUP BY i.description, a.touchpoint;`;
       2: reason && `<p class="cxd-k">Step 2 of 3</p><h3>${OFFERS[reason].h}</h3><p>${OFFERS[reason].p}</p>
           <div class="hero-cta">${OFFERS[reason].btn}</div><button class="link" data-step="3">Continue to cancel</button>`,
       3: `<p class="cxd-k">Step 3 of 3</p><h3>Before you go</h3>
-          <ul class="cxd-lose"><li>7 working prototypes</li><li>${found.size} of 5 secrets found</li><li>0 dark patterns, including this one</li></ul>
+          <ul class="cxd-lose"><li>${$$('.case').length} working prototypes</li><li>${found.size} of 5 secrets found</li><li>0 dark patterns, including this one</li></ul>
           <div class="hero-cta"><button class="btn" data-keep>Keep my subscription</button><button class="btn ghost" data-churn>Yes, cancel</button></div>`
     }[n];
     cx.innerHTML = `<div class="cxd-card"><button class="cxd-x" data-x aria-label="Close">×</button>${html}</div>`;
@@ -2008,7 +2019,8 @@ GROUP BY i.description, a.touchpoint;`;
     });
   });
 
-  document.addEventListener('copy', () => { const t = String(getSelection()).trim(); if (t) S.copies.push(t.slice(0, 60)); });
+  // counts copies only; what was copied is never kept
+  document.addEventListener('copy', () => { if (String(getSelection()).trim()) S.copies.push('text'); });
   document.addEventListener('mouseup', () => { if (String(getSelection()).trim().length > 15) S.selects++; });
   document.addEventListener('mouseout', e => {
     if (!e.relatedTarget && e.clientY <= 0 && now() - S.lastExit > 2) { S.exits++; S.lastExit = now(); }
@@ -2082,7 +2094,8 @@ GROUP BY i.description, a.touchpoint;`;
     else if (protoT >= 3) add(6, `${protoT} taps in the prototypes, but no finished flow yet.`, 'Lots of intent, no payoff yet: the moment I’d look at in a funnel. Each prototype has a badge waiting at the end.');
     if (S.away) add(6, S.away > 1 ? `You left the tab ${S.away} times and came back every time.` : 'You left the tab once, and came back.', `${Math.round(S.awayT)}s away in total. Session retention: 100%.`);
     if (S.exits) add(5, `Your cursor headed for the tab bar ${S.exits} time${S.exits > 1 ? 's' : ''}. You stayed.`, 'Exit intent without the exit. Something on screen pulled you back in.');
-    if (S.copies.length) add(7, `You copied ${S.copies[0] === 'my email address' ? 'my email address' : `“${S.copies[0]}”`}.`, 'Copying is the most honest bookmark there is. It means you plan to use it somewhere else.');
+    const nText = S.copies.filter(c => c === 'text').length;
+    if (S.copies.length) add(7, S.copies.includes('my email address') ? 'You copied my email address.' : `You copied text from the page ${nText > 1 ? `${nText} times` : 'once'}.`, 'Copying is the most honest bookmark there is. It means you plan to use it somewhere else.');
     if (S.selects >= 3) add(4, `You highlighted text ${S.selects} times as you read.`, 'Select-to-read: a habit of careful readers. Your cursor follows your eyes.');
     if (S.maxSpeed > 4) add(4, `Top scroll speed: ${S.maxSpeed.toFixed(1)} screens per second.`, 'That’s flicking past, not reading. Somewhere in there, the page lost you for a moment.');
     if (S.longestIdle.s >= 20) add(5, `Your longest pause: ${S.longestIdle.s}s${S.longestIdle.at ? ` on ${S.longestIdle.at}` : ''}.`, 'Reading, thinking, or a phone call. In a product, I’d check which one before calling it engagement.');
@@ -2157,7 +2170,7 @@ GROUP BY i.description, a.touchpoint;`;
         <button class="btn ghost" data-rp="send">Send me this report <i>✉</i></button>
       </div>
       ${A.missed.length ? `<p class="rp-small rp-missed">Unexplored: ${A.missed.map(s => `<a href="#${s.id}" data-rp="go">${esc(s.name)}</a>`).join(' · ')}${e.eggs < 5 ? ` · ${5 - e.eggs} secret${5 - e.eggs > 1 ? 's' : ''} still hidden` : ''}</p>` : ''}
-      <p class="rp-priv">Everything above was measured in your browser while you browsed. Nothing was sent anywhere or stored on a server, and it disappears when you close the tab. These are the same signals I read in a real product: funnels, dwell, re-reads, dead taps and hesitation.</p>
+      <p class="rp-priv">Everything above was measured in your browser while you browsed. Nothing was sent anywhere or stored on a server. It disappears when you close the tab, except your badges, secrets found and visit days, which stay in this browser so your progress is here when you come back. These are the same signals I read in a real product: funnels, dwell, re-reads, dead taps and hesitation.</p>
     </div>`;
   }
 
