@@ -946,6 +946,7 @@ body.light {
 }
 /* devices and dark pop-ups keep the night palette */
 body.light :is(.phone, .console, .hud, .cxd, .churn, .win, .tray-panel, .bp, .rp) {
+  color: var(--text);
   --bg: #07060b; --panel: #110f18; --text: #f6f3ff; --muted: #9d98ad; --line: #231f2e;
 }
 body.light .noise { opacity: .035; mix-blend-mode: multiply; }
@@ -987,7 +988,6 @@ body.light .tray-btn { background: rgba(255,255,255,.92); border-color: rgba(20,
 body.light .secrets { color: rgba(20,17,28,.4); }
 body.light .secrets b { color: rgba(20,17,28,.7); }
 body.light .to-top { box-shadow: 0 12px 30px -10px rgba(20,17,28,.4); }
-body.light .egg-toast { background: #14111c; color: #fff; }
 body.light .try, body.light .case-no { box-shadow: 0 8px 20px -10px rgba(20,17,28,.4); }
 .vb-banner { position: fixed; top: 86px; left: 50%; translate: -50% 0; z-index: 97; background: #14111c; color: #fff; font: 700 14px var(--font); padding: 10px 18px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.25); max-width: calc(100vw - 32px); text-align: center; }
 
@@ -1109,3 +1109,55 @@ body.light :is(.cxd, .churn, .win, .rp) .btn.ghost > i { background: rgba(255,25
   .navrec.ready .navrec-tip { translate: -50% 0; }
   .navrec-tip::before { right: auto; left: calc(50% - 5px); }
 }
+
+/* ---------- one icon language: line icons, chips, toasts, pins ---------- */
+.ic { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -.14em; }
+/* hero stickers: glass tiles with a tinted line icon */
+.sticker { color: var(--k, var(--text)); }
+.sticker .ic { width: .62em; height: .62em; stroke-width: 1.6; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--k, #fff) 45%, transparent)); }
+body.light .sticker .ic { filter: none; color: color-mix(in srgb, var(--k) 70%, #14111c); }
+/* how I work: accent icon chip */
+.how-ico { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; font-size: 22px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); }
+body.light .how-ico { color: color-mix(in srgb, var(--c) 60%, #14111c); }
+/* composer chips and cancel options: icon + label */
+.cp-chips button, .cxd-opts button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.cp-chips .ic, .cxd-opts .ic { font-size: 17px; opacity: .85; }
+.cxd-opts button { justify-content: flex-start; padding: 12px 14px; }
+.rp-cta-ico { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 14px; font-size: 22px; color: #ff3b5c; background: rgba(255,59,92,.12); }
+.secrets { display: inline-flex; align-items: center; gap: 7px; }
+.mega-hint { font-size: 12px; letter-spacing: .04em; }
+/* badge tray */
+.tray-ico { display: grid; place-items: center; font-size: 18px; color: var(--lime); }
+body.light .tray-ico { color: #6f9400; }
+.b-ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-size: 17px; filter: none; opacity: 1; color: var(--muted); background: rgba(255,255,255,.05); }
+.tray-panel li.got .b-ico { color: #000; background: var(--lime); }
+.b-ok { display: grid; place-items: center; font-size: 16px; }
+.tray-toast { display: inline-flex; align-items: center; gap: 6px; }
+.win-badges { display: flex; justify-content: center; gap: 8px; letter-spacing: 0; font-size: 18px; }
+.win-badges span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: #000; background: var(--lime); }
+.confetti .particle { font-size: 22px; }
+.confetti .particle:nth-child(4n+1) { color: var(--lime); }
+.confetti .particle:nth-child(4n+2) { color: var(--pink); }
+.confetti .particle:nth-child(4n+3) { color: var(--cyan); }
+.confetti .particle:nth-child(4n) { color: var(--amber); }
+/* toasts: the same glass surface as the nav and report */
+.egg-toast {
+  display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(520px, calc(100vw - 32px));
+  background: rgba(20,17,30,.9); color: #f6f3ff; border: 1px solid rgba(255,255,255,.12); border-radius: 18px;
+  padding: 9px 18px 9px 9px; font-size: 14px; line-height: 1.4;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 24px 50px -18px rgba(0,0,0,.7);
+}
+.egg-toast b { color: #fff; }
+.egg-toast-ic { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 11px; font-size: 17px; color: #000; background: var(--lime); }
+body.light .egg-toast { background: rgba(255,255,255,.94); color: #2e2a38; border-color: rgba(20,17,28,.1); box-shadow: 0 24px 50px -24px rgba(20,17,28,.45); }
+body.light .egg-toast b { color: #14111c; }
+@media (max-width: 640px) { .egg-toast { border-radius: 16px; } }
+/* prototype "Try it" label */
+.try { display: inline-flex; align-items: center; gap: 8px; }
+.try::before { content: "Try it"; text-transform: uppercase; letter-spacing: .1em; font-size: 11px; font-weight: 900; padding-right: 8px; border-right: 1px solid rgba(0,0,0,.25); }
+/* PM mode pins: small numbered annotation markers with a design-note card */
+.pin { width: 24px; height: 24px; border-radius: 50%; border: 0; background: #14111c; color: var(--lime); font: 800 11.5px var(--font); box-shadow: 0 0 0 2px var(--lime), 0 8px 18px -6px rgba(0,0,0,.6); }
+.pin::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--lime); animation: ghostring 2s ease-out infinite; pointer-events: none; }
+.pin[aria-expanded="true"] { background: var(--lime); color: #000; }
+.pin-note { background: rgba(20,17,30,.96); color: #e9e5f3; border: 1px solid rgba(198,255,61,.35); border-radius: 16px; padding: 12px 14px 13px; box-shadow: 0 24px 60px -20px rgba(0,0,0,.8); }
+.pin-note::before { content: "Design note"; display: block; margin-bottom: 4px; font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--lime); }

@@ -3,6 +3,8 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const fmt = n => Math.round(n).toLocaleString('en-IN');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+// Line icons from the sprite at the top of index.html
+const icon = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
 /* ---------- page-level effects ---------- */
 
@@ -1052,13 +1054,13 @@ function whileVisible(el, fn, every) {
 
   // Badge tray: finishing a prototype's flow earns its badge; all 7 unlocks a card.
   const BADGES = [
-    { id: 'pl', ico: '🚀', name: 'Shipped it', hint: 'Publish the episode', href: '#sony' },
-    { id: 'ch', ico: '🏆', name: 'Challenger', hint: 'Join the challenge', href: '#takatak' },
-    { id: 'gift', ico: '💎', name: 'Goal smasher', hint: 'Hit the gifting goal', href: '#gifting' },
-    { id: 'cm', ico: '💬', name: 'Conversation starter', hint: 'Post a comment or a video reply', href: '#comments' },
-    { id: 'au', ico: '🎵', name: 'Creator', hint: 'Post a video with the sound', href: '#creators' },
-    { id: 'cx', ico: '🎉', name: 'Exit tested', hint: 'Finish the cancellation flow', href: '#subscriptions' },
-    { id: 'tc', ico: '💸', name: 'Settled up', hint: 'Open the trip summary', href: '#tripcash' }
+    { id: 'pl', ico: 'rocket', name: 'Shipped it', hint: 'Publish the episode', href: '#sony' },
+    { id: 'ch', ico: 'trophy', name: 'Challenger', hint: 'Join the challenge', href: '#takatak' },
+    { id: 'gift', ico: 'gem', name: 'Goal smasher', hint: 'Hit the gifting goal', href: '#gifting' },
+    { id: 'cm', ico: 'message', name: 'Conversation starter', hint: 'Post a comment or a video reply', href: '#comments' },
+    { id: 'au', ico: 'music', name: 'Creator', hint: 'Post a video with the sound', href: '#creators' },
+    { id: 'cx', ico: 'logout', name: 'Exit tested', hint: 'Finish the cancellation flow', href: '#subscriptions' },
+    { id: 'tc', ico: 'wallet', name: 'Settled up', hint: 'Open the trip summary', href: '#tripcash' }
   ];
   const KEY = 'ad-badges';
   let got = new Set();
@@ -1066,10 +1068,10 @@ function whileVisible(el, fn, every) {
 
   const tray = document.createElement('div');
   tray.className = 'tray';
-  tray.innerHTML = `<button class="tray-btn" aria-expanded="false" aria-controls="tray-panel"><span class="tray-ico">🏅</span><b id="tray-n"></b><span class="tray-lbl">explored</span></button>
+  tray.innerHTML = `<button class="tray-btn" aria-expanded="false" aria-controls="tray-panel"><span class="tray-ico">${icon('award')}</span><b id="tray-n"></b><span class="tray-lbl">explored</span></button>
     <div class="tray-panel" id="tray-panel" hidden>
       <p>Play each prototype to the end to collect its badge.</p>
-      <ul>${BADGES.map(b => `<li data-b="${b.id}"><a href="${b.href}"><span class="b-ico">${b.ico}</span><span class="b-txt"><b>${b.name}</b><small>${b.hint}</small></span><span class="b-ok">✓</span></a></li>`).join('')}</ul>
+      <ul>${BADGES.map(b => `<li data-b="${b.id}"><a href="${b.href}"><span class="b-ico">${icon(b.ico)}</span><span class="b-txt"><b>${b.name}</b><small>${b.hint}</small></span><span class="b-ok">${icon('check')}</span></a></li>`).join('')}</ul>
     </div>
     <div class="tray-toast" aria-live="polite"></div>`;
   document.body.appendChild(tray);
@@ -1101,7 +1103,7 @@ function whileVisible(el, fn, every) {
     try { localStorage.setItem(KEY, JSON.stringify([...got])); } catch (err) { /* ignore */ }
     render();
     shown = true; tray.classList.add('show');
-    toast.innerHTML = `<span>${b.ico}</span> <b>${b.name}</b> unlocked · ${got.size}/7`;
+    toast.innerHTML = `${icon(b.ico)} <b>${b.name}</b> unlocked · ${got.size}/7`;
     tray.classList.remove('pop'); void tray.offsetWidth; tray.classList.add('pop', 'toasting');
     clearTimeout(toastT);
     toastT = setTimeout(() => tray.classList.remove('toasting'), 2600);
@@ -1112,13 +1114,13 @@ function whileVisible(el, fn, every) {
     const layer = document.createElement('div');
     layer.className = 'confetti';
     document.body.appendChild(layer);
-    burst(layer, ['🎉', '✨', '🏅', '🚀', '💎', '💸', '🎵'], innerWidth / 2, innerHeight / 2, 60);
+    burst(layer, ['✦', '✦', '●', '▲', '■'], innerWidth / 2, innerHeight / 2, 60);
     setTimeout(() => layer.remove(), 1600);
     const card = document.createElement('div');
     card.className = 'win';
     card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'win-h');
     card.innerHTML = `<div class="win-card">
-        <p class="win-badges">${BADGES.map(b => b.ico).join(' ')}</p>
+        <p class="win-badges">${BADGES.map(b => `<span>${icon(b.ico)}</span>`).join('')}</p>
         <h3 id="win-h">You played all 7.</h3>
         <p>Badges, streaks, a reason to finish: the same loops I build into products. Want them in yours?</p>
         <div class="hero-cta"><a class="btn" href="mailto:${EMAIL}?subject=${encodeURIComponent('I collected all 7 badges')}">Let’s talk <i>→</i></a><button class="btn ghost" data-win-close>Keep exploring</button></div>
@@ -1276,7 +1278,10 @@ function whileVisible(el, fn, every) {
     const item = queue.shift();
     if (!item) { busy = false; return; }
     busy = true;
-    toastEl.innerHTML = item[0];
+    // A leading emoji in the message picks the line icon shown in the toast's chip
+    const TI = { '🥚': 'sparkles', '👋': 'trend', '🔥': 'flame', '💚': 'heart', '📅': 'calendar', '🎉': 'sparkles', '📝': 'file', '📶': 'wifi' };
+    const m = item[0].match(/^(\p{Extended_Pictographic})️?\s*([\s\S]*)$/u);
+    toastEl.innerHTML = `<span class="egg-toast-ic">${icon(m && TI[m[1]] || 'sparkles')}</span><span>${m ? m[2] : item[0]}</span>`;
     toastEl.classList.add('show');
     left = item[1] || Math.max(4500, toastEl.textContent.length * 85);
     shownAt = Date.now(); toastT = setTimeout(hide, left);
@@ -1340,7 +1345,7 @@ function whileVisible(el, fn, every) {
   function cxStep(n, reason) {
     const html = {
       1: `<p class="cxd-k">Step 1 of 3</p><h3>Why are you leaving?</h3><p>One tap. It helps me get better.</p>
-          <div class="cxd-opts"><button data-r="seen">👀 Seen enough</button><button data-r="hiring">🙅 Not hiring right now</button><button data-r="coffee">☕ Need a coffee first</button></div>`,
+          <div class="cxd-opts"><button data-r="seen">${icon('eye')}Seen enough</button><button data-r="hiring">${icon('pause')}Not hiring right now</button><button data-r="coffee">${icon('coffee')}Need a coffee first</button></div>`,
       2: reason && `<p class="cxd-k">Step 2 of 3</p><h3>${OFFERS[reason].h}</h3><p>${OFFERS[reason].p}</p>
           <div class="hero-cta">${OFFERS[reason].btn}</div><button class="link" data-step="3">Continue to cancel</button>`,
       3: `<p class="cxd-k">Step 3 of 3</p><h3>Before you go</h3>
@@ -1391,7 +1396,7 @@ function whileVisible(el, fn, every) {
     document.documentElement.classList.add('churned');
     churnEl = document.createElement('div');
     churnEl.className = 'churn';
-    churnEl.innerHTML = `<div><p class="churn-h">Churned. 👋</p>
+    churnEl.innerHTML = `<div><p class="churn-h">Churned.</p>
       <p>Cancelled cleanly: one reason, one matched offer, no guilt trip. The same principles behind the cancellation journey I redesigned at Sony (−5% churn, −10% support tickets).</p>
       <button class="btn" data-undo>Undo <i>↺</i></button><small>or press Esc</small></div>`;
     document.body.appendChild(churnEl);
