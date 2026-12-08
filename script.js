@@ -1476,7 +1476,7 @@ function whileVisible(el, fn, every) {
     ['.timeline h2', 'Every row goes somewhere. A hover arrow that does nothing is a broken promise, and this one was, until a user pointed it out.'],
     ['.composer .cp-h', 'A blank email is friction. Four chips remove the “what do I even write” moment.'],
     ['#cancel-open', 'An honest cancellation flow, applied to this page: ask why, make a matched offer, then let people leave cleanly.'],
-    ['.secrets', 'What I cut: a skills bar chart, a “passionate about” paragraph, and scroll-jacking. People hate having their scroll taken over.']
+    ['.secrets', 'Hidden features nobody knows about never get found. This line admits the secrets exist and counts what you’ve found, so curiosity becomes a goal.']
   ];
   let pm = null;
   const isFixed = el => { for (; el && el !== document.body; el = el.parentElement) if (getComputedStyle(el).position === 'fixed') return true; return false; };
@@ -1490,7 +1490,10 @@ function whileVisible(el, fn, every) {
       const x = Math.min(r.right + (fx ? 0 : scrollX), (fx ? innerWidth : document.documentElement.clientWidth) - 30) - 6;
       const y = r.top + (fx ? 0 : scrollY) - 12;
       pin.style.left = x + 'px'; pin.style.top = y + 'px';
-      note.style.left = Math.max(8, Math.min(x - 250, innerWidth - 300)) + 'px'; note.style.top = (y + 36) + 'px';
+      note.style.left = Math.max(8, Math.min(x - 250, innerWidth - 300)) + 'px';
+      // open upward when there isn't room below the pin
+      const h = note.hidden ? 0 : note.offsetHeight, below = r.top - 12 + 36 + h > innerHeight - 12;
+      note.style.top = (below ? y - h - 10 : y + 36) + 'px';
     });
   }
   function enterPM() {
@@ -1510,7 +1513,7 @@ function whileVisible(el, fn, every) {
       pin.className = 'pin'; pin.textContent = i + 1; pin.setAttribute('aria-label', `Design note ${i + 1}`); pin.setAttribute('aria-expanded', 'false');
       const note = document.createElement('div');
       note.className = 'pin-note'; note.hidden = true; note.textContent = text;
-      pin.addEventListener('click', () => { const open = note.hidden; pm.pins.forEach(p => { p.note.hidden = true; p.pin.setAttribute('aria-expanded', 'false'); }); note.hidden = !open; pin.setAttribute('aria-expanded', open); });
+      pin.addEventListener('click', () => { const open = note.hidden; pm.pins.forEach(p => { p.note.hidden = true; p.pin.setAttribute('aria-expanded', 'false'); }); note.hidden = !open; pin.setAttribute('aria-expanded', open); placePins(); });
       document.body.append(pin, note);
       return { el, pin, note };
     }).filter(Boolean);
@@ -1898,7 +1901,8 @@ function whileVisible(el, fn, every) {
     render();
     rp.hidden = false;
     document.documentElement.classList.add('rp-open');
-    $('.rp-x', rp).focus();
+    rp.scrollTop = 0;
+    $('.rp-x', rp).focus({ preventScroll: true });
     rec.classList.remove('ready');
   }
   function close() {
