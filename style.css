@@ -199,7 +199,7 @@ body.light .co-when { color: color-mix(in srgb, var(--accent) 62%, #14111c); }
 .co-sony { background: #fff; box-shadow: 0 12px 30px -14px rgba(0,0,0,.8); }
 .co-sony img { width: 62%; height: 72%; filter: none; }
 body.light .co-sony { border: 1px solid var(--line); box-shadow: 0 10px 24px -14px rgba(20,17,28,.35); }
-.case h3, .origin h3 { font-size: clamp(34px, 4.6vw, 66px); line-height: .98; letter-spacing: -.04em; margin: 0 0 24px; font-weight: 900; }
+.case h3 { font-size: clamp(34px, 4.6vw, 66px); line-height: .98; letter-spacing: -.04em; margin: 0 0 24px; font-weight: 900; }
 .metric {
   margin: 0 0 34px; font-size: clamp(80px, 11vw, 168px); font-weight: 900; line-height: .9; letter-spacing: -.06em;
   background: linear-gradient(100deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -575,9 +575,7 @@ body.light .co-sony { border: 1px solid var(--line); box-shadow: 0 10px 24px -14
 .disclaimer { color: var(--muted); font-size: 13px; text-align: center; padding: 20px 0 0; margin: 0; }
 .intro .disclaimer { text-align: inherit; padding: 12px 0 0; opacity: .8; }
 
-/* origin, how, timeline */
-.origin { padding: 130px 0; max-width: 900px; --accent: #ffbf1f; }
-.origin > p:last-child { color: var(--muted); font-size: 19px; }
+/* how, timeline */
 .how { padding: 110px 0; }
 .how-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 50px; }
 .how-grid > div {

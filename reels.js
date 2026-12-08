@@ -68,7 +68,7 @@ const toastEl = $('.toast'), toastT$ = $('.toast-t');
 let toastT;
 function toast(m) { toastT$.textContent = m; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 2200); }
 
-// like (rail or double tap), share, talk
+// like (rail or double tap) and share; call, résumé and contact are plain links
 function like(on = !liked.has(cur.id)) {
   on ? liked.add(cur.id) : liked.delete(cur.id);
   likeBtn.setAttribute('aria-pressed', on);
@@ -79,7 +79,6 @@ rail.addEventListener('click', async e => {
   if (!b) return;
   const act = b.dataset.act;
   if (act === 'like') like();
-  if (act === 'talk') goTo('contact');
   if (act === 'share') {
     const url = new URL(cur.id === 'hero' ? './' : './#' + cur.id, location.href).href;
     const title = cur.dataset.name ? `${cur.dataset.name} · Archisman Dinda` : 'Archisman Dinda · Product Manager';
@@ -92,7 +91,7 @@ rail.addEventListener('click', async e => {
 
 let lastTap = 0, lastX = 0, lastY = 0;
 feed.addEventListener('pointerup', e => {
-  if (e.target.closest('button, a, .how-cards') || !RAIL_ON.has(cur.id)) return;
+  if (e.target.closest('button, a') ||!RAIL_ON.has(cur.id)) return;
   const t = performance.now();
   if (t - lastTap < 320 && Math.hypot(e.clientX - lastX, e.clientY - lastY) < 40) {
     like(true);
@@ -165,20 +164,6 @@ $('[data-close]', story).addEventListener('click', closeStory);
 story.addEventListener('click', e => { if (e.target === story) closeStory(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
 
-// how I work: sideways cards with a pager
-{
-  const wrap = $('.how-cards'), cards = $$('div', wrap).filter(d => d.parentNode === wrap), dots = $$('.pager i');
-  const sync = () => {
-    const mid = wrap.scrollLeft + wrap.clientWidth / 2;
-    let best = 0;
-    cards.forEach((c, i) => { if (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(cards[best].offsetLeft + cards[best].offsetWidth / 2 - mid)) best = i; });
-    cards.forEach((c, i) => c.classList.toggle('on', i === best));
-    dots.forEach((d, i) => d.classList.toggle('on', i === best));
-  };
-  wrap.addEventListener('scroll', sync, { passive: true });
-  sync();
-}
-
 // contact: pick a reason, get a drafted email (same drafts as the big site)
 {
   const MSG = {
@@ -187,16 +172,16 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
     tripcash: { s: 'About TripCash', b: 'Hi Archisman,\n\nI tried TripCash and wanted to say: \n\n' },
     hi: { s: 'Hello from your portfolio', b: 'Hi Archisman,\n\n' }
   };
-  const send = $('#cp-send'), chips = $$('.cp-chips button');
+  const send = $('#cp-send'), ph = $('.ph', send), chips = $$('.cp-chips button'), PH = ph.textContent;
   $('.cp-chips').addEventListener('click', e => {
     const b = e.target.closest('[data-msg]');
     if (!b) return;
     const on = !b.classList.contains('on');
     chips.forEach(x => { x.classList.toggle('on', on && x === b); x.setAttribute('aria-pressed', on && x === b); });
-    if (!on) { send.href = `mailto:${EMAIL}`; send.innerHTML = 'Email me <i>→</i>'; return; }
+    send.classList.toggle('filled', on);
+    if (!on) { send.href = `mailto:${EMAIL}`; ph.textContent = PH; return; }
     const m = MSG[b.dataset.msg];
     send.href = `mailto:${EMAIL}?subject=${encodeURIComponent(m.s)}&body=${encodeURIComponent(m.b)}`;
-    send.innerHTML = 'Open the draft <i>→</i>';
-    toast('Draft ready. Tap “Open the draft”.');
+    ph.textContent = m.s;
   });
 }

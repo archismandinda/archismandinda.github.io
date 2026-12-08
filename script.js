@@ -79,7 +79,7 @@ const glideTo = (() => {
   };
   // Soft section stop: once a wheel scroll comes to rest, if a section's start is within 80px of the top,
   // ease the last bit into place. Stopping anywhere else stays exactly where you stopped.
-  const starts = $$('.intro, .case, .origin, .how, .timeline, #contact');
+  const starts = $$('.intro, .case, .how, .timeline, #contact');
   let settleT = 0, settling = false, fromWheel = false;
   const settle = () => {
     if (raf) return;
@@ -1672,7 +1672,7 @@ GROUP BY i.description, a.touchpoint;`;
   }
   let churned = [], churnEl = null;
   function churn() {
-    const sel = '.hero .kicker, .hero h1 .line, .hero-sub, .hero-cta > *, .sticker, .spin-badge, .band, .intro > *, .case-text > *, .case-text dt, .case-text dd, .phone, .console, .try, .origin > *, .how h2, .how-grid > div, .timeline h2, .timeline li, .mega, .composer > *, .socials, .secrets, .copy, .disclaimer';
+    const sel = '.hero .kicker, .hero h1 .line, .hero-sub, .hero-cta > *, .sticker, .spin-badge, .band, .intro > *, .case-text > *, .case-text dt, .case-text dd, .phone, .console, .try, .how h2, .how-grid > div, .timeline h2, .timeline li, .mega, .composer > *, .socials, .secrets, .copy, .disclaimer';
     const all = $$(sel).filter(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width; });
     churned = all.filter(el => !all.some(o => o !== el && o.contains(el)));
     churned.forEach(el => {
@@ -1928,13 +1928,13 @@ GROUP BY i.description, a.touchpoint;`;
     ['hero', '.hero', 'The headline'], ['work', '.intro', 'Intro'],
     ['sony', '#sony', 'Sony · Content platforms'], ['subscriptions', '#subscriptions', 'Sony · Subscriptions'], ['gifting', '#gifting', 'Moj · Gifting'],
     ['comments', '#comments', 'Moj · Comments'], ['creators', '#creators', 'Moj · Creation'], ['takatak', '#takatak', 'MX TakaTak'],
-    ['musigma', '#musigma', 'Mu Sigma · Data lake'], ['tripcash', '#tripcash', 'TripCash'], ['origin', '#origin', 'Origin story'], ['how', '#how', 'How I work'], ['path', '.timeline', 'Path'], ['contact', '#contact', 'Contact']
+    ['musigma', '#musigma', 'Mu Sigma · Data lake'], ['tripcash', '#tripcash', 'TripCash'],['how', '#how', 'How I work'], ['path', '.timeline', 'Path'], ['contact', '#contact', 'Contact']
   ].map(([id, sel, name]) => ({ id, el: $(sel), name, dwell: 0, first: null, backs: 0 })).filter(s => s.el);
   const CASES = ['sony', 'subscriptions', 'gifting', 'comments', 'creators', 'takatak', 'musigma', 'tripcash'];
   const BADGE_ACT = { pl: 'published an episode', ch: 'joined a challenge', gift: 'hit a gifting goal', cm: 'posted a comment', au: 'posted a video with a sound', cx: 'finished the cancel flow', ms: 'found the true cost of a product', tc: 'settled up a trip' };
   const BADGE_CASE = { pl: 'sony', ch: 'takatak', gift: 'gifting', cm: 'comments', au: 'creators', cx: 'subscriptions', ms: 'musigma', tc: 'tripcash' };
   // how each section is named inside a sentence
-  const SHORT = { hero: 'the headline', work: 'the intro', sony: 'Sony’s content platforms', subscriptions: 'the cancel flow', gifting: 'Moj gifting', comments: 'Moj comments', creators: 'the creator feed', takatak: 'MX TakaTak', musigma: 'the Mu Sigma data lake', tripcash: 'TripCash', origin: 'the origin story', how: 'How I work', path: 'the career path', contact: 'the contact section' };
+  const SHORT = { hero: 'the headline', work: 'the intro', sony: 'Sony’s content platforms', subscriptions: 'the cancel flow', gifting: 'Moj gifting', comments: 'Moj comments', creators: 'the creator feed', takatak: 'MX TakaTak', musigma: 'the Mu Sigma data lake', tripcash: 'TripCash',how: 'How I work', path: 'the career path', contact: 'the contact section' };
   const PLATFORM = ['sony', 'musigma'], CONSUMER = ['subscriptions', 'gifting', 'comments', 'creators', 'takatak', 'tripcash'];
   const COMPANY = { Sony: ['sony', 'subscriptions'], Moj: ['gifting', 'comments', 'creators'], 'MX TakaTak': ['takatak'], 'Mu Sigma': ['musigma'], TripCash: ['tripcash'] };
   // a new seed each visit, so the wording changes between visits but holds still while you reopen the report
