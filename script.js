@@ -49,8 +49,8 @@ if (fine) {
     cur.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
     cur.style.opacity = 1;
     const t = e.target;
-    cur.classList.toggle('small', !!t.closest('.phone'));
-    cur.classList.toggle('big', !t.closest('.phone') && !!t.closest('a, button'));
+    cur.classList.toggle('small', !!t.closest('.phone, .console'));
+    cur.classList.toggle('big', !t.closest('.phone, .console') && !!t.closest('a, button'));
   });
 
   $$('.magnetic').forEach(b => {
@@ -72,8 +72,8 @@ if (fine) {
   });
 
   if (matchMedia('(min-width: 901px)').matches) {
-    $$('.phone-wrap').forEach(w => {
-      const ph = $('.phone', w);
+    $$('.phone-wrap, .console-wrap').forEach(w => {
+      const ph = $('.phone, .console', w);
       w.addEventListener('mousemove', e => {
         const r = w.getBoundingClientRect();
         ph.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - .5) * 14}deg`);
@@ -129,7 +129,212 @@ function whileVisible(el, fn, every) {
   }).observe(el);
 }
 
-/* ---------- 01 MX TakaTak: challenge ---------- */
+/* ---------- 01 Sony: content platforms console ---------- */
+{
+  const pl = $('#pl'), list = $('#pl-sections'), actions = $('#pl-actions'), toast = $('#pl-toast');
+  const SECTIONS = [
+    { k: 'meta', n: 'Metadata', d: 'Title, synopsis, cast, genre' },
+    { k: 'video', n: 'Video', d: 'Source picked · preview before transcode' },
+    { k: 'images', n: 'Images', d: 'Checked by type, resolution, aspect ratio' },
+    { k: 'subs', n: 'Subtitles', d: 'English, Hindi' },
+    { k: 'rights', n: 'Rights & geo', d: 'Window Jan–Dec · India, UAE, UK' },
+    { k: 'drm', n: 'DRM', d: 'Protection profile applied' }
+  ];
+  let st, done, imgFixed, version, toastT, clock;
+
+  const t = () => { clock += 1 + Math.floor(Math.random() * 3); return `10:${String(clock).padStart(2, '0')}`; };
+  function say(m) { toast.textContent = m; toast.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('show'), 1800); }
+  function log(m) {
+    const li = document.createElement('li');
+    li.innerHTML = `<b>${t()}</b>${m}`;
+    $('#pl-history').prepend(li);
+    $('#pl-hcount').textContent = $$('#pl-history li').length;
+  }
+  function setState(s) {
+    st = s;
+    const map = {
+      draft: ['Draft', 'warn', 0], complete: ['Draft complete', 'go', 1], qc: ['In QC', 'go', 2],
+      ready: ['Ready to publish', 'go', 3], scheduled: ['Scheduled 6:00 PM', 'go', 3],
+      live: [`Live · v${version}`, 'live', 4], editing: [`Live v${version - 1} + Draft v${version}`, 'warn', 0]
+    }[s];
+    const pill = $('#pl-state');
+    pill.textContent = map[0]; pill.className = 'pill ' + map[1];
+    $$('#pl-steps li').forEach((li, i) => { li.className = i < map[2] ? 'done' : i === map[2] ? (s === 'live' ? 'done' : 'now') : ''; });
+    $('#pl-banner').hidden = s !== 'editing';
+    renderActions();
+  }
+  function renderSections() {
+    list.innerHTML = SECTIONS.map(x => {
+      const ok = done.has(x.k);
+      return `<li data-k="${x.k}" class="${ok ? 'ok' : ''}"><span class="st">${ok ? '✅' : '○'}</span>
+        <div class="nm"><b>${x.n}</b><small>${x.d}</small></div>
+        <button ${ok || !['draft', 'editing'].includes(st) ? 'disabled' : ''}>${ok ? 'Complete' : 'Mark complete'}</button></li>`;
+    }).join('');
+  }
+  function renderActions() {
+    const left = SECTIONS.length - done.size;
+    const a = {
+      draft: `<p class="note">${left} of ${SECTIONS.length} sections left. Every section must pass its checks.</p>`,
+      complete: `<button class="cta-big" data-a="qc">Send for QC</button>`,
+      qc: `<p class="note">⏳ QC team reviewing on the pre-production app…</p>`,
+      ready: `<button class="cta-big" data-a="publish">Publish now</button><button class="ghost-btn" data-a="schedule">Schedule 6:00 PM</button>`,
+      scheduled: `<button class="cta-big" data-a="publish">Publish now instead</button>`,
+      live: `<button class="ghost-btn" data-a="edit">✏️ Fix something on the live title</button>`,
+      editing: left ? `<p class="note">Re-check the changed section. Viewers still see v${version - 1}.</p>` : `<button class="cta-big" data-a="push">Push fix to live</button>`
+    }[st];
+    actions.innerHTML = a;
+  }
+  async function downstream() {
+    const d = $('#pl-down'); d.hidden = false;
+    $$('.pipe span', d).forEach(x => x.classList.remove('ok'));
+    for (const x of $$('.pipe span', d)) { await wait(350); x.classList.add('ok'); }
+  }
+
+  list.addEventListener('click', async e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    const li = b.closest('li'), k = li.dataset.k, sec = SECTIONS.find(x => x.k === k);
+    if (b.classList.contains('fix')) {
+      imgFixed = true;
+      li.classList.remove('bad');
+      $('.nm small', li).textContent = 'Hero cropped to 16:9 · 1920×1080';
+      $('.st', li).textContent = '○';
+      b.className = ''; b.textContent = 'Mark complete';
+      log('Images: hero auto-cropped to 16:9');
+      return;
+    }
+    b.disabled = true; b.textContent = 'Checking…';
+    await wait(450);
+    if (k === 'images' && !imgFixed) {
+      li.classList.add('bad');
+      $('.st', li).textContent = '⛔';
+      $('.nm small', li).innerHTML = '<span class="err">Hero image is 4:3 · needs 16:9</span>';
+      b.disabled = false; b.className = 'fix'; b.textContent = 'Auto-crop';
+      say('Validation failed: Images');
+      return;
+    }
+    done.add(k);
+    log(`${sec.n} marked complete`);
+    if (done.size === SECTIONS.length) {
+      if (st === 'editing') { renderSections(); renderActions(); return; }
+      setState('complete'); say('All sections pass. Ready for QC');
+    }
+    renderSections(); renderActions();
+  });
+
+  actions.addEventListener('click', async e => {
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (!a) return;
+    if (a === 'qc') {
+      setState('qc'); log('Sent for QC');
+      await wait(1400);
+      log('QC approved on pre-production'); setState('ready'); say('QC approved');
+    }
+    if (a === 'schedule') { setState('scheduled'); log('Scheduled for 6:00 PM'); say('Scheduled for 6:00 PM'); }
+    if (a === 'publish') {
+      setState('live'); log(`Published v${version}`); say('Published. Pushing downstream…');
+      burst(pl, ['🚀', '✨', '🎬'], 300, 300, 18);
+      downstream();
+    }
+    if (a === 'edit') {
+      version++;
+      done.delete('subs');
+      SECTIONS.find(x => x.k === 'subs').d = 'Hindi subtitle timing fixed · needs re-check';
+      setState('editing'); renderSections();
+      log(`Draft v${version} created from live`); say('Draft created. Live title untouched');
+    }
+    if (a === 'push') {
+      setState('live'); log(`Fix pushed · v${version} live, title never went offline`);
+      say('Fix is live. Zero downtime'); downstream();
+    }
+  });
+
+  function reset() {
+    version = 1; done = new Set(); imgFixed = false; clock = 0;
+    SECTIONS.find(x => x.k === 'subs').d = 'English, Hindi';
+    $('#pl-history').innerHTML = ''; $('#pl-down').hidden = true;
+    log('Episode created under Season 1 · 12 fields inherited');
+    st = 'draft'; renderSections(); setState('draft');
+  }
+  $('#pl-reset').addEventListener('click', () => { reset(); ftReset(); say('Demo reset'); });
+
+  $('.con-tabs', pl).addEventListener('click', e => {
+    const b = e.target.closest('[data-ctab]');
+    if (!b) return;
+    $$('.con-tabs button', pl).forEach(x => x.classList.toggle('on', x === b));
+    $$('.con-view', pl).forEach(v => { v.hidden = v.dataset.cview !== b.dataset.ctab; });
+  });
+
+  // Feature: rows, audiences, schedule, live preview
+  const ROWS = [
+    { id: 'cw', n: 'Continue watching', h: 200, aud: ['all', 'cricket', 'kids'] },
+    { id: 'new', n: 'New: Monsoon Diaries', h: 320, aud: ['all', 'cricket'], wide: true },
+    { id: 'cricket', n: 'Live cricket', h: 140, aud: ['cricket', 'all'], wide: true },
+    { id: 'top', n: 'Top 10 in India', h: 30, aud: ['all', 'cricket'] },
+    { id: 'kids', n: 'Cartoons for kids', h: 50, aud: ['kids'] }
+  ];
+  const audName = { all: 'Everyone', cricket: 'Cricket fans', kids: 'Kids profile' };
+  let order, aud, when, featured;
+
+  function ftRender() {
+    $('#ft-rows').innerHTML = order.map((r, i) => {
+      const vis = r.aud.includes(aud);
+      return `<li class="${vis ? '' : 'off'}" data-id="${r.id}"><span class="sw" style="--h:${r.h}"></span>
+        <div class="nm"><b>${r.n}</b><small>${vis ? 'Shown to ' + audName[aud] : 'Hidden for ' + audName[aud]}</small></div>
+        <button data-mv="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">▲</button><button data-mv="1" ${i === order.length - 1 ? 'disabled' : ''} aria-label="Move down">▼</button></li>`;
+    }).join('');
+    $('#ft-for').textContent = audName[aud];
+    $('#ft-preview').innerHTML = order.filter(r => r.aud.includes(aud)).map(r =>
+      `<div class="mp-row ${r.wide ? 'wide' : ''}"><p>${r.n}</p><div>${`<i style="--h:${r.h}"></i>`.repeat(r.wide ? 2 : 3)}</div></div>`).join('');
+  }
+  function ftState(s) {
+    featured = s;
+    const p = $('#ft-state');
+    p.textContent = s === 'live' ? 'Featured' : s === 'sched' ? 'Scheduled 6 PM' : 'Draft';
+    p.className = 'pill ' + (s === 'live' ? 'live' : s === 'sched' ? 'go' : 'warn');
+  }
+  function changed() { if (featured) ftState(null); ftRender(); }
+  function ftReset() { order = ROWS.slice(); aud = 'all'; when = 'now'; ftState(null);
+    $$('#ft-aud button').forEach(b => b.classList.toggle('on', b.dataset.aud === 'all'));
+    $$('.when button', pl).forEach(b => b.classList.toggle('on', b.dataset.when === 'now'));
+    $('#ft-go').textContent = 'Feature now'; ftRender(); }
+
+  $('#ft-rows').addEventListener('click', e => {
+    const b = e.target.closest('[data-mv]');
+    if (!b) return;
+    const i = order.findIndex(r => r.id === b.closest('li').dataset.id), j = i + +b.dataset.mv;
+    [order[i], order[j]] = [order[j], order[i]];
+    changed();
+  });
+  $('#ft-aud').addEventListener('click', e => {
+    const b = e.target.closest('[data-aud]');
+    if (!b) return;
+    aud = b.dataset.aud;
+    $$('#ft-aud button').forEach(x => x.classList.toggle('on', x === b));
+    ftRender();
+  });
+  $('.when', pl).addEventListener('click', e => {
+    const b = e.target.closest('[data-when]');
+    if (!b) return;
+    when = b.dataset.when;
+    $$('.when button', pl).forEach(x => x.classList.toggle('on', x === b));
+    $('#ft-go').textContent = when === 'now' ? 'Feature now' : 'Schedule';
+  });
+  $('#ft-go').addEventListener('click', () => {
+    if (when === 'now') {
+      ftState('live');
+      const mp = $('.mini-phone', pl); mp.classList.remove('flash'); void mp.offsetWidth; mp.classList.add('flash');
+      setTimeout(() => mp.classList.remove('flash'), 900);
+      say(`Featured on Home for ${audName[aud]}`);
+      burst(pl, ['✨', '⭐', '📺'], 470, 260, 14);
+    } else { ftState('sched'); say('Scheduled. Goes live at 6:00 PM'); }
+  });
+
+  reset();
+  ftReset();
+}
+
+/* ---------- 02 MX TakaTak: challenge ---------- */
 {
   const ch = $('#ch'), join = $('#ch-join'), rec = $('#ch-rec'), done = $('#ch-done');
   let entries = 48210, busy = false;
