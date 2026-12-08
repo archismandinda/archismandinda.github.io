@@ -12,10 +12,27 @@ const icon = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/
 const words = ['tap', 'swipe', 'gift', 'share', 'binge'];
 const rot = $('.rotator');
 let wi = 0;
+// the box width glides to the next word's width (in em, so it scales), so the full stop slides instead of jumping
+const measure = Object.assign(document.createElement('span'), { className: 'rot-measure', ariaHidden: 'true' });
+rot.after(measure);
+const emOf = w => {
+  measure.textContent = w;
+  const em = measure.getBoundingClientRect().width / parseFloat(getComputedStyle(rot).fontSize);
+  measure.textContent = '';
+  return em;
+};
+rot.style.width = emOf(words[0]) + 'em';
 setInterval(() => {
+  wi = (wi + 1) % words.length;
   rot.classList.add('out');
-  setTimeout(() => { wi = (wi + 1) % words.length; rot.textContent = words[wi]; rot.classList.remove('out'); }, 260);
-}, 2200);
+  rot.style.width = emOf(words[wi]) + 'em';
+  setTimeout(() => {
+    rot.textContent = words[wi];
+    rot.classList.replace('out', 'pre');
+    rot.offsetWidth; // commit the start position before rising in
+    rot.classList.remove('pre');
+  }, 320);
+}, 2400);
 
 // Seamless marquee bands
 $$('.band-track').forEach(t => { t.innerHTML += t.innerHTML; });
@@ -28,6 +45,83 @@ if (!CSS.supports('animation-timeline: scroll()')) {
     bar.style.transform = `scaleX(${scrollY / (document.documentElement.scrollHeight - innerHeight)})`;
   }, { passive: true });
 }
+
+// Gliding scroll (mouse and trackpad): each wheel step eases to where it's going instead of jumping.
+// In-page links glide too. Phones, reduced motion and anything that scrolls on its own keep native scrolling.
+const glideTo = (() => {
+  const native = dest => {
+    const behavior = calm ? 'auto' : 'smooth';
+    typeof dest === 'number' ? scrollTo({ top: dest, behavior }) : dest.scrollIntoView({ behavior });
+  };
+  if (calm || !matchMedia('(hover: hover) and (pointer: fine)').matches) return native;
+  const maxY = () => document.documentElement.scrollHeight - innerHeight;
+  const clamp = v => Math.max(0, Math.min(maxY(), v));
+  let y = scrollY, target = scrollY, raf = 0, last = 0, tween = null;
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; tween = null; };
+  const tick = t => {
+    const dt = Math.min(t - (last || t - 16.7), 50); last = t;
+    if (tween) {
+      const p = Math.min((t - tween.t0) / tween.ms, 1);
+      // re-aim at the section each frame, so layout shifts on the way don't make it miss
+      const to = tween.el ? clamp(tween.el.getBoundingClientRect().top + scrollY) : tween.to;
+      y = tween.from + (to - tween.from) * (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+      if (p === 1) tween = null;
+      target = y;
+    } else {
+      y += (target - y) * (1 - Math.pow(1 - 0.075, dt / 16.7));
+      if (Math.abs(target - y) < 0.4) y = target;
+    }
+    scrollTo({ top: y, behavior: 'instant' });
+    raf = (tween || y !== target) ? requestAnimationFrame(tick) : 0;
+  };
+  const run = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } };
+  // does something under the pointer still have room to scroll this way? then it keeps the wheel
+  const inner = (el, dy) => {
+    for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+      const o = getComputedStyle(el).overflowY;
+      if ((o === 'auto' || o === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+        if (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
+      }
+      if (getComputedStyle(el).position === 'fixed' && el.offsetHeight > innerHeight / 2) return true; // full-screen overlays: leave as they are
+    }
+    return false;
+  };
+  addEventListener('wheel', e => {
+    if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY) || inner(e.target, e.deltaY)) return;
+    e.preventDefault();
+    if (!raf) y = target = scrollY;
+    tween = null;
+    const d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
+    target = clamp(target + d);
+    run();
+  }, { passive: false });
+  // keys, the scrollbar or other scripts take over: stop gliding and pick up from wherever they leave it
+  addEventListener('keydown', stop);
+  addEventListener('pointerdown', e => { if (e.clientX >= document.documentElement.clientWidth) stop(); });
+  addEventListener('scroll', () => { if (!raf) y = target = scrollY; }, { passive: true });
+  // glideTo(px) or glideTo(element)
+  return dest => {
+    stop();
+    const el = typeof dest === 'number' ? null : dest;
+    const from = scrollY, to = clamp(el ? el.getBoundingClientRect().top + scrollY : dest), dist = Math.abs(to - from);
+    if (dist < 2) return;
+    tween = { from, to, el, t0: performance.now(), ms: Math.min(700 + Math.sqrt(dist) * 6, 1500) };
+    y = from; run();
+  };
+})();
+
+// In-page links (nav, rail, buttons, report) glide to their section
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  const id = a.getAttribute('href').slice(1);
+  const el = id ? document.getElementById(id) : null;
+  if (!id) { e.preventDefault(); glideTo(0); return; }
+  if (!el) return;
+  e.preventDefault();
+  history.pushState(null, '', '#' + id);
+  glideTo(el);
+});
 
 // Reveal + count-up
 function countUp(el) {
@@ -54,8 +148,17 @@ $$('.hero, .bands, .case, .how, .contact').forEach(el => offIo.observe(el));
 // Custom cursor, magnetic buttons, sticker parallax, phone tilt (desktop only)
 if (fine) {
   const cur = $('.cursor');
+  // the ring trails the pointer with a soft ease
+  let cx = 0, cy = 0, tx = 0, ty = 0, craf = 0, seen = false;
+  const follow = () => {
+    cx += (tx - cx) * .22; cy += (ty - cy) * .22;
+    cur.style.transform = `translate(${cx}px, ${cy}px)`;
+    craf = Math.abs(tx - cx) + Math.abs(ty - cy) > .3 ? requestAnimationFrame(follow) : 0;
+  };
   addEventListener('mousemove', e => {
-    cur.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+    tx = e.clientX; ty = e.clientY;
+    if (!seen) { seen = true; cx = tx; cy = ty; }
+    if (!craf) craf = requestAnimationFrame(follow);
     cur.style.opacity = 1;
     const t = e.target;
     cur.classList.toggle('small', !!t.closest('.phone, .console'));
@@ -1167,7 +1270,7 @@ GROUP BY i.description, a.touchpoint;`;
   }
   const toTop = document.createElement('button');
   toTop.className = 'to-top'; toTop.setAttribute('aria-label', 'Back to top'); toTop.textContent = '↑';
-  toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }));
+  toTop.addEventListener('click', () => glideTo(0));
   document.body.appendChild(toTop);
   let queued = false;
   addEventListener('scroll', () => {
@@ -1184,17 +1287,18 @@ GROUP BY i.description, a.touchpoint;`;
   if (bands && !calm) {
     bands.classList.add('js');
     const tracks = $$('.band-track', bands).map((el, i) => ({ el, x: 0, dir: i ? 1 : -1, secs: i ? 36 : 30 }));
-    let on = false, last = 0, lastY = scrollY, v = 0, sign = 1;
+    let on = false, last = 0, lastY = scrollY, v = 0, sign = 1, speed = 1;
     const frame = t => {
       if (!on) return;
       const dt = Math.min(t - (last || t), 50); last = t;
       const dy = scrollY - lastY; lastY = scrollY;
       if (dy) sign = Math.sign(dy);
-      v += ((dt ? Math.abs(dy) / dt : 0) - v) * 0.12;
-      const boost = 1 + Math.min(v * 6, 8);
+      v += ((dt ? Math.abs(dy) / dt : 0) - v) * 0.08;
+      // ease toward the wanted speed, so speed-ups and direction changes roll through instead of snapping
+      speed += (sign * (1 + Math.min(v * 6, 6)) - speed) * 0.05;
       tracks.forEach(k => {
         const half = k.el.scrollWidth / 2;
-        k.x += k.dir * sign * (half / k.secs / 1000) * boost * dt;
+        k.x += k.dir * (half / k.secs / 1000) * speed * dt;
         if (k.x <= -half) k.x += half;
         if (k.x > 0) k.x -= half;
         k.el.style.transform = `translate3d(${k.x}px, 0, 0)`;
