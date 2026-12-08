@@ -93,6 +93,9 @@ if (fine) {
 
 /* ---------- shared prototype helpers ---------- */
 
+// A prototype reached its payoff moment: the badge tray listens for this
+const earn = id => document.dispatchEvent(new CustomEvent('earn', { detail: id }));
+
 function burst(container, emojis, x, y, n = 16) {
   for (let i = 0; i < n; i++) {
     const p = document.createElement('span');
@@ -241,6 +244,7 @@ function whileVisible(el, fn, every) {
     if (a === 'publish') {
       setState('live'); log(`Published v${version}`); say('Published. Pushing downstream…');
       burst(pl, ['🚀', '✨', '🎬'], 300, 300, 18);
+      earn('pl');
       downstream();
     }
     if (a === 'edit') {
@@ -365,6 +369,7 @@ function whileVisible(el, fn, every) {
     $('#ch-entry').textContent = '#' + fmt(entries);
     done.hidden = false;
     burst(ch, ['🎉', '✨', '🔥', '💃', '🏅'], 148, 230, 22);
+    earn('ch');
     join.classList.add('done');
     join.textContent = `✓ Entered · #${fmt(entries)}`;
     busy = false;
@@ -395,6 +400,7 @@ function whileVisible(el, fn, every) {
     if (!hit && total >= GOAL) {
       hit = true;
       $('.goal', gift).classList.add('hit');
+      earn('gift');
       $('.goal p', gift).innerHTML = '🎤 <b>Goal reached!</b> New song coming up';
       say('<span class="g">🎤 Goal reached! Thank you all 🙏</span>');
       burst(gift, ['🎤', '🎉', '✨', '🪙'], 148, 140, 24);
@@ -606,6 +612,7 @@ function whileVisible(el, fn, every) {
     li.scrollIntoView({ block: 'nearest' });
     replyTo = null; input.placeholder = 'Add a comment…'; input.value = '';
     count();
+    earn('cm');
   });
 
   $('#pf-follow').addEventListener('click', () => {
@@ -622,6 +629,7 @@ function whileVisible(el, fn, every) {
     r.classList.remove('on');
     $('#vr-hint').textContent = 'Posted. The comment is now a video ✨';
     burst(cm, ['🎬', '✨', '💬'], 148, 300, 14);
+    earn('cm');
   });
 }
 
@@ -655,6 +663,7 @@ function whileVisible(el, fn, every) {
         $('#au-uses').textContent = fmt(uses);
         $('#au-joined').textContent = fmt(uses);
         burst(au, ['✨', '🎵', '🎉', '🌧️'], 148, 260, 22);
+        earn('au');
       }
       if (g.dataset.go === 'browse') { $('#au-bar').style.width = '0'; $('#au-hint').textContent = 'Hold the vibe. Tap to record.'; }
     }
@@ -714,6 +723,7 @@ function whileVisible(el, fn, every) {
     $$('.cx-step', cx).forEach(s => { s.hidden = s.dataset.step !== next; });
     $$('#cx-dots i').forEach((d, i) => d.classList.toggle('on', i < dotsFor[next]));
     if (next === '4') burst(cx, ['🎉', '✨', '💚'], 148, 200, 18);
+    if (next === '4' || next === '5') earn('cx');
   });
 }
 
@@ -857,6 +867,7 @@ function whileVisible(el, fn, every) {
       return `<li><b>${names[p]}</b><small>paid ${inr(paid[p])}</small><span class="${gets ? 'gets' : 'owes'}">${gets ? 'gets' : 'owes'} ${inr(Math.abs(v))}</span></li>`;
     }).join('');
     $('#tc-sheet').hidden = false;
+    earn('tc');
   });
   $('#tc-transfers').addEventListener('click', e => {
     const b = e.target.closest('.paid');
@@ -1033,4 +1044,195 @@ function whileVisible(el, fn, every) {
       if (on) { last = 0; lastY = scrollY; requestAnimationFrame(frame); }
     }).observe(bands);
   }
+}
+
+/* ---------- play: badge tray, throwable stickers, contact composer ---------- */
+{
+  const EMAIL = 'archismandinda@gmail.com';
+
+  // Badge tray: finishing a prototype's flow earns its badge; all 7 unlocks a card.
+  const BADGES = [
+    { id: 'pl', ico: '🚀', name: 'Shipped it', hint: 'Publish the episode', href: '#sony' },
+    { id: 'ch', ico: '🏆', name: 'Challenger', hint: 'Join the challenge', href: '#takatak' },
+    { id: 'gift', ico: '💎', name: 'Goal smasher', hint: 'Hit the gifting goal', href: '#gifting' },
+    { id: 'cm', ico: '💬', name: 'Conversation starter', hint: 'Post a comment or a video reply', href: '#comments' },
+    { id: 'au', ico: '🎵', name: 'Creator', hint: 'Post a video with the sound', href: '#creators' },
+    { id: 'cx', ico: '🎉', name: 'Exit tested', hint: 'Finish the cancellation flow', href: '#subscriptions' },
+    { id: 'tc', ico: '💸', name: 'Settled up', hint: 'Open the trip summary', href: '#tripcash' }
+  ];
+  const KEY = 'ad-badges';
+  let got = new Set();
+  try { got = new Set(JSON.parse(localStorage.getItem(KEY)) || []); } catch (e) { /* private mode: badges last for this visit */ }
+
+  const tray = document.createElement('div');
+  tray.className = 'tray';
+  tray.innerHTML = `<button class="tray-btn" aria-expanded="false" aria-controls="tray-panel"><span class="tray-ico">🏅</span><b id="tray-n"></b><span class="tray-lbl">explored</span></button>
+    <div class="tray-panel" id="tray-panel" hidden>
+      <p>Play each prototype to the end to collect its badge.</p>
+      <ul>${BADGES.map(b => `<li data-b="${b.id}"><a href="${b.href}"><span class="b-ico">${b.ico}</span><span class="b-txt"><b>${b.name}</b><small>${b.hint}</small></span><span class="b-ok">✓</span></a></li>`).join('')}</ul>
+    </div>
+    <div class="tray-toast" aria-live="polite"></div>`;
+  document.body.appendChild(tray);
+  const trayBtn = $('.tray-btn', tray), panel = $('.tray-panel', tray), toast = $('.tray-toast', tray);
+  const setOpen = open => { panel.hidden = !open; trayBtn.setAttribute('aria-expanded', open); };
+  trayBtn.addEventListener('click', () => setOpen(panel.hidden));
+  panel.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
+  document.addEventListener('click', e => { if (!tray.contains(e.target)) setOpen(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+
+  function render() {
+    $('#tray-n').textContent = `${got.size}/7`;
+    $$('li', panel).forEach(li => li.classList.toggle('got', got.has(li.dataset.b)));
+    tray.classList.toggle('full', got.size === BADGES.length);
+  }
+  render();
+
+  let shown = false;
+  addEventListener('scroll', () => {
+    const s = scrollY > innerHeight * 0.8 || got.size > 0;
+    if (s !== shown) { shown = s; tray.classList.toggle('show', s); }
+  }, { passive: true });
+
+  let toastT;
+  document.addEventListener('earn', e => {
+    const b = BADGES.find(x => x.id === e.detail);
+    if (!b || got.has(b.id)) return;
+    got.add(b.id);
+    try { localStorage.setItem(KEY, JSON.stringify([...got])); } catch (err) { /* ignore */ }
+    render();
+    shown = true; tray.classList.add('show');
+    toast.innerHTML = `<span>${b.ico}</span> <b>${b.name}</b> unlocked · ${got.size}/7`;
+    tray.classList.remove('pop'); void tray.offsetWidth; tray.classList.add('pop', 'toasting');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => tray.classList.remove('toasting'), 2600);
+    if (got.size === BADGES.length) setTimeout(win, 900);
+  });
+
+  function win() {
+    const layer = document.createElement('div');
+    layer.className = 'confetti';
+    document.body.appendChild(layer);
+    burst(layer, ['🎉', '✨', '🏅', '🚀', '💎', '💸', '🎵'], innerWidth / 2, innerHeight / 2, 60);
+    setTimeout(() => layer.remove(), 1600);
+    const card = document.createElement('div');
+    card.className = 'win';
+    card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'win-h');
+    card.innerHTML = `<div class="win-card">
+        <p class="win-badges">${BADGES.map(b => b.ico).join(' ')}</p>
+        <h3 id="win-h">You played all 7.</h3>
+        <p>Badges, streaks, a reason to finish: the same loops I build into products. Want them in yours?</p>
+        <div class="hero-cta"><a class="btn" href="mailto:${EMAIL}?subject=${encodeURIComponent('I collected all 7 badges')}">Let’s talk ✉</a><button class="btn ghost" data-win-close>Keep exploring</button></div>
+      </div>`;
+    document.body.appendChild(card);
+    const close = () => { card.remove(); removeEventListener('keydown', onKey); trayBtn.focus(); };
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    addEventListener('keydown', onKey);
+    card.addEventListener('click', e => { if (e.target === card || e.target.closest('[data-win-close]')) close(); });
+    $('.btn', card).focus();
+  }
+
+  // Throwable hero stickers: grab, fling, bounce off the hero's edges.
+  const hero = $('.hero');
+  const stickers = $$('.sticker', hero);
+  const active = new Set();
+  let raf = 0;
+  function free(st) {
+    if (st._s) return st._s;
+    const h = hero.getBoundingClientRect(), r = st.getBoundingClientRect();
+    st._s = { x: r.left - h.left, y: r.top - h.top, vx: 0, vy: 0, r: parseFloat(st.style.getPropertyValue('--r')) || 0, w: r.width, h: r.height };
+    st.classList.add('free');
+    place(st);
+    return st._s;
+  }
+  const place = st => { const s = st._s; st.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${s.r}deg)`; };
+  function step(t) {
+    const W = hero.clientWidth, H = hero.clientHeight;
+    for (const st of active) {
+      const s = st._s, dt = Math.min(t - (s.t || t), 32); s.t = t;
+      s.x += s.vx * dt; s.y += s.vy * dt; s.r += s.vx * dt * 0.6;
+      const f = Math.pow(0.992, dt);
+      s.vx *= f; s.vy *= f;
+      if (s.x < 0) { s.x = 0; s.vx = Math.abs(s.vx) * 0.75; }
+      if (s.x > W - s.w) { s.x = W - s.w; s.vx = -Math.abs(s.vx) * 0.75; }
+      if (s.y < 0) { s.y = 0; s.vy = Math.abs(s.vy) * 0.75; }
+      if (s.y > H - s.h) { s.y = H - s.h; s.vy = -Math.abs(s.vy) * 0.75; }
+      place(st);
+      if (Math.hypot(s.vx, s.vy) < 0.02) { active.delete(st); s.t = 0; }
+    }
+    raf = active.size ? requestAnimationFrame(step) : 0;
+  }
+  stickers.forEach(st => {
+    st.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const s = free(st), h = hero.getBoundingClientRect();
+      active.delete(st);
+      st.setPointerCapture(e.pointerId);
+      st.classList.add('grab');
+      hero.classList.add('played');
+      const gx = e.clientX - h.left - s.x, gy = e.clientY - h.top - s.y;
+      let lx = e.clientX, ly = e.clientY, lt = performance.now();
+      s.vx = s.vy = 0;
+      const move = ev => {
+        const now = performance.now(), dt = Math.max(now - lt, 1);
+        s.vx = s.vx * 0.5 + ((ev.clientX - lx) / dt) * 0.5;
+        s.vy = s.vy * 0.5 + ((ev.clientY - ly) / dt) * 0.5;
+        lx = ev.clientX; ly = ev.clientY; lt = now;
+        const hh = hero.getBoundingClientRect();
+        s.x = ev.clientX - hh.left - gx; s.y = ev.clientY - hh.top - gy;
+        place(st);
+      };
+      const up = () => {
+        st.removeEventListener('pointermove', move);
+        st.classList.remove('grab');
+        if (performance.now() - lt > 80) { s.vx = s.vy = 0; }
+        const max = 3;
+        s.vx = Math.max(-max, Math.min(max, s.vx)); s.vy = Math.max(-max, Math.min(max, s.vy));
+        if (!calm && Math.hypot(s.vx, s.vy) > 0.05) {
+          s.t = 0; active.add(st);
+          if (!raf) raf = requestAnimationFrame(step);
+        }
+      };
+      st.addEventListener('pointermove', move);
+      st.addEventListener('pointerup', up, { once: true });
+      st.addEventListener('pointercancel', up, { once: true });
+    });
+  });
+  // A one-time nudge so people discover the stickers can be thrown
+  if (fine && !calm && stickers.length) {
+    setTimeout(() => {
+      if (hero.classList.contains('played') || scrollY > innerHeight * 0.5) return;
+      const st = stickers.find(x => x.textContent.includes('❤')) || stickers[0];
+      st.classList.add('nudge');
+      setTimeout(() => st.classList.remove('nudge'), 3600);
+    }, 3500);
+  }
+
+  // Contact composer: pick a reason, get a drafted email.
+  const MSG = {
+    hire: { s: 'PM role at [your company]', b: 'Hi Archisman,\n\nI’m hiring for a product manager role at [company] and your portfolio caught my eye. Are you open to a quick call this week?\n\nThanks,\n' },
+    coffee: { s: 'Coffee chat?', b: 'Hi Archisman,\n\nI’d love to swap notes on consumer products over a coffee or a call. When works for you?\n\n' },
+    tripcash: { s: 'About TripCash', b: 'Hi Archisman,\n\nI tried TripCash and wanted to say: \n\n' },
+    hi: { s: 'Hello from your portfolio', b: 'Hi Archisman,\n\n' }
+  };
+  const send = $('#cp-send'), prev = $('#cp-preview');
+  $('.cp-chips').addEventListener('click', e => {
+    const b = e.target.closest('[data-msg]');
+    if (!b) return;
+    const on = !b.classList.contains('on');
+    $$('.cp-chips button').forEach(x => { x.classList.toggle('on', on && x === b); x.setAttribute('aria-pressed', on && x === b); });
+    if (!on) { prev.hidden = true; send.href = `mailto:${EMAIL}`; send.textContent = 'Email me ✉'; return; }
+    const m = MSG[b.dataset.msg];
+    prev.hidden = false;
+    prev.innerHTML = `<small>Subject</small><b></b><small>Message</small><p></p>`;
+    $('b', prev).textContent = m.s;
+    $('p', prev).textContent = m.b.trim();
+    send.href = `mailto:${EMAIL}?subject=${encodeURIComponent(m.s)}&body=${encodeURIComponent(m.b)}`;
+    send.textContent = 'Open this draft ✉';
+  });
+  const copy = $('#cp-copy');
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(EMAIL); copy.textContent = 'Copied ✓'; }
+    catch (e) { copy.textContent = EMAIL; }
+    setTimeout(() => { copy.textContent = 'Copy email address'; }, 2200);
+  });
 }

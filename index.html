@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Archisman Dinda · Product Manager, Consumer &amp; Platform</title>
   <meta name="description" content="Archisman Dinda, product manager for consumer products and the platforms behind them: Sony content platforms, MX TakaTak founding team, creator monetisation and engagement at Moj, subscriptions at Sony, and builder of TripCash.">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
   <div class="noise" aria-hidden="true"></div>
@@ -70,7 +70,7 @@
     </section>
 
     <!-- 01 Sony content platforms -->
-    <article class="case case-sony reveal" style="--accent:#7c6cff;--accent2:#22e3b5">
+    <article class="case case-sony reveal" id="sony" style="--accent:#7c6cff;--accent2:#22e3b5">
       <span class="bignum" aria-hidden="true">01</span>
       <div class="case-text">
         <p class="case-no">01 · Sony streaming · Content platforms · 2023–now</p>
@@ -140,7 +140,7 @@
     </article>
 
     <!-- 02 MX TakaTak -->
-    <article class="case reveal" style="--accent:#ff5a1f;--accent2:#ff2e93">
+    <article class="case reveal" id="takatak" style="--accent:#ff5a1f;--accent2:#ff2e93">
       <span class="bignum" aria-hidden="true">02</span>
       <div class="case-text">
         <p class="case-no">02 · MX TakaTak · 2020–21</p>
@@ -199,7 +199,7 @@
     </article>
 
     <!-- 02 Moj gifting -->
-    <article class="case reveal" style="--accent:#ffbf1f;--accent2:#ff5a1f">
+    <article class="case reveal" id="gifting" style="--accent:#ffbf1f;--accent2:#ff5a1f">
       <span class="bignum" aria-hidden="true">03</span>
       <div class="case-text">
         <p class="case-no">03 · Moj · Creator monetisation</p>
@@ -257,7 +257,7 @@
     </article>
 
     <!-- 03 Moj comments -->
-    <article class="case reveal" style="--accent:#ff2e93;--accent2:#8b5cff">
+    <article class="case reveal" id="comments" style="--accent:#ff2e93;--accent2:#8b5cff">
       <span class="bignum" aria-hidden="true">04</span>
       <div class="case-text">
         <p class="case-no">04 · Moj · Comments</p>
@@ -308,7 +308,7 @@
     </article>
 
     <!-- 04 Moj creator feeds -->
-    <article class="case reveal" style="--accent:#8b5cff;--accent2:#2ee6ff">
+    <article class="case reveal" id="creators" style="--accent:#8b5cff;--accent2:#2ee6ff">
       <span class="bignum" aria-hidden="true">05</span>
       <div class="case-text">
         <p class="case-no">05 · Moj · Discovery → creation</p>
@@ -382,7 +382,7 @@
     </article>
 
     <!-- 05 Sony cancellation -->
-    <article class="case reveal" style="--accent:#22e3b5;--accent2:#2ee6ff">
+    <article class="case reveal" id="subscriptions" style="--accent:#22e3b5;--accent2:#2ee6ff">
       <span class="bignum" aria-hidden="true">06</span>
       <div class="case-text">
         <p class="case-no">06 · Sony streaming · Subscriptions</p>
@@ -545,7 +545,7 @@
 
     <p class="disclaimer">Prototypes are illustrative recreations of the product ideas, not the production apps. Rates in the TripCash prototype are for illustration.</p>
 
-    <section class="origin reveal">
+    <section class="origin reveal" id="origin">
       <p class="case-no">00 · Where it started</p>
       <h3>My first consumer product sold 10,000+ units.</h3>
       <p>At Manipal, I founded Hash, an apparel-printing venture that sold 10,000+ units across 3 semesters through Instagram and campus networks. That was the first time I learned what people actually buy versus what they say they want.</p>
@@ -585,12 +585,12 @@
     <section class="timeline reveal">
       <h2>Path</h2>
       <ol>
-        <li><span>2023 – now</span><b>Sony Pictures Networks India</b><em>Product Manager, Content Platform</em></li>
-        <li><span>2026</span><b>TripCash</b><em>Side project · designed, built and shipped</em></li>
-        <li><span>2021 – 23</span><b>ShareChat · Moj</b><em>Product Manager, Consumer Experience &amp; Discovery</em></li>
-        <li><span>2020 – 21</span><b>MX Player · MX TakaTak</b><em>Product Manager</em></li>
-        <li><span>2018 – 20</span><b>Mu Sigma</b><em>Decision Scientist</em></li>
-        <li><span>2014 – 18</span><b>Manipal Institute of Technology</b><em>B.Tech, ECE · founded Hash</em></li>
+        <li><a href="#sony"><span>2023 – now</span><b>Sony Pictures Networks India</b><em>Product Manager, Content Platform</em></a></li>
+        <li><a href="#tripcash"><span>2026</span><b>TripCash</b><em>Side project · designed, built and shipped</em></a></li>
+        <li><a href="#gifting"><span>2021 – 23</span><b>ShareChat · Moj</b><em>Product Manager, Consumer Experience &amp; Discovery</em></a></li>
+        <li><a href="#takatak"><span>2020 – 21</span><b>MX Player · MX TakaTak</b><em>Product Manager</em></a></li>
+        <li class="plain"><span>2018 – 20</span><b>Mu Sigma</b><em>Decision Scientist</em></li>
+        <li><a href="#origin"><span>2014 – 18</span><b>Manipal Institute of Technology</b><em>B.Tech, ECE · founded Hash</em></a></li>
       </ol>
     </section>
   </main>
@@ -598,14 +598,25 @@
   <footer id="contact" class="contact reveal">
     <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
     <h2 class="mega">Let’s build something people <em>come back to.</em></h2>
-    <div class="hero-cta">
-      <a class="btn magnetic" href="mailto:archismandinda@gmail.com">archismandinda@gmail.com</a>
-      <a class="btn ghost magnetic" href="Archisman_Dinda_Resume.pdf" download>Download résumé</a>
+    <div class="composer">
+      <p class="cp-h">What brings you here? <span>Pick one and I’ll draft the email for you.</span></p>
+      <div class="cp-chips" role="group" aria-label="Pick a reason">
+        <button data-msg="hire">💼 Hiring for a PM role</button>
+        <button data-msg="coffee">☕ Coffee chat</button>
+        <button data-msg="tripcash">✈️ Loved TripCash</button>
+        <button data-msg="hi">👋 Just saying hi</button>
+      </div>
+      <div class="cp-preview" id="cp-preview" aria-live="polite" hidden></div>
+      <div class="hero-cta">
+        <a class="btn magnetic" id="cp-send" href="mailto:archismandinda@gmail.com">Email me ✉</a>
+        <button class="btn ghost magnetic" id="cp-copy">Copy email address</button>
+        <a class="btn ghost magnetic" href="Archisman_Dinda_Resume.pdf" download>Download résumé</a>
+      </div>
     </div>
     <p class="socials"><a href="https://linkedin.com/in/archismandinda" target="_blank" rel="noopener">LinkedIn</a> ✦ <a href="https://github.com/archismandinda" target="_blank" rel="noopener">GitHub</a> ✦ <a href="https://tripcash.app" target="_blank" rel="noopener">TripCash</a></p>
     <p class="copy">© 2026 Archisman Dinda</p>
   </footer>
 
-  <script src="script.js?v=8"></script>
+  <script src="script.js?v=9"></script>
 </body>
 </html>
