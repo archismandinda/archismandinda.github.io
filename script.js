@@ -34,7 +34,7 @@ function countUp(el) {
   const to = +el.dataset.to, suffix = el.dataset.suffix || '', t0 = performance.now();
   const step = t => {
     const p = Math.min((t - t0) / 1300, 1);
-    el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))) + suffix;
+    el.textContent = fmt(to * (1 - Math.pow(1 - p, 3))) + suffix;
     if (p < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -890,6 +890,160 @@ function whileVisible(el, fn, every) {
   calc();
 }
 
+/* ---------- 07 Mu Sigma: grocery distribution-centre data lake ---------- */
+// Illustrative tables and numbers, not the client's real schema or data.
+{
+  const ms = $('#ms');
+  const ZONES = { raw: 'Raw · landed as-is', curated: 'Curated · cleaned and joined', mart: 'Marts · ready to answer' };
+  const T = {
+    wms_task_events: { z: 'raw', d: 'Every task the warehouse system logs: receive, put away, pick, load.', part: 'dt, dc_id',
+      cols: [['event_id', 'string', '', 1], ['dc_id', 'int', 'One of the 54 grocery DCs'], ['associate_id', 'string', 'Hashed worker ID'], ['task_type', 'string', 'RECEIVE · PUTAWAY · PICK · LOAD'], ['item_id', 'bigint'], ['units', 'int'], ['start_ts', 'timestamp'], ['end_ts', 'timestamp']],
+      rows: [['e81f02', '6041', 'a7c2…', 'PICK', '4471029', '24', '06:12:08', '06:13:51'], ['e81f03', '6041', 'a7c2…', 'PICK', '3307114', '6', '06:13:55', '06:14:40'], ['e81f9a', '6012', '19bd…', 'PUTAWAY', '5120876', '80', '06:14:02', '06:21:37']],
+      down: ['dc_activity'] },
+    labor_punches: { z: 'raw', d: 'Clock-ins and clock-outs from time and attendance.', part: 'dt, dc_id',
+      cols: [['associate_id', 'string', 'Hashed worker ID', 1], ['dc_id', 'int'], ['shift_id', 'string'], ['dept', 'string', 'Dry · Chill · Freezer · Shipping'], ['punch_in', 'timestamp'], ['punch_out', 'timestamp']],
+      rows: [['a7c2…', '6041', 'S1', 'Chill', '05:58', '14:31'], ['19bd…', '6012', 'S1', 'Freezer', '06:02', '14:40'], ['c03e…', '6041', 'S2', 'Shipping', '14:00', '22:35']],
+      down: ['dc_activity'] },
+    inbound_receipts: { z: 'raw', d: 'Supplier deliveries received at the dock, by trailer.', part: 'dt, dc_id',
+      cols: [['asn_id', 'string', 'Advance ship notice', 1], ['vendor_id', 'int'], ['dc_id', 'int'], ['trailer_id', 'string'], ['item_id', 'bigint'], ['cases', 'int'], ['received_ts', 'timestamp']],
+      rows: [['ASN-77120', '20418', '6041', 'TR-5521', '4471029', '420', '04:40'], ['ASN-77134', '11902', '6012', 'TR-0937', '5120876', '960', '05:15'], ['ASN-77141', '20418', '6041', 'TR-5528', '3307114', '300', '05:52']],
+      down: ['dc_activity', 'landed_cost'] },
+    outbound_loads: { z: 'raw', d: 'Trailers loaded and dispatched to stores.', part: 'dt, dc_id',
+      cols: [['load_id', 'string', '', 1], ['dc_id', 'int'], ['store_id', 'int'], ['trailer_id', 'string'], ['cube_fill_pct', 'decimal'], ['route_miles', 'decimal'], ['depart_ts', 'timestamp']],
+      rows: [['LD-30219', '6041', '2287', 'TR-7740', '0.93', '118.4', '09:20'], ['LD-30220', '6041', '1934', 'TR-7752', '0.88', '64.0', '09:45'], ['LD-30307', '6012', '3310', 'TR-1206', '0.97', '201.7', '10:05']],
+      down: ['abc_touchpoint_cost'] },
+    dc_activity: { z: 'curated', d: 'Worker-level activity: who handled which item, at which touchpoint, for how long.', part: 'month, dc_id',
+      cols: [['associate_id', 'string', 'Hashed worker ID'], ['dc_id', 'int'], ['item_id', 'bigint'], ['touchpoint', 'string', 'Receiving · Putaway & storage · Picking · Outbound load'], ['minutes', 'decimal', 'Labour minutes on this item'], ['units', 'int'], ['month', 'string']],
+      rows: [['a7c2…', '6041', '4471029', 'Picking', '1.72', '24', '2019-06'], ['19bd…', '6012', '5120876', 'Putaway', '7.58', '80', '2019-06'], ['c03e…', '6041', '4471029', 'Outbound', '0.94', '24', '2019-06']],
+      up: ['wms_task_events', 'labor_punches', 'inbound_receipts'], down: ['abc_touchpoint_cost'] },
+    item_dim: { z: 'curated', d: 'One row per product: pack, size and storage temperature.', part: 'none',
+      cols: [['item_id', 'bigint', '', 1], ['description', 'string'], ['category', 'string'], ['case_pack', 'int', 'Units per case'], ['cube_cu_ft', 'decimal', 'Space one case takes'], ['temp_zone', 'string', 'AMBIENT · CHILLED · FROZEN']],
+      rows: [['4471029', 'Whole milk, 1 gal', 'Dairy', '4', '1.10', 'CHILLED'], ['3307114', 'Eggs, 12 ct', 'Dairy', '15', '0.95', 'CHILLED'], ['5120876', 'Frozen pizza', 'Frozen', '12', '1.45', 'FROZEN']],
+      down: ['abc_touchpoint_cost', 'landed_cost'] },
+    dc_dim: { z: 'curated', d: 'The 54 grocery distribution centres in the network.', part: 'none',
+      cols: [['dc_id', 'int', '', 1], ['region', 'string'], ['temp_zones', 'string', 'Which temperatures it can store'], ['dock_doors', 'int'], ['stores_served', 'int']],
+      rows: [['6012', 'Southeast', 'AMB · CHL · FRZ', '96', '118'], ['6041', 'Midwest', 'AMB · CHL', '72', '94'], ['6077', 'Southwest', 'AMB · CHL · FRZ', '110', '131']],
+      down: ['abc_touchpoint_cost'] },
+    cost_pools: { z: 'curated', d: 'Each DC’s monthly costs, grouped into pools and turned into a cost per labour minute.', part: 'month',
+      cols: [['dc_id', 'int'], ['month', 'string'], ['pool', 'string', 'LABOUR · EQUIPMENT · FACILITY · ENERGY'], ['amount_usd', 'decimal'], ['paid_minutes', 'bigint'], ['cost_per_min', 'decimal', 'amount_usd ÷ paid_minutes']],
+      rows: [['6041', '2019-06', 'LABOUR', '2,418,300', '6,912,000', '0.350'], ['6041', '2019-06', 'ENERGY', '311,900', '6,912,000', '0.045'], ['6012', '2019-06', 'FACILITY', '702,450', '8,064,000', '0.087']],
+      down: ['abc_touchpoint_cost'] },
+    abc_touchpoint_cost: { z: 'mart', d: 'Activity-based costing: cost per unit at every handling touchpoint.', part: 'month',
+      cols: [['item_id', 'bigint'], ['dc_id', 'int'], ['touchpoint', 'string', 'Inbound freight → store delivery'], ['cost_per_unit', 'decimal', 'USD'], ['month', 'string']],
+      rows: [['4471029', '6041', 'Receiving', '0.031', '2019-06'], ['4471029', '6041', 'Picking', '0.058', '2019-06'], ['5120876', '6012', 'Putaway & storage', '0.207', '2019-06']],
+      up: ['dc_activity', 'item_dim', 'dc_dim', 'cost_pools', 'outbound_loads'], down: ['landed_cost'] },
+    landed_cost: { z: 'mart', d: 'True landed cost per unit: purchase price plus every touchpoint to the shelf.', part: 'month',
+      cols: [['item_id', 'bigint'], ['dc_id', 'int'], ['purchase_cost', 'decimal', 'What the supplier charges'], ['handling_cost', 'decimal', 'Sum of all touchpoints'], ['landed_cost', 'decimal', 'What it really costs on the shelf'], ['month', 'string']],
+      rows: [['4471029', '6041', '2.05', '0.45', '2.50', '2019-06'], ['3307114', '6041', '1.20', '0.34', '1.54', '2019-06'], ['5120876', '6012', '3.10', '0.62', '3.72', '2019-06']],
+      up: ['abc_touchpoint_cost', 'inbound_receipts', 'item_dim'] }
+  };
+  const TP = ['Inbound freight', 'Receiving', 'Putaway & storage', 'Picking', 'Outbound load', 'Store delivery'];
+  const SW = ['#ff6a3d', '#ffbf1f', '#2ee6ff', '#8b5cff', '#ff2e93', '#22e3b5'];
+  const ITEMS = [
+    ['Whole milk, 1 gal', 'CHILLED', 2.05, [0.11, 0.03, 0.09, 0.06, 0.04, 0.12]],
+    ['Bananas, 1 lb', 'CHILLED', 0.38, [0.06, 0.02, 0.05, 0.03, 0.02, 0.05]],
+    ['Eggs, 12 ct', 'CHILLED', 1.20, [0.07, 0.03, 0.06, 0.07, 0.03, 0.08]],
+    ['Sliced bread', 'AMBIENT', 1.15, [0.05, 0.02, 0.03, 0.04, 0.03, 0.06]],
+    ['Frozen pizza', 'FROZEN', 3.10, [0.13, 0.03, 0.21, 0.06, 0.05, 0.14]]
+  ];
+  const usd = v => '$' + v.toFixed(2);
+  let cur = 'dc_activity', sub = 'cols';
+
+  $('#ms-tree').innerHTML = Object.keys(ZONES).map(z => `<p>${z} <i>· ${ZONES[z].split(' · ')[1]}</i></p>` +
+    Object.keys(T).filter(k => T[k].z === z).map(k => `<button data-tb="${k}">${k}</button>`).join('')).join('');
+
+  function show() {
+    const t = T[cur];
+    $$('#ms-tree button').forEach(b => b.classList.toggle('on', b.dataset.tb === cur));
+    const tree = $('#ms-tree'), onBtn = $('.on', tree); // phones: the tree is a sideways strip
+    if (tree.scrollWidth > tree.clientWidth) tree.scrollLeft = onBtn.offsetLeft - tree.offsetLeft - 8;
+    $('#ms-crumb').textContent = cur;
+    $('#ms-name').textContent = cur;
+    $('#ms-desc').textContent = t.d;
+    const zone = $('#ms-zone'); zone.textContent = t.z; zone.className = `pill ms-zone-${t.z}`;
+    $$('#ms-sub button').forEach(b => b.classList.toggle('on', b.dataset.msub === sub));
+    const pane = $('#ms-pane');
+    if (sub === 'cols') pane.innerHTML = `<ul class="ms-cols">${t.cols.map(([n, ty, note, pk]) => `<li${pk ? ' class="pk"' : ''}><code>${n}</code><em>${ty}</em>${note ? `<small>${note}</small>` : ''}</li>`).join('')}</ul><p class="ms-part">PARTITIONED BY (${t.part})</p>`;
+    if (sub === 'sample') pane.innerHTML = `<table class="ms-table"><thead><tr>${t.cols.map(c => `<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="ms-part">3 rows · illustrative</p>`;
+    if (sub === 'lineage') {
+      const pills = a => (a || []).map(k => `<span data-go="${k}">${k}</span>`).join('<i>·</i>') || '<i>none, this is where data lands</i>';
+      pane.innerHTML = `<div class="ms-lin"><div><b>Built from</b>${pills(t.up)}</div><div><b>This table</b><span class="me">${cur}</span></div><div><b>Feeds</b>${(t.down || []).length ? pills(t.down) : '<i>the business: the final answer</i>'}</div></div>`;
+    }
+    pane.style.animation = 'none'; void pane.offsetWidth; pane.style.animation = '';
+  }
+
+  $('#ms-tree').addEventListener('click', e => { const b = e.target.closest('[data-tb]'); if (b) { cur = b.dataset.tb; show(); } });
+  $('#ms-sub').addEventListener('click', e => { const b = e.target.closest('[data-msub]'); if (b) { sub = b.dataset.msub; show(); } });
+  $('#ms-pane').addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { cur = g.dataset.go; show(); } });
+
+  function tab(name) {
+    $$('[data-mtab]', ms).forEach(b => b.classList.toggle('on', b.dataset.mtab === name));
+    $$('[data-mview]', ms).forEach(v => { v.hidden = v.dataset.mview !== name; });
+  }
+  $('.con-tabs', ms).addEventListener('click', e => { const b = e.target.closest('[data-mtab]'); if (b) tab(b.dataset.mtab); });
+
+  const SQL = `-- allocate each DC's monthly cost pools to products,
+-- by the minutes workers spent handling them
+SELECT   i.description,
+         a.touchpoint,
+         SUM(a.minutes * p.cost_per_min)
+           / SUM(a.units)          AS cost_per_unit
+FROM     dc_activity a
+JOIN     item_dim   i ON a.item_id = i.item_id
+JOIN     cost_pools p ON a.dc_id = p.dc_id
+                     AND a.month = p.month
+WHERE    a.dt BETWEEN '2019-01-01' AND '2019-12-31'
+GROUP BY i.description, a.touchpoint;`;
+  $('#ms-sql').innerHTML = SQL.split('\n').map(l => l.startsWith('--') ? `<span class="c">${l}</span>`
+    : l.replace(/'[^']*'/g, m => `<span class="s">${m}</span>`).replace(/\b(SELECT|SUM|AS|FROM|JOIN|ON|AND|WHERE|BETWEEN|GROUP BY)\b/g, '<span class="k">$1</span>')).join('\n');
+
+  const LOG = ['Total jobs = 2', 'Launching Job 1 out of 2', 'Stage-1 map = 0%,  reduce = 0%', 'Stage-1 map = 100%,  reduce = 0%', 'Stage-1 map = 100%,  reduce = 100%', 'Launching Job 2 out of 2', 'Stage-2 map = 100%,  reduce = 100%', '<b>OK</b> · scanned 54 DC partitions'];
+  $('#ms-run').addEventListener('click', async () => {
+    const run = $('#ms-run'), log = $('#ms-log');
+    if (run.disabled) return;
+    run.disabled = true; run.textContent = 'Running…';
+    log.hidden = false; log.innerHTML = ''; $('#ms-res').hidden = true;
+    for (const line of LOG) { log.innerHTML += (log.innerHTML ? '\n' : '') + line; if (!calm) await wait(170); }
+    run.textContent = '✓ Done · pick a product'; run.classList.add('done');
+    log.innerHTML = '<b>OK</b> · 2 MapReduce jobs · scanned 54 DC partitions';
+    $('#ms-sql').classList.add('min');
+    results();
+    const view = $('[data-mview="query"]', ms);
+    view.scrollTo({ top: $('#ms-res').offsetTop - view.offsetTop - 60, behavior: calm ? 'auto' : 'smooth' });
+  });
+
+  function results() {
+    const res = $('#ms-res');
+    res.innerHTML = `<table class="ms-table"><thead><tr><th>Product</th><th>Purchase</th><th>Handling</th><th>Landed / unit</th></tr></thead><tbody>${ITEMS.map(([n, , buy, c], i) => {
+      const h = c.reduce((a, b) => a + b, 0);
+      return `<tr data-i="${i}"><td>${n}</td><td>${usd(buy)}</td><td>${usd(h)}</td><td>${usd(buy + h)}</td></tr>`;
+    }).join('')}</tbody></table><div class="ms-break" id="ms-break"><p class="ms-part" style="margin:0">Tap a product to see where its cost comes from.</p></div>`;
+    res.hidden = false;
+  }
+  $('#ms-res').addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-i]'); if (!tr) return;
+    $$('#ms-res tr').forEach(r => r.classList.toggle('on', r === tr));
+    const [n, zone, buy, c] = ITEMS[+tr.dataset.i], h = c.reduce((a, b) => a + b, 0);
+    const top = c.indexOf(Math.max(...c));
+    $('#ms-break').innerHTML = `<h5>${n} · ${zone.toLowerCase()}</h5>
+      <div class="ms-bar">${c.map((v, i) => `<i style="flex-grow:${v};background:${SW[i]}" title="${TP[i]}"></i>`).join('')}</div>
+      <ul class="ms-leg">${c.map((v, i) => `<li style="--sw:${SW[i]}"><span>${TP[i]}</span><b>${usd(v)}</b></li>`).join('')}</ul>
+      <p>Getting it to the shelf adds <b>${Math.round(h / buy * 100)}%</b> to the purchase price. Biggest share: <b>${TP[top].toLowerCase()}</b>, ${Math.round(c[top] / h * 100)}% of handling.</p>`;
+    const view = $('[data-mview="query"]', ms), bk = $('#ms-break');
+    view.scrollTo({ top: bk.offsetTop + bk.offsetHeight - view.offsetTop - view.clientHeight + 16, behavior: calm ? 'auto' : 'smooth' });
+    if (!ms.dataset.won) { ms.dataset.won = 1; burst($('#ms-burst'), ['$', '✦', '●'], ms.clientWidth / 2, ms.clientHeight - 140, 14); earn('ms'); }
+  });
+
+  $('#ms-reset').addEventListener('click', () => {
+    cur = 'dc_activity'; sub = 'cols';
+    const run = $('#ms-run'); run.disabled = false; run.textContent = '▶ Run on cluster'; run.classList.remove('done');
+    $('#ms-log').hidden = true; $('#ms-res').hidden = true; $('#ms-sql').classList.remove('min');
+    tab('explore'); show();
+  });
+
+  show();
+}
+
 /* ---------- scroll: self-playing demos ---------- */
 // When a prototype scrolls into view, a ghost finger taps through its first step,
 // then points at the next one and hands over. Any real touch, click or key stops it.
@@ -902,6 +1056,7 @@ function whileVisible(el, fn, every) {
     cm:   { taps: ['#cm-list .like'], point: '#cm-list .plus:not(.on)' },
     au:   { taps: ['#au-play'], point: '[data-go="cam"]' },
     cx:   { taps: ['#cx [data-next="1"]'], point: '#cx [data-reason="price"]' },
+    ms:   { taps: ['#ms-tree [data-tb="landed_cost"]', '#ms-sub [data-msub="sample"]'], point: '#ms [data-mtab="query"]', gap: 900 },
     tc:   { taps: ['#tc-keys button:nth-child(11)', '#tc-street .switch'], point: '.tc-seg [data-tab="split"]' }
   };
   let running = null;
@@ -982,7 +1137,7 @@ function whileVisible(el, fn, every) {
 {
   // Side rail: one bar per case study, filling as you read it; click to jump.
   const cases = $$('.case');
-  const names = ['Sony platforms', 'TakaTak challenges', 'Moj gifting', 'Moj comments', 'Moj creators', 'Sony subscriptions', 'TripCash'];
+  const names = ['Sony platforms', 'TakaTak challenges', 'Moj gifting', 'Moj comments', 'Moj creators', 'Sony subscriptions', 'Mu Sigma data lake', 'TripCash'];
   const rail = document.createElement('nav');
   rail.className = 'rail'; rail.setAttribute('aria-label', 'Case studies');
   rail.innerHTML = cases.map((c, i) => {
@@ -1065,6 +1220,7 @@ function whileVisible(el, fn, every) {
     { id: 'cm', ico: 'message', name: 'Conversation starter', hint: 'Post a comment or a video reply', href: '#comments' },
     { id: 'au', ico: 'music', name: 'Creator', hint: 'Post a video with the sound', href: '#creators' },
     { id: 'cx', ico: 'logout', name: 'Exit tested', hint: 'Finish the cancellation flow', href: '#subscriptions' },
+    { id: 'ms', ico: 'chart', name: 'True cost', hint: 'Run the query and open a product', href: '#musigma' },
     { id: 'tc', ico: 'wallet', name: 'Settled up', hint: 'Open the trip summary', href: '#tripcash' }
   ];
   const KEY = 'ad-badges';
@@ -1088,7 +1244,7 @@ function whileVisible(el, fn, every) {
   addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
 
   function render() {
-    $('#tray-n').textContent = `${got.size}/7`;
+    $('#tray-n').textContent = `${got.size}/${BADGES.length}`;
     $$('li', panel).forEach(li => li.classList.toggle('got', got.has(li.dataset.b)));
     tray.classList.toggle('full', got.size === BADGES.length);
   }
@@ -1108,7 +1264,7 @@ function whileVisible(el, fn, every) {
     try { localStorage.setItem(KEY, JSON.stringify([...got])); } catch (err) { /* ignore */ }
     render();
     shown = true; tray.classList.add('show');
-    toast.innerHTML = `${icon(b.ico)} <b>${b.name}</b> unlocked · ${got.size}/7`;
+    toast.innerHTML = `${icon(b.ico)} <b>${b.name}</b> unlocked · ${got.size}/${BADGES.length}`;
     tray.classList.remove('pop'); void tray.offsetWidth; tray.classList.add('pop', 'toasting');
     clearTimeout(toastT);
     toastT = setTimeout(() => tray.classList.remove('toasting'), 2600);
@@ -1126,9 +1282,9 @@ function whileVisible(el, fn, every) {
     card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'win-h');
     card.innerHTML = `<div class="win-card">
         <p class="win-badges">${BADGES.map(b => `<span>${icon(b.ico)}</span>`).join('')}</p>
-        <h3 id="win-h">You played all 7.</h3>
+        <h3 id="win-h">You played all ${BADGES.length}.</h3>
         <p>Badges, streaks, a reason to finish: the same loops I build into products. Want them in yours?</p>
-        <div class="hero-cta"><a class="btn" href="mailto:${EMAIL}?subject=${encodeURIComponent('I collected all 7 badges')}">Let’s talk <i>→</i></a><button class="btn ghost" data-win-close>Keep exploring</button></div>
+        <div class="hero-cta"><a class="btn" href="mailto:${EMAIL}?subject=${encodeURIComponent(`I collected all ${BADGES.length} badges`)}">Let’s talk <i>→</i></a><button class="btn ghost" data-win-close>Keep exploring</button></div>
       </div>`;
     document.body.appendChild(card);
     const close = () => { card.remove(); removeEventListener('keydown', onKey); trayBtn.focus(); };
@@ -1477,7 +1633,7 @@ function whileVisible(el, fn, every) {
     ['.hero .rot-wrap', 'One sentence, five verbs. Each is a behaviour one of my products was built to drive: tap, swipe, gift, share, binge.'],
     ['.intro h2', 'The page has one job: turn a 6-second skim into a session. So the work is something you use, not something you read.'],
     ['#sony .try', 'Prototypes demo themselves once, then hand over on your first touch. Nobody knows a mockup is tappable until they see a tap.'],
-    ['.tray-btn', 'A completion loop: a badge for every finished flow, the same mechanic as creator badges at TakaTak. Collecting all 7 unlocks the ask.'],
+    ['.tray-btn', 'A completion loop: a badge for every finished flow, the same mechanic as creator badges at TakaTak. Collecting all 8 unlocks the ask.'],
     ['.timeline h2', 'Every row goes somewhere. A hover arrow that does nothing is a broken promise, and this one was, until a user pointed it out.'],
     ['.composer .cp-h', 'A blank email is friction. Four chips remove the “what do I even write” moment.'],
     ['#cancel-open', 'An honest cancellation flow, applied to this page: ask why, make a matched offer, then let people leave cleanly.'],
@@ -1526,7 +1682,7 @@ function whileVisible(el, fn, every) {
     const tick = () => {
       const s = Math.round((Date.now() - sess.t0) / 1000);
       sess.depth = Math.max(sess.depth, (scrollY + innerHeight) / document.documentElement.scrollHeight);
-      const v = { time: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, depth: Math.round(Math.min(sess.depth, 1) * 100) + '%', clicks: sess.clicks.length, seen: `${sess.seen.size}/7`, proto: sess.proto };
+      const v = { time: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, depth: Math.round(Math.min(sess.depth, 1) * 100) + '%', clicks: sess.clicks.length, seen: `${sess.seen.size}/${$$('.case').length}`, proto: sess.proto };
       $$('dd', hud).forEach(d => { d.textContent = v[d.dataset.k]; });
       placePins();
     };
@@ -1644,10 +1800,10 @@ function whileVisible(el, fn, every) {
     ['hero', '.hero', 'The headline'], ['work', '.intro', 'Intro'],
     ['sony', '#sony', 'Sony · Content platforms'], ['takatak', '#takatak', 'MX TakaTak'], ['gifting', '#gifting', 'Moj · Gifting'],
     ['comments', '#comments', 'Moj · Comments'], ['creators', '#creators', 'Moj · Creation'], ['subscriptions', '#subscriptions', 'Sony · Subscriptions'],
-    ['tripcash', '#tripcash', 'TripCash'], ['origin', '#origin', 'Origin story'], ['how', '#how', 'How I work'], ['path', '.timeline', 'Path'], ['contact', '#contact', 'Contact']
+    ['musigma', '#musigma', 'Mu Sigma · Data lake'], ['tripcash', '#tripcash', 'TripCash'], ['origin', '#origin', 'Origin story'], ['how', '#how', 'How I work'], ['path', '.timeline', 'Path'], ['contact', '#contact', 'Contact']
   ].map(([id, sel, name]) => ({ id, el: $(sel), name, dwell: 0, first: null, backs: 0 })).filter(s => s.el);
-  const CASES = ['sony', 'takatak', 'gifting', 'comments', 'creators', 'subscriptions', 'tripcash'];
-  const BADGE_ACT = { pl: 'published an episode', ch: 'joined a challenge', gift: 'hit a gifting goal', cm: 'posted a comment', au: 'posted a video with a sound', cx: 'finished the cancel flow', tc: 'settled up a trip' };
+  const CASES = ['sony', 'takatak', 'gifting', 'comments', 'creators', 'subscriptions', 'musigma', 'tripcash'];
+  const BADGE_ACT = { pl: 'published an episode', ch: 'joined a challenge', gift: 'hit a gifting goal', cm: 'posted a comment', au: 'posted a video with a sound', cx: 'finished the cancel flow', ms: 'found the true cost of a product', tc: 'settled up a trip' };
   const sec = id => SECTIONS.find(s => s.id === id);
   const at = () => { const m = innerHeight / 2; return SECTIONS.find(s => { const r = s.el.getBoundingClientRect(); return r.top <= m && r.bottom >= m; }); };
 
