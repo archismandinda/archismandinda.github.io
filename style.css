@@ -1113,6 +1113,7 @@ html.rp-open { overflow: hidden; }
 .rp-thin { margin: 0 0 16px; padding: 10px 14px; border-radius: 12px; background: rgba(255,191,31,.1); color: #ffd36b; font-size: 14px; }
 .rp-title { font-size: clamp(36px, 6vw, 60px); line-height: .95; letter-spacing: -.045em; margin: 0 0 12px; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .06em; }
 .rp-line { margin: 0 0 26px; color: #d9d4e6; font-size: 17px; max-width: 600px; }
+.rp-story { margin: 0; color: #d9d4e6; font-size: 16px; line-height: 1.65; max-width: 640px; }
 .rp-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 8px; }
 .rp-tiles div { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 18px; padding: 14px 16px; }
 .rp-tiles b { display: block; font-size: 26px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
@@ -1287,3 +1288,25 @@ body.light .egg-toast b { color: #14111c; }
   .ms-tree button { flex: none; }
   .ms-leg { grid-template-columns: 1fr; }
 }
+
+/* ---------- embed mode: one prototype, full screen, inside the phone reels ---------- */
+html.embed, html.embed body { height: 100%; overflow: hidden; background: var(--bg); }
+html.embed body > :not(main) { display: none !important; }
+html.embed main { margin: 0; padding: 0; max-width: none; width: 100%; height: 100%; }
+html.embed main > * { display: none !important; }
+html.embed[data-embed="sony"] #sony, html.embed[data-embed="subscriptions"] #subscriptions,
+html.embed[data-embed="gifting"] #gifting, html.embed[data-embed="comments"] #comments,
+html.embed[data-embed="creators"] #creators, html.embed[data-embed="takatak"] #takatak,
+html.embed[data-embed="musigma"] #musigma, html.embed[data-embed="tripcash"] #tripcash { display: block !important; }
+html.embed .case { padding: 0; height: 100%; opacity: 1; transform: none; }
+html.embed :is(.case-text, .bignum, .try, .ghost-tap, .demo-chip) { display: none !important; }
+html.embed .case::before { display: none; }
+html.embed :is(.phone-wrap, .console-wrap) { height: 100%; gap: 0; perspective: none; position: relative; top: auto; }
+html.embed .phone { width: 100%; height: 100%; border-radius: 0; padding: 0; background: none; box-shadow: none; transform: none !important; }
+html.embed .island { display: none; }
+html.embed .screen { border-radius: 0; padding-top: 14px; font-size: 14px; }
+html.embed .screen > .status { display: none; }
+html.embed #tc { padding-top: 44px; }
+html.embed #tc > .status { display: flex; }
+html.embed .console { width: 100%; height: 100%; border-radius: 0; border: 0; box-shadow: none; transform: none !important; }
+html.embed .console .dots { display: none; }

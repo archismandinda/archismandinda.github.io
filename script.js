@@ -5,6 +5,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 // Line icons from the sprite at the top of index.html
 const icon = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+// Embed mode (index.html?embed=gifting): the phone reels show one prototype full screen in a frame
+const EMBED = document.documentElement.classList.contains('embed');
 
 /* ---------- page-level effects ---------- */
 
@@ -53,7 +55,7 @@ const glideTo = (() => {
     const behavior = calm ? 'auto' : 'smooth';
     typeof dest === 'number' ? scrollTo({ top: dest, behavior }) : dest.scrollIntoView({ behavior });
   };
-  if (calm || !matchMedia('(hover: hover) and (pointer: fine)').matches) return native;
+  if (calm || EMBED || !matchMedia('(hover: hover) and (pointer: fine)').matches) return native;
   const maxY = () => document.documentElement.scrollHeight - innerHeight;
   const clamp = v => Math.max(0, Math.min(maxY(), v));
   let y = scrollY, target = scrollY, raf = 0, last = 0, tween = null;
@@ -1255,7 +1257,7 @@ GROUP BY i.description, a.touchpoint;`;
     setTimeout(next, 400);
   }
 
-  if (!calm) Object.keys(DEMOS).forEach(setup);
+  if (!calm && !EMBED) Object.keys(DEMOS).forEach(setup);
 }
 
 /* ---------- scroll: case rail, velocity marquee ---------- */
@@ -1930,6 +1932,13 @@ GROUP BY i.description, a.touchpoint;`;
   ].map(([id, sel, name]) => ({ id, el: $(sel), name, dwell: 0, first: null, backs: 0 })).filter(s => s.el);
   const CASES = ['sony', 'subscriptions', 'gifting', 'comments', 'creators', 'takatak', 'musigma', 'tripcash'];
   const BADGE_ACT = { pl: 'published an episode', ch: 'joined a challenge', gift: 'hit a gifting goal', cm: 'posted a comment', au: 'posted a video with a sound', cx: 'finished the cancel flow', ms: 'found the true cost of a product', tc: 'settled up a trip' };
+  const BADGE_CASE = { pl: 'sony', ch: 'takatak', gift: 'gifting', cm: 'comments', au: 'creators', cx: 'subscriptions', ms: 'musigma', tc: 'tripcash' };
+  // how each section is named inside a sentence
+  const SHORT = { hero: 'the headline', work: 'the intro', sony: 'Sony’s content platforms', subscriptions: 'the cancel flow', gifting: 'Moj gifting', comments: 'Moj comments', creators: 'the creator feed', takatak: 'MX TakaTak', musigma: 'the Mu Sigma data lake', tripcash: 'TripCash', origin: 'the origin story', how: 'How I work', path: 'the career path', contact: 'the contact section' };
+  const PLATFORM = ['sony', 'musigma'], CONSUMER = ['subscriptions', 'gifting', 'comments', 'creators', 'takatak', 'tripcash'];
+  const COMPANY = { Sony: ['sony', 'subscriptions'], Moj: ['gifting', 'comments', 'creators'], 'MX TakaTak': ['takatak'], 'Mu Sigma': ['musigma'], TripCash: ['tripcash'] };
+  // a new seed each visit, so the wording changes between visits but holds still while you reopen the report
+  const SEED = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
   const sec = id => SECTIONS.find(s => s.id === id);
   const at = () => { const m = innerHeight / 2; return SECTIONS.find(s => { const r = s.el.getBoundingClientRect(); return r.top <= m && r.bottom >= m; }); };
 
@@ -1938,6 +1947,7 @@ GROUP BY i.description, a.touchpoint;`;
     away: 0, awayT: 0, leftAt: 0, exits: 0, lastExit: 0,
     scrollPx: 0, upRun: 0, backs: 0, maxSpeed: 0, maxDepth: 0, jumpAt: -9, jumps: 0,
     clicks: 0, firstProto: null, draftAt: null, recent: [], rage: 0, rageOn: '', dead: {}, proto: {}, ptr: {},
+    path: [], protoSec: {}, lastTap: {}, done: {},
     wheelFine: 0, wheelCoarse: 0, keys: 0, tabKey: 0,
     hesitate: { s: 0, label: '' }, copies: [], selects: 0,
     gifts: 0, stickers: 0, chips: [], resume: false, social: [], aha: null, reach: {}
@@ -1952,6 +1962,11 @@ GROUP BY i.description, a.touchpoint;`;
     if (cur && idle < 90) {
       cur.dwell++;
       if (cur.first == null) cur.first = t;
+      // the route through the page, one stop per section visit
+      const p = S.path[S.path.length - 1];
+      if (!p || p.id !== cur.id) S.path.push({ id: cur.id, t, d: 1, link: t - S.jumpAt < 2.5 }); else p.d++;
+      // seconds spent actually using a prototype (a tap in the last 12s)
+      if (t - (S.lastTap[cur.id] ?? -99) < 12) S.protoSec[cur.id] = (S.protoSec[cur.id] || 0) + 1;
     }
     if (idle > S.longestIdle.s && idle < 600) S.longestIdle = { s: Math.floor(idle), at: cur?.name || '' };
     S.maxDepth = Math.max(S.maxDepth, (scrollY + innerHeight) / document.documentElement.scrollHeight);
@@ -1995,7 +2010,7 @@ GROUP BY i.description, a.touchpoint;`;
     S.clicks++;
     S.ptr[e.pointerType] = (S.ptr[e.pointerType] || 0) + 1;
     const t = now(), c = e.target.closest('.case');
-    if (c && e.target.closest('.phone, .console')) { S.proto[c.id] = (S.proto[c.id] || 0) + 1; S.firstProto ??= t; }
+    if (c && e.target.closest('.phone, .console')) { S.proto[c.id] = (S.proto[c.id] || 0) + 1; S.firstProto ??= t; S.lastTap[c.id] = t; }
     if (e.target.closest('.sticker')) S.stickers++;
     S.recent = [...S.recent.filter(r => t - r[0] < 0.8), [t, e.clientX, e.clientY]];
     if (S.recent.length >= 3 && S.recent.every(r => Math.hypot(r[1] - e.clientX, r[2] - e.clientY) < 40) && !e.target.closest('.mega, .sticker, .phone, .console')) {
@@ -2041,7 +2056,10 @@ GROUP BY i.description, a.touchpoint;`;
     if (S.leftAt) { S.away++; S.awayT += now() - S.leftAt; S.leftAt = 0; }
     mark();
   });
-  document.addEventListener('earn', e => { S.aha ??= { t: now(), act: BADGE_ACT[e.detail] || 'finished a flow' }; });
+  document.addEventListener('earn', e => {
+    S.aha ??= { t: now(), act: BADGE_ACT[e.detail] || 'finished a flow' };
+    if (BADGE_CASE[e.detail]) S.done[BADGE_CASE[e.detail]] ??= now();
+  });
 
   /* ---- reading the data ---- */
   function setup() {
@@ -2081,40 +2099,135 @@ GROUP BY i.description, a.touchpoint;`;
     const deadTop = Object.entries(S.dead).sort((a, b) => b[1] - a[1])[0];
     const night = env.hr >= 23 || env.hr < 5;
 
-    // Persona: whichever behaviour is strongest
+    /* ---- The insight engine. Every sentence is assembled from this visit's own numbers:
+       signals → candidate observations (each scored by how unusual it is for *this* visit) →
+       the strongest one per topic → worded from several phrasings, picked by a per-visit seed. ---- */
+    let seed = SEED;
+    const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+    const pick = a => a[Math.floor(rnd() * a.length)];
+    const n2 = (n, w, ws = w + 's') => `${n} ${n === 1 ? w : ws}`;
+    const times = n => n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`;
+    const dur = s => s < 60 ? `${Math.round(s)}s` : mmss(s);
+    const nm = id => SHORT[id] || sec(id)?.name || id;
+    const Nm = id => { const x = nm(id); return x[0].toUpperCase() + x.slice(1); };
+    const list = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
+    const order = id => SECTIONS.findIndex(s => s.id === id);
+
+    // reading: seconds needed to read a section at ~240 words a minute, against the seconds you gave it
+    SECTIONS.forEach(s => { s.words ??= ((s.el.querySelector('.case-text') || s.el).innerText || '').split(/\s+/).filter(Boolean).length; });
+    const readRatio = s => (s.dwell - (S.protoSec[s.id] || 0)) / Math.max(s.words / 4, 1);
+
+    // the route: drop drive-bys (under 2s), merge repeats
+    const route = [];
+    S.path.filter(p => p.d >= 2).forEach(p => { const l = route[route.length - 1]; if (l && l.id === p.id) l.d += p.d; else route.push({ ...p }); });
+    const visits = {}; route.forEach(p => { visits[p.id] = (visits[p.id] || 0) + 1; });
+    const forward = route.slice(1).filter((p, i) => order(p.id) > order(route[i].id)).length;
+    const backward = route.length - 1 - forward;
+    const caseStops = route.filter(p => CASES.includes(p.id));
+    const firstCase = caseStops[0];
+
+    const C = CASES.map(id => ({ id, d: sec(id)?.dwell || 0, taps: S.proto[id] || 0, play: S.protoSec[id] || 0, done: S.done[id] }));
+    const seenC = C.filter(c => c.d >= 4);
+    const avgCase = seenC.length ? seenC.reduce((a, c) => a + c.d, 0) / seenC.length : 0;
+    const topCase = [...seenC].sort((a, b) => b.d - a.d)[0];
+    const finished = C.filter(c => c.done).sort((a, b) => a.done - b.done);
+    const quit = C.filter(c => c.taps >= 4 && !c.done).sort((a, b) => b.taps - a.taps)[0];
+    const caseTime = seenC.reduce((a, c) => a + c.d, 0) || 1;
+    const platShare = C.filter(c => PLATFORM.includes(c.id)).reduce((a, c) => a + c.d, 0) / caseTime;
+    const readWell = SECTIONS.filter(s => s.id !== 'hero' && s.words >= 40 && s.dwell >= 8 && readRatio(s) >= 0.9).sort((a, b) => readRatio(b) - readRatio(a))[0];
+    const skimmed = SECTIONS.filter(s => s.words >= 60 && s.dwell >= 2 && readRatio(s) < 0.25 && !(S.proto[s.id] > 0)).sort((a, b) => b.words - a.words)[0];
+    const half = Math.floor(caseStops.length / 2);
+    const early = half >= 2 ? caseStops.slice(0, half).reduce((a, p) => a + p.d, 0) / half : 0;
+    const late = half >= 2 ? caseStops.slice(half).reduce((a, p) => a + p.d, 0) / (caseStops.length - half) : 0;
+    const coNot = Object.entries(COMPANY).filter(([, ids]) => ids.every(id => !seenC.some(c => c.id === id))).map(([k]) => k);
+    const cur = route[route.length - 1];
+
+    // Persona: whichever behaviour is strongest, described with your own numbers
     const P = [
-      { k: 'Tinkerer', s: protoT / 4 + env.badges * 2, line: `You learn by doing: ${protoT} taps inside the prototypes${env.badges ? ` and ${env.badges} finished flow${env.badges > 1 ? 's' : ''}` : ''}. Reading came second.` },
-      { k: 'Explorer', s: env.eggs * 2 + Math.min(S.stickers, 6) / 2 + Math.min(S.gifts, 20) / 5 + (document.body.classList.contains('pm') ? 2 : 0), line: 'You poke at everything that looks pokeable. Hidden things don’t stay hidden from you.' },
-      { k: 'Recruiter on a Mission', s: (S.resume ? 4 : 0) + ((sec('path')?.dwell || 0) >= 6 ? 2 : 0) + (env.ref === 'LinkedIn' ? 2 : 0) + (S.chips.includes('hire') ? 4 : 0) - protoT / 10, line: 'Straight to the evidence: the path, the résumé, the ask. Efficient.' },
-      { k: 'Deep Reader', s: pace >= 9 && casesSeen.length >= 2 ? 3 + casesSeen.length / 2 : 0, line: `${pace.toFixed(1)} seconds per screen of scrolling. You read the words, not just the numbers.` },
-      { k: 'Speed Scanner', s: pace < 3.5 && S.maxDepth > 0.5 ? 3 + (3.5 - pace) : 0, line: `${pace.toFixed(1)} seconds per screen. You read headlines and numbers, and let them do the work.` },
-      { k: 'Loyal Returner', s: env.days >= 2 ? 2 + env.days : 0, line: `Visit day ${env.days}. You keep coming back, which is the only metric I really care about.` }
+      { k: 'Tinkerer', s: protoT / 4 + finished.length * 2.5,
+        line: pick([`You learn by doing: ${n2(protoT, 'tap')} inside the prototypes${finished.length ? ` and ${n2(finished.length, 'finished flow')}` : ''}. Reading came second.`,
+          `${dur(Object.values(S.protoSec).reduce((a, b) => a + b, 0))} with your hands on the prototypes. You’d rather press the button than read about it.`]) },
+      { k: 'Explorer', s: env.eggs * 2 + Math.min(S.stickers, 6) / 2 + Math.min(S.gifts, 20) / 5 + (document.body.classList.contains('pm') ? 2 : 0),
+        line: pick(['You poke at everything that looks pokeable. Hidden things don’t stay hidden from you.', `${env.eggs ? `${n2(env.eggs, 'secret')} found` : 'Stickers thrown, headlines tapped'}. You treat a page like a playground.`]) },
+      { k: 'Recruiter on a Mission', s: (S.resume ? 4 : 0) + ((sec('path')?.dwell || 0) >= 6 ? 2 : 0) + (env.ref === 'LinkedIn' ? 2 : 0) + (S.chips.includes('hire') ? 4 : 0) - protoT / 10,
+        line: pick(['Straight to the evidence: the path, the résumé, the ask. Efficient.', `${[S.resume && 'Résumé downloaded', (sec('path')?.dwell || 0) >= 6 && 'career path read', S.chips.includes('hire') && '“Hiring” picked'].filter(Boolean).join(', ') || 'Evidence first'}. You’re building a case.`]) },
+      { k: 'Deep Reader', s: pace >= 9 && casesSeen.length >= 2 ? 3 + casesSeen.length / 2 : 0,
+        line: pick([`${pace.toFixed(1)} seconds per screen of scrolling. You read the words, not just the numbers.`, `${readWell ? `You gave ${nm(readWell.id)} the time it takes to read every word. ` : ''}Slow, careful, thorough.`]) },
+      { k: 'Speed Scanner', s: pace < 3.5 && S.maxDepth > 0.5 ? 3 + (3.5 - pace) : 0,
+        line: pick([`${pace.toFixed(1)} seconds per screen. You read headlines and numbers, and let them do the work.`, `${Math.round(S.maxDepth * 100)}% of the page in ${mmss(S.active)}. Headline, number, next.`]) },
+      { k: 'Navigator', s: S.jumps >= 3 ? 2 + S.jumps / 2 : 0,
+        line: `${n2(S.jumps, 'jump')} by link${firstCase?.link ? `, starting with ${nm(firstCase.id)}` : ''}. You came with questions and went looking for the answers.` },
+      { k: 'Platform Person', s: seenC.length >= 3 && platShare >= 0.6 ? 3 + platShare * 3 : 0,
+        line: `${Math.round(platShare * 100)}% of your case time went to platforms and data. You care what’s under the hood.` },
+      { k: 'Consumer Person', s: seenC.length >= 3 && platShare <= 0.15 ? 3 + (1 - platShare) * 2 : 0,
+        line: `${Math.round((1 - platShare) * 100)}% of your case time went to the products people tap. Feeds, gifts and comments are your thing.` },
+      { k: 'Completionist', s: seenC.length === CASES.length ? 6 : 0,
+        line: pick(['All eight stories, start to finish. Nothing on this page got past you.', `Eight of eight cases, ${mmss(caseTime)} on them in total. The full tour.`]) },
+      { k: 'Loyal Returner', s: env.days >= 2 ? 2 + env.days : 0,
+        line: `Visit day ${env.days}${env.badges ? `, ${n2(env.badges, 'badge')} collected so far` : ''}. You keep coming back, which is the only metric I really care about.` }
     ].sort((a, b) => b.s - a.s);
     const persona = P[0].s >= 2 ? P[0] : { k: 'First-Timer', line: 'Early days. Explore a little and this report sharpens up.' };
     const title = `The ${night ? 'Night-Owl ' : ''}${persona.k}`;
 
-    // Insights, strongest first
+    // Candidate observations. w = how strong the signal is in this visit; one per topic survives.
     const I = [];
-    const add = (w, h, ev) => I.push({ w, h, ev });
-    if (top && top.dwell >= 6) add(9, `${top.name} held your attention longest.`, `${top.dwell}s there, ${Math.round(top.dwell / dwellTotal * 100)}% of your time on the page. That’s what you’d ask me about first.`);
-    if (deadTop && deadTop[1] >= 1) add(8 + deadTop[1], `You tapped “${deadTop[0]}”, which isn’t a link.`, `${deadTop[1]}× in total. When people tap plain text, they want more behind it. Noted as a feature request.`);
-    if (S.rage) add(10, `${S.rage} rage click${S.rage > 1 ? 's' : ''}${S.rageOn ? ` on “${S.rageOn}”` : ''}.`, 'Three fast taps in one spot means something didn’t respond the way you expected. That’s a bug report, and I’d treat it like one.');
-    if (S.backs) add(7 + S.backs, `You scrolled back up ${S.backs > 1 ? `${S.backs} times` : 'once'}${backTop?.backs ? `, mostly to ${backTop.name}` : ''}.`, 'Re-reading is the strongest interest signal in scroll data. Stronger than time on page.');
-    if (S.hesitate.s > 0.7) add(8, `You hovered on “${S.hesitate.label}” for ${S.hesitate.s.toFixed(1)}s, then didn’t click.`, 'A classic pre-commitment pause: interested, not sure yet. Lowering that friction is why the email composer drafts the message for you.');
-    if (S.aha) add(8, `Your aha moment came at ${mmss(S.aha.t)}, when you ${S.aha.act}.`, 'Time to first value is the first metric I set for any product. The sooner someone gets the payoff, the more likely they come back.');
-    else if (protoT >= 3) add(6, `${protoT} taps in the prototypes, but no finished flow yet.`, 'Lots of intent, no payoff yet: the moment I’d look at in a funnel. Each prototype has a badge waiting at the end.');
-    if (S.away) add(6, S.away > 1 ? `You left the tab ${S.away} times and came back every time.` : 'You left the tab once, and came back.', `${Math.round(S.awayT)}s away in total. Session retention: 100%.`);
-    if (S.exits) add(5, `Your cursor headed for the tab bar ${S.exits} time${S.exits > 1 ? 's' : ''}. You stayed.`, 'Exit intent without the exit. Something on screen pulled you back in.');
+    const add = (topic, w, h, ev) => I.push({ topic, w, h, ev });
+    if (topCase && topCase.d >= 8) {
+      const x = seenC.length >= 2 ? topCase.d / Math.max((caseTime - topCase.d) / (seenC.length - 1), 1) : 0;
+      add('focus', 7 + Math.min(x, 4), x >= 1.5 ? pick([`${Nm(topCase.id)} got ${x.toFixed(1)}× the time of your average case.`, `${Nm(topCase.id)} had your attention: ${dur(topCase.d)}, ${x.toFixed(1)}× any other case.`]) : `Most of your time went to ${nm(topCase.id)}.`,
+        topCase.play >= 5 ? `${dur(topCase.play)} of that was inside the prototype, not reading about it. ${pick(['That’s what you’d ask me about first.', 'Hands-on time is the honest kind of interest.'])}` : `${Math.round(topCase.d / Math.max(S.active, 1) * 100)}% of your active time. ${pick(['That’s what you’d ask me about first.', 'If we talk, I’ll start there.'])}`);
+    } else if (top && top.dwell >= 6) add('focus', 6, `${Nm(top.id)} held your attention longest.`, `${dur(top.dwell)} there, ${Math.round(top.dwell / dwellTotal * 100)}% of your time on the page.`);
+    if (readWell && skimmed && readWell !== skimmed) add('reading', 8, `You read ${nm(readWell.id)} properly and skimmed ${nm(skimmed.id)}.`, `${dur(readWell.dwell)} on ~${readWell.words} words there, versus ${dur(skimmed.dwell)} on ~${skimmed.words} words here. ${pick(['Same page, two very different readers.', 'Attention is a budget, and you spent it on purpose.'])}`);
+    else if (readWell) add('reading', 6, pick([`You read every word of ${nm(readWell.id)}.`, `${Nm(readWell.id)} got a proper read.`]), `${dur(readWell.dwell)} on about ${readWell.words} words: the pace of someone checking the details, not the headline.`);
+    else if (skimmed) add('reading', 5, `${Nm(skimmed.id)} got ${dur(skimmed.dwell)} for ~${skimmed.words} words.`, pick(['That’s a headline-and-number skim. If it had the story you wanted, it didn’t sell it fast enough.', 'A skim. The number did the work, or the story didn’t earn the scroll.']));
+    if (firstCase?.link && firstCase.id !== 'sony') add('journey', 8, `You skipped straight to ${nm(firstCase.id)}.`, `It was your first case, reached by link at ${mmss(firstCase.t)}. When someone heads straight for one thing, that’s the job they hired the page for.`);
+    else if (route.length >= 6 && backward === 0) add('journey', 5, pick(['You read it top to bottom, in order.', 'Straight down the page, no detours.']), `${n2(route.length, 'stop')}, no jumping back. The order of the page did its job.`);
+    else if (route.length >= 5 && backward > forward) add('journey', 7, 'You read the page mostly upwards.', `${backward} of your ${route.length - 1} moves went back up. You were comparing, not consuming.`);
+    const again = Object.entries(visits).filter(([id, v]) => v >= 2 && id !== 'hero').sort((a, b) => b[1] - a[1])[0];
+    if (again) add('reread', 7 + again[1], `You came back to ${nm(again[0])} ${times(again[1] - 1)}.`, pick(['Going back is the strongest interest signal in scroll data. Stronger than time on page.', 'The second look is where decisions get made.']));
+    else if (S.backs) add('reread', 6 + S.backs, `You scrolled back up ${times(S.backs)}${backTop?.backs ? `, mostly to ${nm(backTop.id)}` : ''}.`, 'Re-reading is the strongest interest signal in scroll data. Stronger than time on page.');
+    if (finished.length >= 2) add('proto', 8 + finished.length, `You finished ${n2(finished.length, 'flow')}: ${list(finished.map(c => nm(c.id)))}.`, `The first payoff came at ${mmss(finished[0].done)}. Time to first value is the first number I set for any product.`);
+    else if (S.aha) add('proto', 8, `Your aha moment came at ${mmss(S.aha.t)}, when you ${S.aha.act}.`, pick(['Time to first value is the first metric I set for any product. The sooner someone gets the payoff, the more likely they come back.', 'That’s your time to first value. Everything before it was friction.']));
+    if (quit) add('quit', 6 + Math.min(quit.taps / 4, 4), `${n2(quit.taps, 'tap')} into ${nm(quit.id)}, then you moved on before the end.`, pick(['Lots of intent, no payoff: the exact step I’d open in a funnel. Each prototype has a badge at the end; that one is still waiting.', 'Started, not finished. In a real product that’s where I’d look for the friction.']));
+    if (seenC.length >= 3 && (platShare >= 0.6 || platShare <= 0.15) && persona.k !== 'Platform Person' && persona.k !== 'Consumer Person') add('affinity', 6, platShare >= 0.6 ? `You leaned platform: ${Math.round(platShare * 100)}% of your case time.` : `You leaned consumer: ${Math.round((1 - platShare) * 100)}% of your case time.`, platShare >= 0.6 ? 'Publishing pipelines and data lakes over feeds and gifts. You care what’s under the hood.' : 'Feeds, gifts, comments: the parts people tap. The platforms underneath got a glance.');
+    if (early && late && late < early * 0.5) add('pace', 6, `Your attention faded as you went: ${dur(early)} per case early on, ${dur(late)} later.`, 'Classic scroll decay. It’s why the strongest story goes first on a page like this.');
+    else if (early && late && late > early * 1.6) add('pace', 6, `You warmed up: ${dur(early)} per case early on, ${dur(late)} later.`, 'The deeper you went, the slower you read. The page earned your time.');
+    if (seenC.length === CASES.length) add('coverage', 7, 'You saw all eight stories.', pick(['The full tour. All that’s left are the secrets.', `${mmss(caseTime)} across eight cases. Thank you, genuinely.`]));
+    else if (seenC.length >= 3 && coNot.length) add('coverage', 4, `Nothing from ${list(coNot)} yet.`, `You’ve seen ${seenC.length} of 8 stories; ${coNot.length > 1 ? 'those are' : 'that one is'} still waiting below.`);
+    if (deadTop && deadTop[1] >= 1) add('dead', 8 + deadTop[1], `You tapped “${deadTop[0]}”, which isn’t a link.`, `${times(deadTop[1])[0].toUpperCase() + times(deadTop[1]).slice(1)}. When people tap plain text, they want more behind it. Noted as a feature request.`);
+    if (S.rage) add('rage', 10, `${n2(S.rage, 'rage click')}${S.rageOn ? ` on “${S.rageOn}”` : ''}.`, 'Three fast taps in one spot means something didn’t respond the way you expected. That’s a bug report, and I’d treat it like one.');
+    if (S.hesitate.s > 0.7) add('hesitate', 8, `You hovered on “${S.hesitate.label}” for ${S.hesitate.s.toFixed(1)}s, then didn’t click.`, 'A classic pre-commitment pause: interested, not sure yet. Lowering that friction is why the email composer drafts the message for you.');
+    if (S.away) add('away', 6, S.away > 1 ? `You left the tab ${S.away} times and came back every time.` : 'You left the tab once, and came back.', `${dur(S.awayT)} away in total. Session retention: 100%.`);
+    if (S.exits) add('exit', 5, `Your cursor headed for the tab bar ${times(S.exits)}. You stayed.`, 'Exit intent without the exit. Something on screen pulled you back in.');
     const nText = S.copies.filter(c => c === 'text').length;
-    if (S.copies.length) add(7, S.copies.includes('my email address') ? 'You copied my email address.' : `You copied text from the page ${nText > 1 ? `${nText} times` : 'once'}.`, 'Copying is the most honest bookmark there is. It means you plan to use it somewhere else.');
-    if (S.selects >= 3) add(4, `You highlighted text ${S.selects} times as you read.`, 'Select-to-read: a habit of careful readers. Your cursor follows your eyes.');
-    if (S.maxSpeed > 4) add(4, `Top scroll speed: ${S.maxSpeed.toFixed(1)} screens per second.`, 'That’s flicking past, not reading. Somewhere in there, the page lost you for a moment.');
-    if (S.longestIdle.s >= 20) add(5, `Your longest pause: ${S.longestIdle.s}s${S.longestIdle.at ? ` on ${S.longestIdle.at}` : ''}.`, 'Reading, thinking, or a phone call. In a product, I’d check which one before calling it engagement.');
-    if (S.jumps >= 3) add(4, `You jumped around ${S.jumps} times using links.`, 'Non-linear: you navigate, you don’t just scroll. The section rail and nav were built for people like you.');
-    if (S.firstAct != null && S.firstAct < 3) add(3, `First interaction after ${S.firstAct.toFixed(1)}s.`, 'You act before you read. The hero has about two seconds to earn the scroll, and it did.');
-    if (night) add(5, `It’s ${env.time} where you are.`, 'Late-night portfolio browsing. I appreciate the dedication.');
-    if (S.gifts >= 10) add(4, `You sent ${S.gifts} gifts to a headline.`, 'Variable reward plus a combo counter: the same loop that made gifting feel like a reaction, not a checkout.');
-    const insights = I.sort((a, b) => b.w - a.w).slice(0, 5);
+    if (S.copies.length) add('copy', 7, S.copies.includes('my email address') ? 'You copied my email address.' : `You copied text from the page ${times(nText)}.`, 'Copying is the most honest bookmark there is. It means you plan to use it somewhere else.');
+    if (S.selects >= 3) add('select', 4, `You highlighted text ${S.selects} times as you read.`, 'Select-to-read: a habit of careful readers. Your cursor follows your eyes.');
+    if (S.maxSpeed > 4) add('speed', 4, `Top scroll speed: ${S.maxSpeed.toFixed(1)} screens per second.`, 'That’s flicking past, not reading. Somewhere in there, the page lost you for a moment.');
+    if (S.longestIdle.s >= 20) add('idle', 5, `Your longest pause: ${dur(S.longestIdle.s)}${S.longestIdle.at ? ` on ${S.longestIdle.at}` : ''}.`, 'Reading, thinking, or a phone call. In a product, I’d check which one before calling it engagement.');
+    if (S.firstAct != null && S.firstAct < 3) add('first', 3, `First interaction after ${S.firstAct.toFixed(1)}s.`, 'You act before you read. The hero has about two seconds to earn the scroll, and it did.');
+    if (night) add('night', 5, `It’s ${env.time} where you are.`, 'Late-night portfolio browsing. I appreciate the dedication.');
+    if (S.gifts >= 10) add('gifts', 4, `You sent ${S.gifts} gifts to a headline.`, 'Variable reward plus a combo counter: the same loop that made gifting feel like a reaction, not a checkout.');
+    const insights = I.sort((a, b) => b.w - a.w).filter((x, i, a) => a.findIndex(y => y.topic === x.topic) === i).slice(0, 5);
+
+    // Your visit as a story, built from the route
+    const story = (() => {
+      const stops = route.filter(p => p.id !== 'hero');
+      if (!stops.length) return '';
+      const bits = [];
+      for (let i = 0; i < stops.length && bits.length < 6; i++) {
+        const p = stops[i], c = C.find(x => x.id === p.id);
+        // a run of quick stops reads as one skim
+        let j = i; while (j < stops.length && stops[j].d < 5 && CASES.includes(stops[j].id)) j++;
+        if (j - i >= 2) { bits.push(`skimmed ${list(stops.slice(i, j).map(s => nm(s.id)))}`); i = j - 1; continue; }
+        const seenBefore = stops.slice(0, i).some(s => s.id === p.id);
+        const verb = seenBefore ? 'went back to' : p.link ? 'jumped to' : pick(['read', 'stopped at', 'spent time on']);
+        if (c && (S.protoSec[c.id] || 0) >= 5 && !seenBefore) bits.push(`played with ${nm(c.id)}${c.done ? ' and finished it' : ''} (${dur(p.d)})`);
+        else bits.push(`${verb} ${nm(p.id)}${p.d >= 10 ? ` (${dur(p.d)})` : ''}`);
+      }
+      const more = stops.length > 6 && bits.length === 6 ? ', and a few more stops' : '';
+      const here = more && cur ? ` You’re on ${nm(cur.id)} now.` : '';
+      return `You landed on the headline${env.ref ? ` from ${env.ref}` : ''}, then ${bits.join(', then ')}${more}.${here}`;
+    })();
 
     // Funnel
     const funnel = [
@@ -2138,7 +2251,7 @@ GROUP BY i.description, a.touchpoint;`;
     ].sort((a, b) => b.s - a.s);
     const intent = intents[0].s >= 3 ? { ...intents[0], sure: intents[0].s >= 5 ? 'Fairly sure' : 'Leaning' } : null;
 
-    return { env, t, screens, pace, metres, protoT, ranked, top, seen, missed, persona, title, insights, funnel, drop, intent, dwellTotal };
+    return { env, t, screens, pace, metres, protoT, ranked, top, seen, missed, persona, title, insights, story, funnel, drop, intent, dwellTotal };
   }
 
   /* ---- the report ---- */
@@ -2167,6 +2280,7 @@ GROUP BY i.description, a.touchpoint;`;
         <div><b>${S.clicks}</b><span>taps &amp; clicks</span></div>
         <div><b>${A.seen.length}/${SECTIONS.length}</b><span>sections read</span></div>
       </div>
+      ${A.story ? `<h3>Your visit, as it happened</h3><p class="rp-story">${esc(A.story)}</p>` : ''}
       ${A.insights.length ? `<h3>What your behaviour says</h3><ol class="rp-ins">${A.insights.map(i => `<li><b>${esc(i.h)}</b><span>${esc(i.ev)}</span></li>`).join('')}</ol>` : ''}
       ${bars ? `<h3>Where your attention went</h3><ul class="rp-bars">${bars}</ul>` : ''}
       <h3>Your funnel</h3>
