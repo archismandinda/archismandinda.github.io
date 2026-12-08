@@ -785,7 +785,10 @@ function whileVisible(el, fn, every) {
     $$('.tc-row', tc).forEach(x => x.classList.toggle('on', x.dataset.side === 'away'));
     calc();
   });
-  $('#tc-street .switch').addEventListener('click', () => { street = !street; calc(); });
+  // Lead the way: street rate on → pulse Expenses; Expenses open → pulse Summary
+  const lead = el => { $$('.tc-nudge', tc).forEach(x => x.classList.remove('tc-nudge')); el?.classList.add('tc-nudge'); };
+  let splitSeen = false;
+  $('#tc-street .switch').addEventListener('click', () => { street = !street; calc(); if (street && !splitSeen) lead($('.tc-seg [data-tab="split"]', tc)); });
   $('#tc-mk-minus').addEventListener('click', () => { mk = Math.max(0, mk - 0.5); street = true; calc(); });
   $('#tc-mk-plus').addEventListener('click', () => { mk = Math.min(10, mk + 0.5); street = true; calc(); });
   $('.tc-seg', tc).addEventListener('click', e => {
@@ -794,6 +797,7 @@ function whileVisible(el, fn, every) {
     $$('.tc-seg button', tc).forEach(x => x.classList.toggle('on', x === b));
     $$('.tc-view', tc).forEach(v => { v.hidden = v.dataset.view !== b.dataset.tab; });
     tc.classList.toggle('split', b.dataset.tab === 'split');
+    if (b.dataset.tab === 'split') { lead(splitSeen ? null : $('#tc-settle')); splitSeen = true; }
   });
 
   // Expenses + settle up in the fewest transfers
@@ -860,6 +864,7 @@ function whileVisible(el, fn, every) {
     return out;
   }
   $('#tc-settle').addEventListener('click', () => {
+    lead(null);
     const { bal, paid } = balances(), t = settle(bal);
     $('#tc-n').textContent = t.length;
     $('#tc-transfers').innerHTML = t.map((x, i) =>

@@ -175,6 +175,9 @@ h2 em { font-style: italic; background: var(--grad); background-size: 200% 100%;
 .case dd { margin: 0; color: #d9d4e6; }
 .case strong { color: var(--accent); }
 .case-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+.code-link { align-self: center; margin-left: 10px; color: var(--muted); font-size: 15px; font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 4px; transition: color .2s, text-decoration-color .2s; }
+.code-link:hover, .code-link:focus-visible { color: var(--text); text-decoration-color: currentColor; }
+@media (max-width: 520px) { .code-link { margin-left: 0; } }
 .case-own .btn { background: var(--accent); }
 .case-own .btn.ghost { background: transparent; color: var(--text); }
 .case-own .btn.ghost:hover { color: #000; background: var(--accent); }
@@ -503,6 +506,11 @@ h2 em { font-style: italic; background: var(--grad); background-size: 200% 100%;
 .tc-total small { font-size: 10.5px; color: var(--t-muted); font-weight: 600; }
 .tc-btn { border: 0; border-radius: 12px; background: var(--t-acc); color: var(--t-on) !important; font-weight: 800 !important; font-size: 12.5px; padding: 9px 12px; }
 .tc-btn.wide { width: 100%; padding: 11px; font-size: 14px; }
+/* next-step hint: the button to tap next glows until you tap it */
+.tc-nudge { position: relative; color: var(--t-acc) !important; animation: tcnudge 1.4s ease-in-out infinite; }
+.tc-btn.tc-nudge { color: var(--t-on) !important; }
+@keyframes tcnudge { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--t-acc) 70%, transparent); } 70%, 100% { box-shadow: 0 0 0 9px transparent; } }
+@media (prefers-reduced-motion: reduce) { .tc-nudge { animation: none; box-shadow: 0 0 0 2px var(--t-acc); } }
 .trip .exp { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; overflow-y: auto; flex: 1; scrollbar-width: none; }
 .trip .exp li { display: flex; align-items: center; gap: 8px; padding: 8px 2px; border-bottom: 1px solid var(--t-border); animation: slide .3s; }
 .trip .exp .ico { font-size: 18px; }
