@@ -42,6 +42,10 @@ const io = new IntersectionObserver(es => es.forEach(e => {
 }), { threshold: 0.12 });
 $$('.reveal').forEach(el => io.observe(el));
 
+// Pause looping animations in sections that are off screen
+const offIo = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '100px' });
+$$('.hero, .bands, .case, .how, .contact').forEach(el => offIo.observe(el));
+
 // Custom cursor, magnetic buttons, sticker parallax, phone tilt (desktop only)
 if (fine) {
   const cur = $('.cursor');
