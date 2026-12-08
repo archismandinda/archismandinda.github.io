@@ -1121,7 +1121,7 @@ function whileVisible(el, fn, every) {
         <p class="win-badges">${BADGES.map(b => b.ico).join(' ')}</p>
         <h3 id="win-h">You played all 7.</h3>
         <p>Badges, streaks, a reason to finish: the same loops I build into products. Want them in yours?</p>
-        <div class="hero-cta"><a class="btn" href="mailto:${EMAIL}?subject=${encodeURIComponent('I collected all 7 badges')}">Let’s talk ✉</a><button class="btn ghost" data-win-close>Keep exploring</button></div>
+        <div class="hero-cta"><a class="btn" href="mailto:${EMAIL}?subject=${encodeURIComponent('I collected all 7 badges')}">Let’s talk <i>→</i></a><button class="btn ghost" data-win-close>Keep exploring</button></div>
       </div>`;
     document.body.appendChild(card);
     const close = () => { card.remove(); removeEventListener('keydown', onKey); trayBtn.focus(); };
@@ -1145,17 +1145,24 @@ function whileVisible(el, fn, every) {
     return st._s;
   }
   const place = st => { const s = st._s; st.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${s.r}deg)`; };
+  function squash(st, axis, v) {
+    const k = Math.min(Math.abs(v) / 3, 1) * 0.28;
+    if (k < 0.04 || !st.animate) return;
+    const a = axis === 'x' ? `${1 - k} ${1 + k}` : `${1 + k} ${1 - k}`;
+    st.animate([{ scale: '1 1' }, { scale: a }, { scale: '1 1' }], { duration: 260, easing: 'cubic-bezier(.3,1.8,.5,1)' });
+  }
   function step(t) {
     const W = hero.clientWidth, H = hero.clientHeight;
     for (const st of active) {
       const s = st._s, dt = Math.min(t - (s.t || t), 32); s.t = t;
       s.x += s.vx * dt; s.y += s.vy * dt; s.r += s.vx * dt * 0.6;
-      const f = Math.pow(0.992, dt);
+      const f = Math.pow(0.996, dt);
       s.vx *= f; s.vy *= f;
-      if (s.x < 0) { s.x = 0; s.vx = Math.abs(s.vx) * 0.75; }
-      if (s.x > W - s.w) { s.x = W - s.w; s.vx = -Math.abs(s.vx) * 0.75; }
-      if (s.y < 0) { s.y = 0; s.vy = Math.abs(s.vy) * 0.75; }
-      if (s.y > H - s.h) { s.y = H - s.h; s.vy = -Math.abs(s.vy) * 0.75; }
+      // Walls keep 92% of the speed and squash the sticker on impact
+      if (s.x < 0) { s.x = 0; s.vx = Math.abs(s.vx) * 0.92; squash(st, 'x', s.vx); }
+      if (s.x > W - s.w) { s.x = W - s.w; s.vx = -Math.abs(s.vx) * 0.92; squash(st, 'x', s.vx); }
+      if (s.y < 0) { s.y = 0; s.vy = Math.abs(s.vy) * 0.92; squash(st, 'y', s.vy); }
+      if (s.y > H - s.h) { s.y = H - s.h; s.vy = -Math.abs(s.vy) * 0.92; squash(st, 'y', s.vy); }
       place(st);
       if (Math.hypot(s.vx, s.vy) < 0.02) { active.delete(st); s.t = 0; }
     }
@@ -1185,7 +1192,7 @@ function whileVisible(el, fn, every) {
         st.removeEventListener('pointermove', move);
         st.classList.remove('grab');
         if (performance.now() - lt > 80) { s.vx = s.vy = 0; }
-        const max = 3;
+        const max = 4.5;
         s.vx = Math.max(-max, Math.min(max, s.vx)); s.vy = Math.max(-max, Math.min(max, s.vy));
         if (!calm && Math.hypot(s.vx, s.vy) > 0.05) {
           s.t = 0; active.add(st);
@@ -1198,10 +1205,12 @@ function whileVisible(el, fn, every) {
     });
   });
   // A one-time nudge so people discover the stickers can be thrown
-  if (fine && !calm && stickers.length) {
+  if (!calm && stickers.length) {
     setTimeout(() => {
       if (hero.classList.contains('played') || scrollY > innerHeight * 0.5) return;
-      const st = stickers.find(x => x.textContent.includes('❤')) || stickers[0];
+      // The sticker nearest the middle of the screen, so the label never gets clipped at an edge
+      const mid = innerWidth / 2, dist = x => { const r = x.getBoundingClientRect(); return r.top < 0 || r.bottom > innerHeight ? 1e9 : Math.abs(r.left + r.width / 2 - mid); };
+      const st = stickers.reduce((a, b) => dist(b) < dist(a) ? b : a);
       st.classList.add('nudge');
       setTimeout(() => st.classList.remove('nudge'), 3600);
     }, 3500);
@@ -1220,7 +1229,7 @@ function whileVisible(el, fn, every) {
     if (!b) return;
     const on = !b.classList.contains('on');
     $$('.cp-chips button').forEach(x => { x.classList.toggle('on', on && x === b); x.setAttribute('aria-pressed', on && x === b); });
-    if (!on) { prev.hidden = true; send.href = `mailto:${EMAIL}`; send.textContent = 'Email me ✉'; return; }
+    if (!on) { prev.hidden = true; send.href = `mailto:${EMAIL}`; send.innerHTML = 'Email me <i>→</i>'; return; }
     showDraft(MSG[b.dataset.msg]);
   });
   function showDraft(m) {
@@ -1229,7 +1238,7 @@ function whileVisible(el, fn, every) {
     $('b', prev).textContent = m.s;
     $('p', prev).textContent = m.b.trim();
     send.href = `mailto:${EMAIL}?subject=${encodeURIComponent(m.s)}&body=${encodeURIComponent(m.b)}`;
-    send.textContent = 'Open this draft ✉';
+    send.innerHTML = 'Open this draft <i>→</i>';
   }
   // Other features (easter eggs) can hand the composer a ready-made draft
   document.addEventListener('draft', e => {
@@ -1239,9 +1248,9 @@ function whileVisible(el, fn, every) {
   });
   const copy = $('#cp-copy');
   copy.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(EMAIL); copy.textContent = 'Copied ✓'; }
+    try { await navigator.clipboard.writeText(EMAIL); copy.innerHTML = 'Copied <i>✓</i>'; }
     catch (e) { copy.textContent = EMAIL; }
-    setTimeout(() => { copy.textContent = 'Copy email address'; }, 2200);
+    setTimeout(() => { copy.innerHTML = 'Copy email <i>⧉</i>'; }, 2200);
   });
 }
 
@@ -1259,16 +1268,22 @@ function whileVisible(el, fn, every) {
   document.body.appendChild(toastEl);
   const queue = [];
   let busy = false;
-  function toast(html, ms = 3400) { queue.push([html, ms]); if (!busy) nextToast(); }
+  // Stays up long enough to read (~4.5s minimum, longer for longer text), pauses on hover, tap to dismiss
+  function toast(html, ms) { queue.push([html, ms]); if (!busy) nextToast(); }
+  let toastT = 0, left = 0, shownAt = 0;
+  const hide = () => { clearTimeout(toastT); toastEl.classList.remove('show'); setTimeout(nextToast, 300); };
   function nextToast() {
     const item = queue.shift();
     if (!item) { busy = false; return; }
     busy = true;
     toastEl.innerHTML = item[0];
     toastEl.classList.add('show');
-    setTimeout(() => { toastEl.classList.remove('show'); setTimeout(nextToast, 300); }, item[1]);
+    left = item[1] || Math.max(4500, toastEl.textContent.length * 85);
+    shownAt = Date.now(); toastT = setTimeout(hide, left);
   }
-  toastEl.addEventListener('click', () => toastEl.classList.remove('show'));
+  toastEl.addEventListener('pointerenter', () => { if (!busy) return; clearTimeout(toastT); left -= Date.now() - shownAt; });
+  toastEl.addEventListener('pointerleave', () => { if (!busy) return; shownAt = Date.now(); toastT = setTimeout(hide, Math.max(left, 1500)); });
+  toastEl.addEventListener('click', () => { if (busy) hide(); });
 
   // Secrets counter
   const EGGS = { tab: 'Your tab misses you', cancel: 'Clean exit', combo: 'Top gifter', prd: 'PM mode', offline: 'Offline mode' };
@@ -1280,7 +1295,7 @@ function whileVisible(el, fn, every) {
     if (found.has(id)) return;
     found.add(id); store.set('ad-eggs', [...found]); renderEggs();
     toast(`🥚 Secret found: <b>${EGGS[id]}</b> · ${found.size}/5`);
-    if (found.size === 5) toast('🥚 All 5 secrets found. You’re thorough. I like that in a teammate.', 4200);
+    if (found.size === 5) toast('🥚 All 5 secrets found. You’re thorough. I like that in a teammate.', 6500);
   }
 
   console.log('%cYou opened DevTools. You’re my kind of user. 👋', 'font: 900 16px system-ui; color: #c6ff3d; background: #07060b; padding: 6px 10px; border-radius: 6px');
@@ -1303,10 +1318,12 @@ function whileVisible(el, fn, every) {
     }
     document.title = title; fav.href = favA;
     if (Date.now() - leftAt < 2000) return;
-    toast(days.length > 1
-      ? `🔥 <b>D${days.length} retained user.</b> You’re my best cohort.`
-      : '👋 <b>Welcome back.</b> D1 retention: 100%.');
-    foundEgg('tab');
+    setTimeout(() => {
+      toast(days.length > 1
+        ? `🔥 <b>D${days.length} retained user.</b> You’re my best cohort.`
+        : '👋 <b>Welcome back.</b> D1 retention: 100%.', 7000);
+      foundEgg('tab');
+    }, 700);
   });
 
   /* 2. Cancel this portfolio */
@@ -1376,7 +1393,7 @@ function whileVisible(el, fn, every) {
     churnEl.className = 'churn';
     churnEl.innerHTML = `<div><p class="churn-h">Churned. 👋</p>
       <p>Cancelled cleanly: one reason, one matched offer, no guilt trip. The same principles behind the cancellation journey I redesigned at Sony (−5% churn, −10% support tickets).</p>
-      <button class="btn" data-undo>↺ Undo</button><small>or press Esc</small></div>`;
+      <button class="btn" data-undo>Undo <i>↺</i></button><small>or press Esc</small></div>`;
     document.body.appendChild(churnEl);
     setTimeout(() => $('[data-undo]', churnEl)?.focus(), 1300);
     churnEl.addEventListener('click', e => { if (e.target.closest('[data-undo]')) undo(); });
@@ -1426,7 +1443,7 @@ function whileVisible(el, fn, every) {
     document.body.appendChild(l);
     setTimeout(() => l.remove(), 1800);
     const c = document.createElement('button');
-    c.className = 'btn cashout'; c.textContent = 'Cash out 💸';
+    c.className = 'btn cashout'; c.innerHTML = 'Cash out <i>💸</i>';
     c.addEventListener('click', () => { c.remove(); document.dispatchEvent(new CustomEvent('draft', { detail: { s: 'I just sent you a Lion 🦁', b: 'Hi Archisman,\n\nTop gifter here (50x combo on your portfolio). Let’s talk about \n\n' } })); });
     setTimeout(() => comboEl.after(c), 1600);
   }
@@ -1505,11 +1522,11 @@ function whileVisible(el, fn, every) {
     hud.addEventListener('click', e => {
       const k = e.target.closest('[data-h]')?.dataset.h;
       if (k === 'exit') exitPM();
-      if (k === 'ab') { const on = document.body.classList.toggle('variant-b'); e.target.textContent = on ? 'Back to variant A' : 'A/B: variant B'; banner(on); }
+      if (k === 'ab') { const on = document.body.classList.toggle('light'); e.target.textContent = on ? 'Back to variant A' : 'A/B: variant B'; banner(on); }
       if (k === 'heat') heat(e.target);
     });
     addEventListener('resize', placePins);
-    toast('📝 <b>PM mode.</b> Tap the numbered pins for the thinking behind this page.', 3800);
+    toast('📝 <b>PM mode.</b> Tap the numbered pins for the thinking behind this page.', 6000);
     foundEgg('prd');
   }
   function banner(on) {
@@ -1517,7 +1534,7 @@ function whileVisible(el, fn, every) {
     if (!on) return;
     const b = document.createElement('div');
     b.className = 'vb-banner';
-    b.textContent = 'Variant B · the “safe” portfolio. Would you have scrolled this far?';
+    b.textContent = 'Variant B · daylight. Same page, same motion. Which one would you ship?';
     document.body.appendChild(b);
   }
   function heat(btn) {
@@ -1535,7 +1552,7 @@ function whileVisible(el, fn, every) {
     clearInterval(pm.timer);
     pm.hud.remove(); pm.heat?.remove();
     pm.pins.forEach(p => { p.pin.remove(); p.note.remove(); });
-    document.body.classList.remove('pm', 'variant-b');
+    document.body.classList.remove('pm', 'light');
     banner(false);
     removeEventListener('resize', placePins);
     pm = null;
@@ -1587,6 +1604,323 @@ function whileVisible(el, fn, every) {
     foundEgg('offline');
   }
   addEventListener('offline', () => boarding('offline'));
+  // Phones often skip the offline event when Airplane mode is toggled from Control Center or
+  // Settings, so also check on return and every few seconds while the page is visible.
+  let wasOnline = navigator.onLine;
+  const checkNet = () => {
+    if (document.hidden) return;
+    if (wasOnline && !navigator.onLine) boarding('offline');
+    wasOnline = navigator.onLine;
+  };
+  ['focus', 'pageshow'].forEach(t => addEventListener(t, checkNet));
+  document.addEventListener('visibilitychange', checkNet);
+  setInterval(checkNet, 3000);
   addEventListener('online', () => { if (bp) toast('📶 <b>Back online.</b> The converter never noticed.'); });
   $('#tc-offline').addEventListener('click', () => boarding('tap'));
+}
+
+/* ---------- You're the user: a research report on this visit, built in the browser ---------- */
+{
+  const T0 = performance.now();
+  const now = () => (performance.now() - T0) / 1000;
+  const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+
+  const SECTIONS = [
+    ['hero', '.hero', 'The headline'], ['work', '.intro', 'Intro'],
+    ['sony', '#sony', 'Sony · Content platforms'], ['takatak', '#takatak', 'MX TakaTak'], ['gifting', '#gifting', 'Moj · Gifting'],
+    ['comments', '#comments', 'Moj · Comments'], ['creators', '#creators', 'Moj · Creation'], ['subscriptions', '#subscriptions', 'Sony · Subscriptions'],
+    ['tripcash', '#tripcash', 'TripCash'], ['origin', '#origin', 'Origin story'], ['how', '#how', 'How I work'], ['path', '.timeline', 'Path'], ['contact', '#contact', 'Contact']
+  ].map(([id, sel, name]) => ({ id, el: $(sel), name, dwell: 0, first: null, backs: 0 })).filter(s => s.el);
+  const CASES = ['sony', 'takatak', 'gifting', 'comments', 'creators', 'subscriptions', 'tripcash'];
+  const BADGE_ACT = { pl: 'published an episode', ch: 'joined a challenge', gift: 'hit a gifting goal', cm: 'posted a comment', au: 'posted a video with a sound', cx: 'finished the cancel flow', tc: 'settled up a trip' };
+  const sec = id => SECTIONS.find(s => s.id === id);
+  const at = () => { const m = innerHeight / 2; return SECTIONS.find(s => { const r = s.el.getBoundingClientRect(); return r.top <= m && r.bottom >= m; }); };
+
+  const S = {
+    active: 0, lastInput: 0, firstAct: null, longestIdle: { s: 0, at: '' },
+    away: 0, awayT: 0, leftAt: 0, exits: 0, lastExit: 0,
+    scrollPx: 0, upRun: 0, backs: 0, maxSpeed: 0, maxDepth: 0, jumpAt: -9, jumps: 0,
+    clicks: 0, firstProto: null, draftAt: null, recent: [], rage: 0, rageOn: '', dead: {}, proto: {}, ptr: {},
+    wheelFine: 0, wheelCoarse: 0, keys: 0, tabKey: 0,
+    hesitate: { s: 0, label: '' }, copies: [], selects: 0,
+    gifts: 0, stickers: 0, chips: [], resume: false, social: [], aha: null, reach: {}
+  };
+  const mark = () => { const t = now(); S.lastInput = t; if (S.firstAct == null) S.firstAct = t; };
+
+  // Every second the page is on screen: active time, dwell per section, pauses, funnel steps
+  setInterval(() => {
+    if (document.hidden) return;
+    const t = now(), idle = t - S.lastInput, cur = at();
+    if (idle < 15) S.active++;
+    if (cur && idle < 90) {
+      cur.dwell++;
+      if (cur.first == null) cur.first = t;
+    }
+    if (idle > S.longestIdle.s && idle < 600) S.longestIdle = { s: Math.floor(idle), at: cur?.name || '' };
+    S.maxDepth = Math.max(S.maxDepth, (scrollY + innerHeight) / document.documentElement.scrollHeight);
+    if (cur && CASES.includes(cur.id)) S.reach.work ??= t;
+    if (cur?.id === 'contact') S.reach.contact ??= t;
+    recT.textContent = mmss(t);
+    if (!nudged && S.active >= 45) nudge();
+  }, 1000);
+
+  let lastY = scrollY, lastST = performance.now();
+  addEventListener('scroll', () => {
+    const y = scrollY, dy = y - lastY, tn = performance.now();
+    S.scrollPx += Math.abs(dy);
+    if (now() - S.jumpAt > 1.5 && Math.abs(dy) < innerHeight * 2) {
+      const v = Math.abs(dy) / Math.max(tn - lastST, 16) * 1000 / innerHeight;
+      if (v > S.maxSpeed) S.maxSpeed = v;
+    }
+    if (dy < 0) S.upRun -= dy;
+    else if (dy > 0) {
+      if (S.upRun > innerHeight * 0.6 && now() - S.jumpAt > 1.5) { S.backs++; const c = at(); if (c) c.backs++; }
+      S.upRun = 0;
+    }
+    lastY = y; lastST = tn; mark();
+  }, { passive: true });
+
+  addEventListener('wheel', e => {
+    if (e.deltaMode === 0 && (Math.abs(e.deltaY) < 40 || !Number.isInteger(e.deltaY))) S.wheelFine++; else S.wheelCoarse++;
+  }, { passive: true });
+  addEventListener('pointermove', mark, { passive: true });
+  addEventListener('keydown', e => {
+    mark();
+    if (e.target.closest?.('input, textarea, select')) return;
+    if ([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) S.keys++;
+    if (e.key === 'Tab') S.tabKey++;
+  });
+
+  const LIVE = 'a, button, input, select, textarea, label, summary, [role="button"], [tabindex], .phone, .console, .sticker, .mega, .rp, .hud, .pin, .pin-note, .tray, .cxd, .bp, .egg-toast, .churn, .win';
+  document.addEventListener('pointerdown', e => {
+    mark();
+    if (e.target.closest('.rp')) return;
+    S.clicks++;
+    S.ptr[e.pointerType] = (S.ptr[e.pointerType] || 0) + 1;
+    const t = now(), c = e.target.closest('.case');
+    if (c && e.target.closest('.phone, .console')) { S.proto[c.id] = (S.proto[c.id] || 0) + 1; S.firstProto ??= t; }
+    if (e.target.closest('.sticker')) S.stickers++;
+    S.recent = [...S.recent.filter(r => t - r[0] < 0.8), [t, e.clientX, e.clientY]];
+    if (S.recent.length >= 3 && S.recent.every(r => Math.hypot(r[1] - e.clientX, r[2] - e.clientY) < 40) && !e.target.closest('.mega, .sticker, .phone, .console')) {
+      S.rage++; S.rageOn = (e.target.innerText || e.target.textContent || '').trim().slice(0, 40); S.recent = [];
+    }
+    if (!e.target.closest(LIVE)) {
+      const el = e.target.closest('.metric, h1, h2, h3, .case-no, dt, dd li, dd, .pts li, .how-grid > div, .timeline li, p, span') || e.target;
+      const label = (el.innerText || el.textContent || '').trim().split('\n')[0].replace(/\s+/g, ' ').slice(0, 48);
+      if (label) S.dead[label] = (S.dead[label] || 0) + 1;
+    }
+  }, true);
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (a) { S.jumpAt = now(); S.jumps++; }
+    if (e.target.closest('.mega')) S.gifts++;
+    const chip = e.target.closest('[data-msg]'); if (chip) { S.chips.push(chip.dataset.msg); S.draftAt ??= now(); }
+    if (e.target.closest('#cp-send')) S.draftAt ??= now();
+    if (e.target.closest('a[download]')) S.resume = true;
+    const so = e.target.closest('.socials a'); if (so) S.social.push(so.textContent.trim());
+    if (e.target.closest('#cp-copy')) S.copies.push('my email address');
+  }, true);
+
+  // Hover hesitation on calls to action: hovered, thought about it, didn't click
+  if (fine) $$('#cp-send, .hero-cta .btn, .top-links .pill, .case-links .btn').forEach(b => {
+    let t0 = 0, clicked = false;
+    b.addEventListener('pointerenter', () => { t0 = now(); clicked = false; });
+    b.addEventListener('click', () => { clicked = true; });
+    b.addEventListener('pointerleave', () => {
+      const d = now() - t0;
+      if (!clicked && d > 0.7 && d > S.hesitate.s) S.hesitate = { s: d, label: b.textContent.replace(/[↓→↗⧉✓]/g, '').trim() };
+    });
+  });
+
+  document.addEventListener('copy', () => { const t = String(getSelection()).trim(); if (t) S.copies.push(t.slice(0, 60)); });
+  document.addEventListener('mouseup', () => { if (String(getSelection()).trim().length > 15) S.selects++; });
+  document.addEventListener('mouseout', e => {
+    if (!e.relatedTarget && e.clientY <= 0 && now() - S.lastExit > 2) { S.exits++; S.lastExit = now(); }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { S.leftAt = now(); return; }
+    if (S.leftAt) { S.away++; S.awayT += now() - S.leftAt; S.leftAt = 0; }
+    mark();
+  });
+  document.addEventListener('earn', e => { S.aha ??= { t: now(), act: BADGE_ACT[e.detail] || 'finished a flow' }; });
+
+  /* ---- reading the data ---- */
+  function setup() {
+    const ua = navigator.userAgent;
+    const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'a computer';
+    const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\/|FxiOS/.test(ua) ? 'Firefox' : /Chrome\/|CriOS/.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'a browser';
+    const touch = (S.ptr.touch || 0) > (S.ptr.mouse || 0) || !fine;
+    const input = touch ? 'touch' : S.wheelFine > S.wheelCoarse * 2 ? 'trackpad' : S.wheelCoarse > 0 ? 'mouse wheel' : 'mouse';
+    let ref = '';
+    try { const h = new URL(document.referrer).hostname.replace(/^www\./, ''); if (h && h !== location.hostname) ref = /linkedin|lnkd/.test(h) ? 'LinkedIn' : /google\./.test(h) ? 'Google' : /github/.test(h) ? 'GitHub' : /(^|\.)t\.co$|x\.com|twitter/.test(h) ? 'X' : /mail|outlook/.test(h) ? 'an email' : h; } catch (e) { /* direct visit */ }
+    const d = new Date(), hr = d.getHours();
+    const tod = hr < 5 ? 'past midnight' : hr < 12 ? 'in the morning' : hr < 17 ? 'in the afternoon' : hr < 21 ? 'in the evening' : 'late at night';
+    const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').split('/').pop().replace(/_/g, ' ').replace('Calcutta', 'Kolkata');
+    return {
+      os, br, input, touch, ref, hr, tod, tz,
+      time: d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+      size: `${innerWidth}×${innerHeight}`,
+      dark: matchMedia('(prefers-color-scheme: dark)').matches, calm,
+      days: get('ad-days', []).length || 1, eggs: get('ad-eggs', []).length, badges: get('ad-badges', []).length,
+      keyboard: S.keys >= 5 || S.tabKey >= 5
+    };
+  }
+
+  function analyse() {
+    const env = setup(), t = now();
+    const screens = S.scrollPx / innerHeight;
+    const pace = S.active / Math.max(screens, 1);
+    const metres = S.scrollPx * 0.0002646;
+    const protoT = Object.values(S.proto).reduce((a, b) => a + b, 0);
+    const dwellTotal = SECTIONS.reduce((a, s) => a + s.dwell, 0) || 1;
+    const ranked = [...SECTIONS].filter(s => s.dwell > 0).sort((a, b) => b.dwell - a.dwell);
+    const top = ranked[0];
+    const seen = SECTIONS.filter(s => s.dwell >= 3);
+    const casesSeen = CASES.filter(id => (sec(id)?.dwell || 0) >= 4);
+    const missed = CASES.filter(id => !casesSeen.includes(id)).map(sec).filter(Boolean);
+    const backTop = [...SECTIONS].sort((a, b) => b.backs - a.backs)[0];
+    const deadTop = Object.entries(S.dead).sort((a, b) => b[1] - a[1])[0];
+    const night = env.hr >= 23 || env.hr < 5;
+
+    // Persona: whichever behaviour is strongest
+    const P = [
+      { k: 'Tinkerer', s: protoT / 4 + env.badges * 2, line: `You learn by doing: ${protoT} taps inside the prototypes${env.badges ? ` and ${env.badges} finished flow${env.badges > 1 ? 's' : ''}` : ''}. Reading came second.` },
+      { k: 'Explorer', s: env.eggs * 2 + Math.min(S.stickers, 6) / 2 + Math.min(S.gifts, 20) / 5 + (document.body.classList.contains('pm') ? 2 : 0), line: 'You poke at everything that looks pokeable. Hidden things don’t stay hidden from you.' },
+      { k: 'Recruiter on a Mission', s: (S.resume ? 4 : 0) + ((sec('path')?.dwell || 0) >= 6 ? 2 : 0) + (env.ref === 'LinkedIn' ? 2 : 0) + (S.chips.includes('hire') ? 4 : 0) - protoT / 10, line: 'Straight to the evidence: the path, the résumé, the ask. Efficient.' },
+      { k: 'Deep Reader', s: pace >= 9 && casesSeen.length >= 2 ? 3 + casesSeen.length / 2 : 0, line: `${pace.toFixed(1)} seconds per screen of scrolling. You read the words, not just the numbers.` },
+      { k: 'Speed Scanner', s: pace < 3.5 && S.maxDepth > 0.5 ? 3 + (3.5 - pace) : 0, line: `${pace.toFixed(1)} seconds per screen. You read headlines and numbers, and let them do the work.` },
+      { k: 'Loyal Returner', s: env.days >= 2 ? 2 + env.days : 0, line: `Visit day ${env.days}. You keep coming back, which is the only metric I really care about.` }
+    ].sort((a, b) => b.s - a.s);
+    const persona = P[0].s >= 2 ? P[0] : { k: 'First-Timer', line: 'Early days. Explore a little and this report sharpens up.' };
+    const title = `The ${night ? 'Night-Owl ' : ''}${persona.k}`;
+
+    // Insights, strongest first
+    const I = [];
+    const add = (w, h, ev) => I.push({ w, h, ev });
+    if (top && top.dwell >= 6) add(9, `${top.name} held your attention longest.`, `${top.dwell}s there, ${Math.round(top.dwell / dwellTotal * 100)}% of your time on the page. That’s what you’d ask me about first.`);
+    if (deadTop && deadTop[1] >= 1) add(8 + deadTop[1], `You tapped “${deadTop[0]}”, which isn’t a link.`, `${deadTop[1]}× in total. When people tap plain text, they want more behind it. Noted as a feature request.`);
+    if (S.rage) add(10, `${S.rage} rage click${S.rage > 1 ? 's' : ''}${S.rageOn ? ` on “${S.rageOn}”` : ''}.`, 'Three fast taps in one spot means something didn’t respond the way you expected. That’s a bug report, and I’d treat it like one.');
+    if (S.backs) add(7 + S.backs, `You scrolled back up ${S.backs > 1 ? `${S.backs} times` : 'once'}${backTop?.backs ? `, mostly to ${backTop.name}` : ''}.`, 'Re-reading is the strongest interest signal in scroll data. Stronger than time on page.');
+    if (S.hesitate.s > 0.7) add(8, `You hovered on “${S.hesitate.label}” for ${S.hesitate.s.toFixed(1)}s, then didn’t click.`, 'A classic pre-commitment pause: interested, not sure yet. Lowering that friction is why the email composer drafts the message for you.');
+    if (S.aha) add(8, `Your aha moment came at ${mmss(S.aha.t)}, when you ${S.aha.act}.`, 'Time to first value is the first metric I set for any product. The sooner someone gets the payoff, the more likely they come back.');
+    else if (protoT >= 3) add(6, `${protoT} taps in the prototypes, but no finished flow yet.`, 'Lots of intent, no payoff yet: the moment I’d look at in a funnel. Each prototype has a badge waiting at the end.');
+    if (S.away) add(6, S.away > 1 ? `You left the tab ${S.away} times and came back every time.` : 'You left the tab once, and came back.', `${Math.round(S.awayT)}s away in total. Session retention: 100%.`);
+    if (S.exits) add(5, `Your cursor headed for the tab bar ${S.exits} time${S.exits > 1 ? 's' : ''}. You stayed.`, 'Exit intent without the exit. Something on screen pulled you back in.');
+    if (S.copies.length) add(7, `You copied ${S.copies[0] === 'my email address' ? 'my email address' : `“${S.copies[0]}”`}.`, 'Copying is the most honest bookmark there is. It means you plan to use it somewhere else.');
+    if (S.selects >= 3) add(4, `You highlighted text ${S.selects} times as you read.`, 'Select-to-read: a habit of careful readers. Your cursor follows your eyes.');
+    if (S.maxSpeed > 4) add(4, `Top scroll speed: ${S.maxSpeed.toFixed(1)} screens per second.`, 'That’s flicking past, not reading. Somewhere in there, the page lost you for a moment.');
+    if (S.longestIdle.s >= 20) add(5, `Your longest pause: ${S.longestIdle.s}s${S.longestIdle.at ? ` on ${S.longestIdle.at}` : ''}.`, 'Reading, thinking, or a phone call. In a product, I’d check which one before calling it engagement.');
+    if (S.jumps >= 3) add(4, `You jumped around ${S.jumps} times using links.`, 'Non-linear: you navigate, you don’t just scroll. The section rail and nav were built for people like you.');
+    if (S.firstAct != null && S.firstAct < 3) add(3, `First interaction after ${S.firstAct.toFixed(1)}s.`, 'You act before you read. The hero has about two seconds to earn the scroll, and it did.');
+    if (night) add(5, `It’s ${env.time} where you are.`, 'Late-night portfolio browsing. I appreciate the dedication.');
+    if (S.gifts >= 10) add(4, `You sent ${S.gifts} gifts to a headline.`, 'Variable reward plus a combo counter: the same loop that made gifting feel like a reaction, not a checkout.');
+    const insights = I.sort((a, b) => b.w - a.w).slice(0, 5);
+
+    // Funnel
+    const funnel = [
+      ['Landed', 0],
+      ['Saw the work', S.reach.work],
+      ['Played a prototype', S.firstProto],
+      ['Finished a flow', S.aha?.t],
+      ['Reached contact', S.reach.contact],
+      ['Started an email', S.draftAt]
+    ].map(([n, v]) => ({ n, v, ok: v != null }));
+    const drop = funnel.findIndex(f => !f.ok);
+
+    // Why you're here: a guess, with the evidence
+    const intents = [
+      { k: 'Hiring', s: (S.resume ? 3 : 0) + (S.chips.includes('hire') ? 4 : 0) + ((sec('path')?.dwell || 0) >= 6 ? 2 : 0) + (env.ref === 'LinkedIn' ? 2 : 0) + (S.hesitate.label.includes('Email') ? 1 : 0) + (S.reach.contact ? 1 : 0),
+        why: [S.resume && 'downloaded the résumé', S.chips.includes('hire') && 'picked “Hiring”', (sec('path')?.dwell || 0) >= 6 && 'read the career path', env.ref === 'LinkedIn' && 'came from LinkedIn'] },
+      { k: 'A fellow builder', s: ((sec('how')?.dwell || 0) >= 6 ? 2 : 0) + (document.body.classList.contains('pm') ? 3 : 0) + (protoT >= 8 ? 2 : 0) + (S.chips.includes('coffee') ? 4 : 0) + (env.ref === 'GitHub' ? 2 : 0) + (env.keyboard ? 1 : 0),
+        why: [(sec('how')?.dwell || 0) >= 6 && 'read “How I work”', document.body.classList.contains('pm') && 'found PM mode', protoT >= 8 && 'stress-tested the prototypes', S.chips.includes('coffee') && 'picked “Coffee chat”', env.ref === 'GitHub' && 'came from GitHub'] },
+      { k: 'Here for the fun', s: env.eggs * 2 + (S.stickers >= 2 ? 2 : 0) + (S.gifts >= 10 ? 2 : 0) + (S.chips.some(c => c === 'tripcash' || c === 'hi') ? 4 : 0),
+        why: [env.eggs && `found ${env.eggs} secret${env.eggs > 1 ? 's' : ''}`, S.stickers >= 2 && 'threw the stickers', S.gifts >= 10 && 'spammed gifts'] }
+    ].sort((a, b) => b.s - a.s);
+    const intent = intents[0].s >= 3 ? { ...intents[0], sure: intents[0].s >= 5 ? 'Fairly sure' : 'Leaning' } : null;
+
+    return { env, t, screens, pace, metres, protoT, ranked, top, seen, missed, persona, title, insights, funnel, drop, intent, dwellTotal };
+  }
+
+  /* ---- the report ---- */
+  const rp = document.createElement('div');
+  rp.className = 'rp'; rp.hidden = true;
+  rp.setAttribute('role', 'dialog'); rp.setAttribute('aria-modal', 'true'); rp.setAttribute('aria-label', 'Your session report');
+  document.body.appendChild(rp);
+  let back = null, last = null;
+
+  function render() {
+    const A = last = analyse(), e = A.env;
+    const thin = S.active < 20;
+    const bars = A.ranked.slice(0, 6).map(s => `<li><span>${esc(s.name)}</span><i style="--w:${Math.max(4, s.dwell / A.ranked[0].dwell * 100)}%"></i><b>${s.dwell}s</b></li>`).join('');
+    const next = A.intent?.k === 'Hiring' ? ['hire', 'Email me about the role']
+      : A.intent?.k === 'A fellow builder' ? ['coffee', 'Grab a coffee chat']
+      : A.intent ? ['hi', 'Say hi'] : null;
+    rp.innerHTML = `<div class="rp-sheet">
+      <button class="rp-x" data-rp="close" aria-label="Close report">×</button>
+      <p class="rp-k"><i></i> Session report · Participant 001 (you) · ${mmss(A.t)} recorded</p>
+      ${thin ? '<p class="rp-thin">Only a few seconds of data so far. Explore a prototype or two and open this again; it gets sharper.</p>' : ''}
+      <h2 class="rp-title">${esc(A.title)}</h2>
+      <p class="rp-line">${esc(A.persona.line)}</p>
+      <div class="rp-tiles">
+        <div><b>${mmss(S.active)}</b><span>active time</span></div>
+        <div><b>${A.metres < 1 ? Math.round(A.metres * 100) + ' cm' : A.metres.toFixed(1) + ' m'}</b><span>of page scrolled</span></div>
+        <div><b>${S.clicks}</b><span>taps &amp; clicks</span></div>
+        <div><b>${A.seen.length}/${SECTIONS.length}</b><span>sections read</span></div>
+      </div>
+      ${A.insights.length ? `<h3>What your behaviour says</h3><ol class="rp-ins">${A.insights.map(i => `<li><b>${esc(i.h)}</b><span>${esc(i.ev)}</span></li>`).join('')}</ol>` : ''}
+      ${bars ? `<h3>Where your attention went</h3><ul class="rp-bars">${bars}</ul>` : ''}
+      <h3>Your funnel</h3>
+      <ol class="rp-funnel">${A.funnel.map((f, i) => `<li class="${f.ok ? 'ok' : ''}${i === A.drop ? ' drop' : ''}"><span>${f.n}</span><small>${f.ok ? mmss(f.v) : i === A.drop ? 'you are here' : ''}</small></li>`).join('')}</ol>
+      <div class="rp-two">
+        <div><h3>Why I think you’re here</h3>${A.intent ? `<p class="rp-intent">${A.intent.sure}: <b>${A.intent.k}</b></p><p class="rp-small">Because you ${esc(A.intent.why.filter(Boolean).join(', ') || 'browsed the way people in that group do')}.</p>` : '<p class="rp-small">Too early to tell. Pick a reason in the contact section and I’ll stop guessing.</p>'}</div>
+        <div><h3>Your setup</h3><p class="rp-small">${esc(`${e.os} · ${e.br} · ${e.input} · ${e.size}${e.dark ? ' · dark mode' : ''}${e.calm ? ' · reduced motion' : ''}`)}<br>${esc(`${e.time} ${e.tod}${e.tz ? `, ${e.tz} time zone` : ''}`)}<br>${e.ref ? `Arrived from ${esc(e.ref)}` : 'Arrived directly'} · visit day ${e.days}</p></div>
+      </div>
+      <h3>Next best action</h3>
+      <div class="rp-next">
+        ${next ? `<button class="btn" data-rp="draft" data-msg-k="${next[0]}">${next[1]} <i>→</i></button>` : ''}
+        <button class="btn ghost" data-rp="send">Send me this report <i>✉</i></button>
+      </div>
+      ${A.missed.length ? `<p class="rp-small rp-missed">Unexplored: ${A.missed.map(s => `<a href="#${s.id}" data-rp="go">${esc(s.name)}</a>`).join(' · ')}${e.eggs < 5 ? ` · ${5 - e.eggs} secret${5 - e.eggs > 1 ? 's' : ''} still hidden` : ''}</p>` : ''}
+      <p class="rp-priv">Everything above was measured in your browser while you browsed. Nothing was sent anywhere or stored on a server, and it disappears when you close the tab. These are the same signals I read in a real product: funnels, dwell, re-reads, dead taps and hesitation.</p>
+    </div>`;
+  }
+
+  function open() {
+    back = document.activeElement;
+    render();
+    rp.hidden = false;
+    document.documentElement.classList.add('rp-open');
+    $('.rp-x', rp).focus();
+    rec.classList.remove('ready');
+  }
+  function close() {
+    if (rp.hidden) return;
+    rp.hidden = true;
+    document.documentElement.classList.remove('rp-open');
+    back?.focus?.();
+  }
+  rp.addEventListener('click', e => {
+    if (e.target === rp) return close();
+    const k = e.target.closest('[data-rp]')?.dataset.rp;
+    if (k === 'close') close();
+    if (k === 'go') { close(); }
+    if (k === 'draft') { const m = e.target.closest('[data-rp]').dataset.msgK; close(); $(`.cp-chips [data-msg="${m}"]`)?.click(); $('.composer').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); }
+    if (k === 'send') {
+      const A = last;
+      const lines = [`Persona: ${A.title}`, ...A.insights.slice(0, 3).map(i => `• ${i.h}`), A.top ? `Most time on: ${A.top.name}` : '', A.intent ? `Your guess: ${A.intent.k}. Verdict: ` : 'Why I’m actually here: '].filter(Boolean);
+      close();
+      document.dispatchEvent(new CustomEvent('draft', { detail: { s: `My session report: ${A.title}`, b: `Hi Archisman,\n\nYour portfolio profiled me. Here’s what it found:\n\n${lines.join('\n')}\n\n` } }));
+    }
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+  // Entry points: the live REC pill in the nav and a card in the contact section
+  const rec = $('#rp-open'), recT = $('.navrec-t', rec);
+  rec.addEventListener('click', open);
+  $('#rp-open2').addEventListener('click', open);
+  let nudged = false;
+  function nudge() { nudged = true; rec.classList.add('ready'); setTimeout(() => rec.classList.remove('ready'), 6000); }
 }
