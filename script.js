@@ -7,7 +7,7 @@ const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 /* ---------- page-level effects ---------- */
 
 // Hero word rotator
-const words = ['tap', 'swipe', 'gift', 'share', 'come back to'];
+const words = ['tap', 'swipe', 'gift', 'share', 'binge'];
 const rot = $('.rotator');
 let wi = 0;
 setInterval(() => {
@@ -717,25 +717,38 @@ function whileVisible(el, fn, every) {
   });
 }
 
-/* ---------- 06 TripCash ---------- */
+/* ---------- 06 TripCash (mirrors the real app's convert + expenses + summary) ---------- */
 {
   const tc = $('#tc');
   // Illustrative INR rates
   const cur = {
-    EUR: { sym: '€', rate: 92.8, start: '50' },
-    THB: { sym: '฿', rate: 2.55, start: '1200' },
-    JPY: { sym: '¥', rate: 0.57, start: '3000' },
-    USD: { sym: '$', rate: 85.6, start: '40' }
+    EUR: { sym: '€', name: 'Euro', flag: '🇪🇺', rate: 92.8, start: '50' },
+    THB: { sym: '฿', name: 'Thai Baht', flag: '🇹🇭', rate: 2.55, start: '1200' },
+    JPY: { sym: '¥', name: 'Japanese Yen', flag: '🇯🇵', rate: 0.57, start: '3000' },
+    USD: { sym: '$', name: 'US Dollar', flag: '🇺🇸', rate: 85.6, start: '40' }
   };
-  let c = 'EUR', amt = '50';
+  const order = Object.keys(cur);
+  let c = 'EUR', amt = '50', side = 'away', street = false, mk = 3;
+  const money = n => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   function calc() {
-    const v = parseFloat(amt) || 0, mk = +$('#tc-mk').value;
-    $('#tc-amt').textContent = amt || '0';
+    const r = cur[c].rate * (street ? 1 + mk / 100 : 1);
+    const v = parseFloat(amt) || 0;
+    const home = side === 'away' ? v * r : v, away = side === 'away' ? v : v / r;
+    $('#tc-away').textContent = side === 'away' ? (amt || '0') : (v ? money(away) : '0');
+    $('#tc-home').textContent = side === 'home' ? (amt || '0') : (v ? money(home) : '0');
+    $('#tc-flag').textContent = cur[c].flag;
+    $('#tc-code').textContent = c;
     $('#tc-sym').textContent = cur[c].sym;
-    $('#tc-mk-l').textContent = mk + '%';
-    $('#tc-mkt').textContent = '₹' + fmt(v * cur[c].rate);
-    $('#tc-real').textContent = '₹' + fmt(v * cur[c].rate * (1 + mk / 100));
+    $('#tc-name').textContent = `${cur[c].sym} · ${cur[c].name}`;
+    $('#tc-mk').textContent = mk;
+    const sw = $('#tc-street .switch');
+    sw.setAttribute('aria-checked', street);
+    $('#tc-street').classList.toggle('on', street);
+    const extra = away * cur[c].rate * mk / 100;
+    $('#tc-note').innerHTML = street
+      ? `The desk’s ${mk}% markup adds <b>₹${fmt(extra)}</b>. This is what you’ll actually be handed.`
+      : 'Market rate. Turn on street rate to see what the desk really charges.';
   }
   $('#tc-keys').addEventListener('click', e => {
     const b = e.target.closest('button');
@@ -747,44 +760,59 @@ function whileVisible(el, fn, every) {
     else amt = (amt === '0' && k !== '.') ? k : amt + k;
     calc();
   });
-  $('#tc-mk').addEventListener('input', calc);
-  $('#tc-curs').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    c = b.dataset.cur; amt = cur[c].start;
-    $$('#tc-curs button').forEach(x => x.classList.toggle('on', x === b));
+  // Tap a row to type in that currency (the real app converts both ways)
+  $$('.tc-row', tc).forEach(row => row.addEventListener('click', e => {
+    if (e.target.closest('.swap') || row.dataset.side === side) return;
+    side = row.dataset.side; amt = '';
+    $$('.tc-row', tc).forEach(x => x.classList.toggle('on', x === row));
+    calc();
+  }));
+  $('#tc-swap').addEventListener('click', () => {
+    c = order[(order.indexOf(c) + 1) % order.length];
+    side = 'away'; amt = cur[c].start;
+    $$('.tc-row', tc).forEach(x => x.classList.toggle('on', x.dataset.side === 'away'));
     calc();
   });
-  $('.seg', tc).addEventListener('click', e => {
+  $('#tc-street .switch').addEventListener('click', () => { street = !street; calc(); });
+  $('#tc-mk-minus').addEventListener('click', () => { mk = Math.max(0, mk - 0.5); street = true; calc(); });
+  $('#tc-mk-plus').addEventListener('click', () => { mk = Math.min(10, mk + 0.5); street = true; calc(); });
+  $('.tc-seg', tc).addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    $$('.seg button', tc).forEach(x => x.classList.toggle('on', x === b));
+    $$('.tc-seg button', tc).forEach(x => x.classList.toggle('on', x === b));
     $$('.tc-view', tc).forEach(v => { v.hidden = v.dataset.view !== b.dataset.tab; });
+    tc.classList.toggle('split', b.dataset.tab === 'split');
   });
 
-  // Split + settle up in the fewest transfers
-  const names = { Y: 'You', A: 'Asha', R: 'Rohan', M: 'Meera' };
+  // Expenses + settle up in the fewest transfers
+  const names = { Y: 'You', A: 'Aisha', R: 'Rohan', M: 'Meera' };
   const all = { Y: 1, A: 1, R: 1, M: 1 };
   const exps = [
-    { ico: '🍽️', what: 'Dinner at Time Out', by: 'A', amt: 120, w: all, how: 'Equal' },
-    { ico: '🏠', what: 'Apartment, 3 nights', by: 'M', amt: 480, w: { Y: 2, A: 1, R: 1, M: 2 }, how: 'By shares 2:1:1:2' },
-    { ico: '🍷', what: 'Wine tasting', by: 'R', amt: 90, w: { A: 1, R: 1, M: 1 }, how: 'Equal · without You' },
-    { ico: '🚋', what: 'Tram 28 tickets', by: 'Y', amt: 36, w: all, how: 'Equal' }
+    { ico: '🍜', what: 'Dinner at Alfama', by: 'A', amt: 120, w: all, how: 'Equal' },
+    { ico: '🏨', what: 'Apartment, 3 nights', by: 'M', amt: 480, w: { Y: 2, A: 1, R: 1, M: 2 }, how: 'Shares 2:1:1:2' },
+    { ico: '🎟️', what: 'Wine tasting', by: 'R', amt: 90, w: { A: 1, R: 1, M: 1 }, how: 'Equal · not You' },
+    { ico: '🚕', what: 'Tram 28 tickets', by: 'Y', amt: 36, w: all, how: 'Equal' }
   ];
   const extra = [
-    { ico: '☕', what: 'Pastéis & coffee', by: 'Y', amt: 18, w: all, how: 'Equal' },
+    { ico: '🍜', what: 'Pastéis & coffee', by: 'Y', amt: 18, w: all, how: 'Equal' },
     { ico: '🚕', what: 'Taxi to airport', by: 'A', amt: 44, w: all, how: 'Equal' },
-    { ico: '🎟️', what: 'Fado show', by: 'M', amt: 100, w: { Y: 1, R: 1, M: 1 }, how: 'Equal · without Asha' }
+    { ico: '🎟️', what: 'Fado show', by: 'M', amt: 100, w: { Y: 1, R: 1, M: 1 }, how: 'Equal · not Aisha' }
   ];
   let xi = 0;
-  const eur = n => '€' + n.toFixed(2).replace(/\.00$/, '');
+  const inr = n => '₹' + money(n * cur.EUR.rate);
 
   function row(x) {
     const li = document.createElement('li');
-    li.innerHTML = `<span class="ico">${x.ico}</span><div><b>${x.what}</b><small>${names[x.by]} paid · ${x.how}</small></div><span class="amtx">${eur(x.amt)}</span>`;
+    li.innerHTML = `<span class="ico">${x.ico}</span><div><b>${x.what}</b><small>${x.by === 'Y' ? 'You' : names[x.by]} paid · ${x.how}</small></div><span class="amtx">${x.amt.toFixed(2)} EUR<small>≈ ${inr(x.amt)}</small></span>`;
     return li;
   }
+  function totals() {
+    const t = exps.reduce((a, x) => a + x.amt, 0);
+    $('#tc-sum').textContent = inr(t);
+    $('#tc-cnt').textContent = `${exps.length} expenses · in INR`;
+  }
   exps.forEach(x => $('#tc-exp').appendChild(row(x)));
+  totals();
 
   $('#tc-add').addEventListener('click', () => {
     const x = extra[xi++ % extra.length];
@@ -792,15 +820,19 @@ function whileVisible(el, fn, every) {
     const li = row(x);
     $('#tc-exp').appendChild(li);
     li.scrollIntoView({ block: 'nearest' });
+    totals();
   });
 
-  function settle() {
-    const bal = { Y: 0, A: 0, R: 0, M: 0 };
+  function balances() {
+    const bal = { Y: 0, A: 0, R: 0, M: 0 }, paid = { Y: 0, A: 0, R: 0, M: 0 };
     exps.forEach(x => {
       const total = Object.values(x.w).reduce((a, b) => a + b, 0);
-      bal[x.by] += x.amt;
+      bal[x.by] += x.amt; paid[x.by] += x.amt;
       for (const [p, s] of Object.entries(x.w)) bal[p] -= x.amt * s / total;
     });
+    return { bal, paid };
+  }
+  function settle(bal) {
     const cents = Object.entries(bal).map(([p, v]) => [p, Math.round(v * 100)]);
     const debt = cents.filter(([, v]) => v < 0).map(([p, v]) => ({ p, v: -v })).sort((a, b) => b.v - a.v);
     const cred = cents.filter(([, v]) => v > 0).map(([p, v]) => ({ p, v })).sort((a, b) => b.v - a.v);
@@ -816,12 +848,25 @@ function whileVisible(el, fn, every) {
     return out;
   }
   $('#tc-settle').addEventListener('click', () => {
-    const t = settle();
+    const { bal, paid } = balances(), t = settle(bal);
     $('#tc-n').textContent = t.length;
     $('#tc-transfers').innerHTML = t.map((x, i) =>
-      `<li style="animation-delay:${i * .12}s"><span>${names[x.from]} <span class="arrow">→</span> ${names[x.to]}</span><span>${eur(x.v)} <small style="color:var(--muted)">₹${fmt(x.v * cur.EUR.rate)}</small></span></li>`).join('');
+      `<li style="animation-delay:${i * .1}s"><b>${names[x.from]} → ${names[x.to]}</b><span>${inr(x.v)}</span><button class="paid">Mark paid</button></li>`).join('');
+    $('#tc-bals').innerHTML = Object.keys(names).map(p => {
+      const v = bal[p], gets = v > 0.004;
+      return `<li><b>${names[p]}</b><small>paid ${inr(paid[p])}</small><span class="${gets ? 'gets' : 'owes'}">${gets ? 'gets' : 'owes'} ${inr(Math.abs(v))}</span></li>`;
+    }).join('');
     $('#tc-sheet').hidden = false;
-    burst(tc, ['💸', '✨', '✅'], 148, 420, 14);
+  });
+  $('#tc-transfers').addEventListener('click', e => {
+    const b = e.target.closest('.paid');
+    if (!b || b.classList.contains('done')) return;
+    b.classList.add('done'); b.textContent = '✓ Paid';
+    b.closest('li').classList.add('done');
+    if ($$('#tc-transfers .paid:not(.done)').length === 0) {
+      burst(tc, ['💸', '✨', '✅'], 148, 300, 14);
+      $('#tc-n').textContent = '0';
+    }
   });
 
   calc();
@@ -839,7 +884,7 @@ function whileVisible(el, fn, every) {
     cm:   { taps: ['#cm-list .like'], point: '#cm-list .plus:not(.on)' },
     au:   { taps: ['#au-play'], point: '[data-go="cam"]' },
     cx:   { taps: ['#cx [data-next="1"]'], point: '#cx [data-reason="price"]' },
-    tc:   { taps: ['[data-cur="THB"]'], point: '#tc-mk' }
+    tc:   { taps: ['#tc-keys button:nth-child(11)', '#tc-street .switch'], point: '.tc-seg [data-tab="split"]' }
   };
   let running = null;
   const played = new Set(), visible = new Set();

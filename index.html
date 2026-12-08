@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Archisman Dinda · Product Manager, Consumer &amp; Platform</title>
   <meta name="description" content="Archisman Dinda, product manager for consumer products and the platforms behind them: Sony content platforms, MX TakaTak founding team, creator monetisation and engagement at Moj, subscriptions at Sony, and builder of TripCash.">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <div class="noise" aria-hidden="true"></div>
@@ -38,7 +38,7 @@
     <h1>
       <span class="line outline">I build</span>
       <span class="line">products</span>
-      <span class="line">people <span class="rotator" aria-live="polite">tap</span><span class="caret">.</span></span>
+      <span class="line">people <span class="rot-wrap"><span class="rotator" aria-live="polite">tap</span><span class="caret">.</span></span></span>
     </h1>
 
     <svg class="spin-badge" viewBox="0 0 200 200" aria-hidden="true">
@@ -454,7 +454,7 @@
     </article>
 
     <!-- 06 TripCash -->
-    <article class="case case-own reveal" id="tripcash" style="--accent:#c6ff3d;--accent2:#2ee6ff">
+    <article class="case case-own reveal" id="tripcash" style="--accent:#2dd4bf;--accent2:#4ade80">
       <span class="bignum" aria-hidden="true">07</span>
       <div class="case-text">
         <p class="case-no">07 · TripCash · My own product · 2026</p>
@@ -480,47 +480,66 @@
           <div class="island"></div>
           <div class="screen trip" id="tc">
             <div class="status"><span>9:41</span><span class="nosig">✈︎ No service</span></div>
-            <div class="seg"><button class="on" data-tab="convert">Convert</button><button data-tab="split">Split</button></div>
+            <div class="tc-top">
+              <svg class="tc-logo" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="21" fill="#0b7a70"/><g transform="translate(48 48) scale(0.6575) translate(-43 -52.5)"><path d="M43 19v25a21 21 0 1 0 21 21" fill="none" stroke="#eef2f1" stroke-width="11" stroke-linecap="round"/><path d="M30 31h27" fill="none" stroke="#eef2f1" stroke-width="11" stroke-linecap="round"/></g></svg>
+              <b>Trip<em>Cash</em></b>
+              <span class="tc-ic" aria-hidden="true">⌗</span><span class="tc-ic" aria-hidden="true">◯</span>
+            </div>
+            <p class="tc-rates"><i></i>Offline · rates saved 2h ago</p>
 
-            <div class="tc-view" data-view="convert">
-              <p class="offline">● Offline · rates saved 2h ago</p>
-              <div class="curs" id="tc-curs">
-                <button class="on" data-cur="EUR">🇪🇺 EUR</button><button data-cur="THB">🇹🇭 THB</button><button data-cur="JPY">🇯🇵 JPY</button><button data-cur="USD">🇺🇸 USD</button>
+            <div class="tc-card">
+              <div class="tc-trip">
+                <div><b>Lisbon</b><small>EUR</small></div>
+                <div class="tc-mem"><span class="me">You</span><span>Aisha</span><span>Rohan</span><span>Meera</span></div>
               </div>
-              <p class="amt"><span id="tc-sym">€</span><span id="tc-amt">50</span></p>
-              <div class="res">
-                <div><small>Market rate</small><b id="tc-mkt">₹4,640</b></div>
-                <div class="real"><small>What it really costs</small><b id="tc-real">₹4,802</b></div>
+              <div class="tc-seg"><button class="on" data-tab="convert">Convert</button><button data-tab="split">Expenses</button></div>
+
+              <div class="tc-view" data-view="convert">
+                <div class="tc-row" data-side="home">
+                  <span class="flag">🇮🇳</span>
+                  <span class="cc"><b>INR <i class="tr">↗</i> <em>HOME</em></b><small>₹ · Indian Rupee</small></span>
+                  <span class="val"><i>₹</i><b id="tc-home">0</b></span>
+                </div>
+                <div class="tc-row on" data-side="away">
+                  <span class="flag" id="tc-flag">🇪🇺</span>
+                  <span class="cc"><b><span id="tc-code">EUR</span> <i class="tr">↗</i> <button class="swap" id="tc-swap" aria-label="Change currency">⌄</button></b><small id="tc-name">€ · Euro</small></span>
+                  <span class="val"><i id="tc-sym">€</i><b id="tc-away">50</b></span>
+                </div>
+                <div class="tc-street" id="tc-street">
+                  <button class="switch" role="switch" aria-checked="false" aria-label="Street rate"><i></i></button>
+                  <span>Street rate</span>
+                  <button class="step" id="tc-mk-minus" aria-label="Less markup">−</button><b id="tc-mk">3</b><small>%</small><button class="step" id="tc-mk-plus" aria-label="More markup">+</button>
+                </div>
+                <p class="tc-note" id="tc-note">Market rate. Turn on street rate to see what the desk really hands you.</p>
               </div>
-              <label class="markup">Desk markup <b id="tc-mk-l">3.5%</b>
-                <input type="range" id="tc-mk" min="0" max="8" step="0.5" value="3.5">
-              </label>
-              <div class="keypad" id="tc-keys">
-                <button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button>.</button><button>0</button><button data-k="del">⌫</button>
+
+              <div class="tc-view" data-view="split" hidden>
+                <div class="tc-total">
+                  <div><b id="tc-sum">₹0</b><small id="tc-cnt">0 expenses · in INR</small></div>
+                  <button class="tc-btn" id="tc-settle">Summary</button>
+                </div>
+                <ul class="exp" id="tc-exp"></ul>
+                <button class="tc-btn wide" id="tc-add">+ Add expense</button>
               </div>
             </div>
 
-            <div class="tc-view" data-view="split" hidden>
-              <div class="trip-head"><b>Lisbon ✈️</b><span class="people"><i style="--h:160">Y</i><i style="--h:20">A</i><i style="--h:200">R</i><i style="--h:290">M</i></span></div>
-              <ul class="exp" id="tc-exp"></ul>
-              <div class="split-actions">
-                <button class="link" id="tc-add">+ Add expense</button>
-                <button class="cta-big" id="tc-settle">Settle up</button>
-              </div>
-              <div class="overlay sheet-wrap" id="tc-sheet" hidden>
-                <div class="sheet">
-                  <p class="ov-h">Settle up</p>
-                  <p class="hint"><b id="tc-n">3</b> transfers. Everyone ends at zero.</p>
-                  <ul class="transfers" id="tc-transfers"></ul>
-                  <p class="zero">✓ Balanced to zero</p>
-                  <button class="link" data-close>Done</button>
-                </div>
+            <div class="keypad" id="tc-keys">
+              <button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button>.</button><button>0</button><button data-k="del">⌫</button>
+            </div>
+
+            <div class="overlay sheet-wrap" id="tc-sheet" hidden>
+              <div class="sheet tc-sheet">
+                <div class="tc-sh-h"><b>Lisbon — summary</b><button class="x" data-close aria-label="Close">×</button></div>
+                <p class="tc-lab">Settle up · in INR · <span id="tc-n">3</span> transfers</p>
+                <ul class="transfers" id="tc-transfers"></ul>
+                <p class="tc-lab">Balances</p>
+                <ul class="bals" id="tc-bals"></ul>
               </div>
             </div>
             <div class="burst" id="tc-burst"></div>
           </div>
         </div>
-        <p class="try">Type a price, drag the markup, then split the trip</p>
+        <p class="try">Type a price, turn on street rate, then split the trip</p>
       </div>
     </article>
 
@@ -587,6 +606,6 @@
     <p class="copy">© 2026 Archisman Dinda</p>
   </footer>
 
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>
