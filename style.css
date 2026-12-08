@@ -106,9 +106,15 @@ h1 .line:nth-child(3) { animation-delay: .2s; }
 }
 @keyframes bob { 50% { translate: 0 -18px; } }
 
-.spin-badge { position: absolute; right: clamp(20px, 6vw, 90px); bottom: 70px; width: clamp(120px, 13vw, 180px); animation: spin 14s linear infinite; }
+.spin-badge { position: absolute; right: clamp(20px, 6vw, 90px); bottom: 70px; width: clamp(120px, 13vw, 180px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; text-decoration: none; }
+.spin-ring { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 14s linear infinite; }
 .spin-badge text { fill: var(--text); font: 800 13px var(--font); letter-spacing: .08em; }
-.spin-badge .spin-center { font-size: 44px; fill: var(--lime); }
+/* the ring turns; the arrow stays put and points where it means */
+.spin-badge .spin-center { color: var(--lime); font-size: clamp(30px, 3.2vw, 44px); font-weight: 800; line-height: 1; animation: nudge-down 1.8s ease-in-out infinite; transition: transform .2s; }
+.spin-badge:hover .spin-ring { animation-duration: 5s; }
+.spin-badge:hover .spin-center, .spin-badge:focus-visible .spin-center { transform: scale(1.2); }
+.spin-badge:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
+@keyframes nudge-down { 50% { translate: 0 6px; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .btn {
@@ -169,6 +175,8 @@ h2 em { font-style: italic; background: var(--grad); background-size: 200% 100%;
 .co-name { margin: 0; color: var(--text); font-size: clamp(22px, 2.5vw, 32px); font-weight: 800; line-height: 1.05; letter-spacing: -.035em; }
 .co-name span { color: var(--muted); font-weight: 600; font-size: .62em; letter-spacing: -.01em; white-space: nowrap; }
 .co-name small { display: block; margin-top: 6px; color: var(--muted); font-size: 13.5px; font-weight: 600; letter-spacing: 0; line-height: 1.35; }
+.co-when { color: var(--accent); font-weight: 800; white-space: nowrap; }
+body.light .co-when { color: color-mix(in srgb, var(--accent) 62%, #14111c); }
 @media (max-width: 520px) { .co-mark { width: 48px; height: 48px; border-radius: 14px; font-size: 15px; } }
 /* real company marks: shown as their app-icon style, the name stays as text */
 .co-logo { background: none; box-shadow: none; overflow: hidden; }
@@ -982,7 +990,7 @@ body.light .aurora span:nth-child(3) { opacity: .18; }
 body.light .sticker { background: rgba(255,255,255,.75); border-color: rgba(20,17,28,.08); box-shadow: 0 20px 40px -18px rgba(20,17,28,.35), inset 0 1px 0 #fff; }
 body.light .caret, body.light .hero-sub a { color: #14111c; }
 body.light .hero-sub a { text-decoration-color: #9fd400; text-decoration-thickness: 3px; }
-body.light .spin-badge .spin-center { fill: #14111c; }
+body.light .spin-badge .spin-center { color: #14111c; }
 /* primary button: ink with a lime chip, ghost: hairline */
 body.light .btn { background: #14111c; color: #fff; }
 body.light .btn > i { background: var(--lime); color: #000; }

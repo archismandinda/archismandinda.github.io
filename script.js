@@ -1137,7 +1137,7 @@ GROUP BY i.description, a.touchpoint;`;
 {
   // Side rail: one bar per case study, filling as you read it; click to jump.
   const cases = $$('.case');
-  const names = ['Sony platforms', 'TakaTak challenges', 'Moj gifting', 'Moj comments', 'Moj creators', 'Sony subscriptions', 'Mu Sigma data lake', 'TripCash'];
+  const names = ['Sony platforms', 'Sony subscriptions', 'Moj gifting', 'Moj comments', 'Moj creators', 'TakaTak challenges', 'Mu Sigma data lake', 'TripCash'];
   const rail = document.createElement('nav');
   rail.className = 'rail'; rail.setAttribute('aria-label', 'Case studies');
   rail.innerHTML = cases.map((c, i) => {
@@ -1215,11 +1215,11 @@ GROUP BY i.description, a.touchpoint;`;
   // Badge tray: finishing a prototype's flow earns its badge; all 7 unlocks a card.
   const BADGES = [
     { id: 'pl', ico: 'rocket', name: 'Shipped it', hint: 'Publish the episode', href: '#sony' },
-    { id: 'ch', ico: 'trophy', name: 'Challenger', hint: 'Join the challenge', href: '#takatak' },
+    { id: 'cx', ico: 'logout', name: 'Exit tested', hint: 'Finish the cancellation flow', href: '#subscriptions' },
     { id: 'gift', ico: 'gem', name: 'Goal smasher', hint: 'Hit the gifting goal', href: '#gifting' },
     { id: 'cm', ico: 'message', name: 'Conversation starter', hint: 'Post a comment or a video reply', href: '#comments' },
     { id: 'au', ico: 'music', name: 'Creator', hint: 'Post a video with the sound', href: '#creators' },
-    { id: 'cx', ico: 'logout', name: 'Exit tested', hint: 'Finish the cancellation flow', href: '#subscriptions' },
+    { id: 'ch', ico: 'trophy', name: 'Challenger', hint: 'Join the challenge', href: '#takatak' },
     { id: 'ms', ico: 'chart', name: 'True cost', hint: 'Run the query and open a product', href: '#musigma' },
     { id: 'tc', ico: 'wallet', name: 'Settled up', hint: 'Open the trip summary', href: '#tripcash' }
   ];
@@ -1798,11 +1798,11 @@ GROUP BY i.description, a.touchpoint;`;
 
   const SECTIONS = [
     ['hero', '.hero', 'The headline'], ['work', '.intro', 'Intro'],
-    ['sony', '#sony', 'Sony · Content platforms'], ['takatak', '#takatak', 'MX TakaTak'], ['gifting', '#gifting', 'Moj · Gifting'],
-    ['comments', '#comments', 'Moj · Comments'], ['creators', '#creators', 'Moj · Creation'], ['subscriptions', '#subscriptions', 'Sony · Subscriptions'],
+    ['sony', '#sony', 'Sony · Content platforms'], ['subscriptions', '#subscriptions', 'Sony · Subscriptions'], ['gifting', '#gifting', 'Moj · Gifting'],
+    ['comments', '#comments', 'Moj · Comments'], ['creators', '#creators', 'Moj · Creation'], ['takatak', '#takatak', 'MX TakaTak'],
     ['musigma', '#musigma', 'Mu Sigma · Data lake'], ['tripcash', '#tripcash', 'TripCash'], ['origin', '#origin', 'Origin story'], ['how', '#how', 'How I work'], ['path', '.timeline', 'Path'], ['contact', '#contact', 'Contact']
   ].map(([id, sel, name]) => ({ id, el: $(sel), name, dwell: 0, first: null, backs: 0 })).filter(s => s.el);
-  const CASES = ['sony', 'takatak', 'gifting', 'comments', 'creators', 'subscriptions', 'musigma', 'tripcash'];
+  const CASES = ['sony', 'subscriptions', 'gifting', 'comments', 'creators', 'takatak', 'musigma', 'tripcash'];
   const BADGE_ACT = { pl: 'published an episode', ch: 'joined a challenge', gift: 'hit a gifting goal', cm: 'posted a comment', au: 'posted a video with a sound', cx: 'finished the cancel flow', ms: 'found the true cost of a product', tc: 'settled up a trip' };
   const sec = id => SECTIONS.find(s => s.id === id);
   const at = () => { const m = innerHeight / 2; return SECTIONS.find(s => { const r = s.el.getBoundingClientRect(); return r.top <= m && r.bottom >= m; }); };

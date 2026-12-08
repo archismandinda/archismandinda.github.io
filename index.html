@@ -6,7 +6,7 @@
   <title>Archisman Dinda · Product Manager, Consumer &amp; Platform</title>
   <meta name="description" content="Archisman Dinda, product manager for consumer products and the platforms behind them: Sony content platforms, MX TakaTak founding team, creator monetisation and engagement at Moj, subscriptions at Sony, and builder of TripCash.">
   <link rel="icon" id="fav" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c6ff3d'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='900' text-anchor='middle' fill='%23000'%3EAD%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=22">
+  <link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
   <!-- One line-icon set for the whole site (24px grid, 1.75 stroke, round caps) -->
@@ -78,11 +78,13 @@
       <span class="line">people <span class="rot-wrap"><span class="rotator" aria-live="polite">tap</span><span class="caret">.</span></span></span>
     </h1>
 
-    <svg class="spin-badge" viewBox="0 0 200 200" aria-hidden="true">
-      <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
-      <text><textPath href="#circ" textLength="485">200K+ TITLES ✦ 0→5M DAU ✦ $1M GIFTING ✦ SHIPS HIS OWN APPS ✦ </textPath></text>
-      <text x="100" y="118" text-anchor="middle" class="spin-center">↓</text>
-    </svg>
+    <a class="spin-badge" href="#work" aria-label="Scroll to my work">
+      <svg class="spin-ring" viewBox="0 0 200 200" aria-hidden="true">
+        <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+        <text><textPath href="#circ" textLength="485">200K+ TITLES ✦ 0→5M DAU ✦ $1M GIFTING ✦ SHIPS HIS OWN APPS ✦ </textPath></text>
+      </svg>
+      <span class="spin-center" aria-hidden="true">↓</span>
+    </a>
 
     <p class="hero-sub">8 years, 6+ in product, across streaming, short-form video and social. At Sony I own the platforms behind a 40M+ MAU streaming app. Before that: founding product team at MX TakaTak, engagement and creator monetisation at Moj (120M+ MAU). And I build and ship my own: <a href="#tripcash">TripCash</a>.</p>
     <div class="hero-cta">
@@ -110,15 +112,15 @@
     <article class="case case-sony reveal" id="sony" style="--accent:#7c6cff;--accent2:#22e3b5">
       <span class="bignum" aria-hidden="true">01</span>
       <div class="case-text">
-        <div class="co"><span class="co-mark co-logo co-sony" aria-hidden="true"><img src="logos/sony-pictures.png" alt="" width="34" height="40" loading="lazy"></span><p class="co-name">Sony Pictures Networks India<small>Product Manager · streaming service with 40M+ monthly users</small></p></div>
-        <p class="case-no">01 · Content platforms · 2023–now</p>
+        <div class="co"><span class="co-mark co-logo co-sony" aria-hidden="true"><img src="logos/sony-pictures.png" alt="" width="34" height="40" loading="lazy"></span><p class="co-name">Sony Pictures Networks India<small><b class="co-when">Since Mar 2023</b> · Product Manager, Content Platform</small></p></div>
+        <p class="case-no">01 · Content platforms</p>
         <h3>The two platforms behind a 40M+ MAU streaming app.</h3>
         <p class="metric">&gt;<span class="count" data-to="50" data-suffix="%">0</span><small>lower platform operating costs</small></p>
         <dl>
           <dt>The job</dt>
-          <dd>Replace a third-party vendor suite with 2 in-house platforms: one where every title is created, checked and published, and one that decides what each viewer sees on every page, row and menu of the apps.</dd>
+          <dd>Replace a vendor suite with 2 in-house platforms: one to publish every title, one to decide what each viewer sees.</dd>
           <dt>What I did</dt>
-          <dd><ul class="pts"><li>Mapped operator workflows and wrote the requirements for both platforms.</li><li>Took each from requirements to launch in <strong>6 months</strong> and migrated <strong>200,000+</strong> titles.</li><li>Designed a configurable content model (show, season, episode, with inheritance, rights windows and geo rules), so new formats like live sports and simulcast are set up through configuration, not engineering.</li><li>Gave <strong>25</strong> operators a shared publishing workflow that fixes live titles without taking them offline.</li></ul></dd>
+          <dd><ul class="pts"><li>Wrote the requirements; launched both in <strong>6 months</strong> and migrated <strong>200,000+</strong> titles.</li><li>Designed a configurable content model: new formats ship by configuration, not engineering.</li><li>Gave <strong>25</strong> operators one workflow to fix live titles without taking them offline.</li></ul></dd>
           <dt>Result</dt>
           <dd><ul class="pts"><li><strong>&gt;50%</strong> lower operating costs.</li><li>Time to publish a title: <strong>20–30 → 5–10 min</strong>.</li><li>Fixing a live title: <strong>10–15 → 5–10 min</strong>.</li><li>“Why isn’t this live?”: <strong>30 → 5 min</strong>, with <strong>50%</strong> fewer escalations to engineering.</li><li>Campaign setup: <strong>10–15 → 4–5 min</strong>.</li></ul></dd>
           <dt>Why it’s here</dt>
@@ -177,263 +179,17 @@
       </div>
     </article>
 
-    <!-- 02 MX TakaTak -->
-    <article class="case reveal" id="takatak" style="--accent:#ff5a1f;--accent2:#ff2e93">
+    <!-- 02 Sony cancellation -->
+    <article class="case reveal" id="subscriptions" style="--accent:#22e3b5;--accent2:#2ee6ff">
       <span class="bignum" aria-hidden="true">02</span>
       <div class="case-text">
-        <div class="co"><span class="co-mark co-logo" aria-hidden="true"><img src="logos/mx-player.svg" alt="" width="58" height="58" loading="lazy"></span><p class="co-name">MX TakaTak <span>by MX Player</span><small>Product Manager · founding product team, short-form video</small></p></div>
-        <p class="case-no">02 · 0 → 5M DAU · 2020–21</p>
-        <h3>From zero to 5M daily users in 12 months.</h3>
-        <p class="metric"><span class="count" data-to="5" data-suffix="M">0</span><small>DAU in year one</small></p>
-        <dl>
-          <dt>The moment</dt>
-          <dd>The TikTok ban left a gap in India, and MX TakaTak raced Moj, Josh and Instagram Reels to fill it. I was part of the founding product team.</dd>
-          <dt>The bet</dt>
-          <dd>A feed alone doesn’t keep people; a reason to create does. We bet on community: follows, challenges, and recognition for creators.</dd>
-          <dt>What I built</dt>
-          <dd><ul class="pts"><li>Owned the consumer experience across comments, sharing, saves, profiles and playback.</li><li>Built the community layer: follows, challenges and creator recognition.</li></ul></dd>
-          <dt>Result</dt>
-          <dd><strong>+25%</strong> engagement and content creation.</dd>
-        </dl>
-      </div>
-      <div class="phone-wrap">
-        <div class="phone">
-          <div class="island"></div>
-          <div class="screen challenge" id="ch">
-            <div class="status"><span>9:41</span><span>▂▄▆ ▮</span></div>
-            <div class="tabs-top"><span>Following</span><span class="on">For You</span></div>
-            <div class="ch-banner">
-              <p class="ch-tag">#ChallengeOfTheWeek <span class="hot">🔥 #1 trending</span></p>
-              <p class="ch-title">Mirror Move</p>
-              <p class="ch-entries"><b id="ch-count">48,210</b> entries · ends in 2d</p>
-            </div>
-            <div class="tiles">
-              <div><span>▶ 1.2M</span></div><div><span>▶ 840K</span></div><div class="crown"><span>🏆 ▶ 2.1M</span></div>
-              <div><span>▶ 96K</span></div><div><span>▶ 310K</span></div><div><span>▶ 58K</span></div>
-            </div>
-            <p class="mini-h">Top creators this week</p>
-            <ul class="board">
-              <li><b>1</b><span class="avatar" style="--h:20">R</span><div><em>@riya.moves</em><small>1.4M likes</small></div><button class="fbtn" data-follow>+ Follow</button></li>
-              <li><b>2</b><span class="avatar" style="--h:200">A</span><div><em>@arjun.flips</em><small>980K likes</small></div><button class="fbtn on" data-follow>✓ Following</button></li>
-              <li><b>3</b><span class="avatar" style="--h:290">N</span><div><em>@neha.k</em><small>760K likes</small></div><button class="fbtn" data-follow>+ Follow</button></li>
-            </ul>
-            <button class="cta-big" id="ch-join">Join challenge</button>
-            <div class="overlay ch-rec" id="ch-rec" hidden>
-              <p class="ch-countdown" id="ch-cd">3</p>
-              <div class="rec-bar"><i id="ch-bar"></i></div>
-              <p class="hint" id="ch-hint">Get ready…</p>
-            </div>
-            <div class="overlay ch-done" id="ch-done" hidden>
-              <p class="cx-big">🎉</p>
-              <p class="ov-h">You’re in!</p>
-              <p class="hint">Entry <b id="ch-entry">#48,211</b> · rank #412 today</p>
-              <div class="badge-earned">🏅 <span>New challenger badge earned</span></div>
-              <button class="link" id="ch-back">Back to challenge</button>
-            </div>
-            <div class="burst" id="ch-burst"></div>
-          </div>
-        </div>
-        <p class="try">Follow creators, then join the challenge</p>
-      </div>
-    </article>
-
-    <!-- 02 Moj gifting -->
-    <article class="case reveal" id="gifting" style="--accent:#ffbf1f;--accent2:#ff5a1f">
-      <span class="bignum" aria-hidden="true">03</span>
-      <div class="case-text">
-        <div class="co"><span class="co-mark co-logo" aria-hidden="true"><img src="logos/moj.png" alt="" width="58" height="58" loading="lazy"></span><p class="co-name">Moj <span>by ShareChat</span><small>Product Manager · short-form video app with 120M+ monthly users</small></p></div>
-        <p class="case-no">03 · Creator monetisation · 2021–23</p>
-        <h3>A gifting economy worth $1M.</h3>
-        <p class="metric">$<span class="count" data-to="1" data-suffix="M">0</span><small>gross gifting volume</small></p>
-        <dl>
-          <dt>The problem</dt>
-          <dd>Creators drove the platform but had few ways to earn from the audiences they built.</dd>
-          <dt>The insight</dt>
-          <dd>Gifting had to feel like part of watching, a reaction, not a checkout.</dd>
-          <dt>What I shipped</dt>
-          <dd>Built and launched the virtual gifting ecosystem across video and live-stream formats.</dd>
-          <dt>Result</dt>
-          <dd><strong>$1M</strong> in gross gifting volume.</dd>
-        </dl>
-      </div>
-      <div class="phone-wrap">
-        <div class="phone">
-          <div class="island"></div>
-          <div class="screen gift" id="gift">
-            <div class="status"><span>9:41</span><span>▂▄▆ ▮</span></div>
-            <div class="gift-top">
-              <span class="avatar" style="--h:35">K</span>
-              <div><b>@kabir.sings</b><small><span class="live-badge">LIVE</span> 👁 <span id="viewers">12,804</span></small></div>
-              <button class="fbtn" data-follow>+ Follow</button>
-            </div>
-            <div class="goal">
-              <p>🎤 Goal: new song at <b>5,000</b> 🪙</p>
-              <div class="goal-bar"><i id="goal-bar"></i></div>
-            </div>
-            <ol class="gifters" id="gifters"></ol>
-            <div class="gift-stage" id="gift-stage">
-              <span class="combo" id="combo"></span>
-            </div>
-            <ul class="chat" id="chat"></ul>
-            <div class="wallet"><span>🪙 <b id="coins">900</b></span><button id="recharge">+ Get coins</button></div>
-            <div class="gift-tray">
-              <button data-gift="🌹" data-cost="10" data-name="Rose">🌹<small>10</small></button>
-              <button data-gift="🎁" data-cost="50" data-name="Gift box">🎁<small>50</small></button>
-              <button data-gift="💎" data-cost="200" data-name="Diamond">💎<small>200</small></button>
-              <button data-gift="🚀" data-cost="500" data-name="Rocket">🚀<small>500</small></button>
-            </div>
-            <div class="overlay sheet-wrap" id="coin-sheet" hidden>
-              <div class="sheet">
-                <p class="ov-h">Out of coins</p>
-                <p class="hint">Top up to keep the gifts coming.</p>
-                <button class="cta-big" data-topup="500">Get 500 🪙</button>
-                <button class="link" data-close>Not now</button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <p class="try">Tap the same gift fast for a combo. Hit the goal.</p>
-      </div>
-    </article>
-
-    <!-- 03 Moj comments -->
-    <article class="case reveal" id="comments" style="--accent:#ff2e93;--accent2:#8b5cff">
-      <span class="bignum" aria-hidden="true">04</span>
-      <div class="case-text">
-        <div class="co"><span class="co-mark co-logo" aria-hidden="true"><img src="logos/moj.png" alt="" width="58" height="58" loading="lazy"></span><p class="co-name">Moj <span>by ShareChat</span><small>Product Manager · short-form video app with 120M+ monthly users</small></p></div>
-        <p class="case-no">04 · Comments · 2021–23</p>
-        <h3>From a flat list to a conversation: +30% interactions.</h3>
-        <p class="metric">+<span class="count" data-to="30" data-suffix="%">0</span><small>interactions per DAU</small></p>
-        <dl>
-          <dt>The problem</dt>
-          <dd>Commenting was rudimentary and poorly ranked. On a surface serving 5M DAU, there was almost nothing to do with a comment except read it.</dd>
-          <dt>What I shipped</dt>
-          <dd><ul class="pts"><li>Likes, replies and threads on every comment.</li><li>Profiles one tap away, with follow right from the comment.</li><li>Video replies: a comment becomes the theme of a new video.</li><li>A safety layer that makes people comfortable joining in: report, block, pin and delete.</li></ul></dd>
-          <dt>Result</dt>
-          <dd><strong>+30%</strong> total interactions per DAU, on a surface serving 5M DAU.</dd>
-        </dl>
-      </div>
-      <div class="phone-wrap">
-        <div class="phone">
-          <div class="island"></div>
-          <div class="screen comments" id="cm">
-            <div class="status"><span>9:41</span><span>▂▄▆ ▮</span></div>
-            <p class="cm-head"><span id="cm-count">7</span> comments</p>
-            <ul class="cm-list" id="cm-list"></ul>
-            <form class="cm-input" id="cm-form">
-              <span class="avatar small" style="--h:160">Y</span>
-              <input id="cm-text" placeholder="Add a comment…" maxlength="60" autocomplete="off">
-              <button>Post</button>
-            </form>
-            <div class="overlay sheet-wrap" id="cm-profile" hidden>
-              <div class="sheet">
-                <span class="avatar big" id="pf-av">A</span>
-                <b id="pf-name">@ananya</b>
-                <div class="pf-stats"><span><b>1,204</b>followers</span><span><b>38</b>videos</span><span><b>12K</b>likes</span></div>
-                <button class="cta-big" id="pf-follow">+ Follow</button>
-                <button class="link" data-close>Close</button>
-              </div>
-            </div>
-            <div class="overlay cam" id="cm-cam" hidden>
-              <div class="sticker-card"><small>Replying to <b id="vr-user">@dev_k</b></small><p id="vr-text">Tutorial please!!</p></div>
-              <div class="rec-bar"><i id="vr-bar"></i></div>
-              <button class="rec" id="vr-rec" aria-label="Record"></button>
-              <p class="hint" id="vr-hint">Tap to record your video reply</p>
-              <button class="link" data-close>Close</button>
-            </div>
-            <div class="toast" id="cm-toast"></div>
-          </div>
-        </div>
-        <p class="try">Follow commenters (+), like, reply, ⋯ to report or block</p>
-      </div>
-    </article>
-
-    <!-- 04 Moj creator feeds -->
-    <article class="case reveal" id="creators" style="--accent:#8b5cff;--accent2:#2ee6ff">
-      <span class="bignum" aria-hidden="true">05</span>
-      <div class="case-text">
-        <div class="co"><span class="co-mark co-logo" aria-hidden="true"><img src="logos/moj.png" alt="" width="58" height="58" loading="lazy"></span><p class="co-name">Moj <span>by ShareChat</span><small>Product Manager · short-form video app with 120M+ monthly users</small></p></div>
-        <p class="case-no">05 · Discovery → creation · 2021–23</p>
-        <h3>Turning browsers into creators.</h3>
-        <p class="metric">+<span class="count" data-to="12" data-suffix="%">0</span><small>weekly active creators</small></p>
-        <dl>
-          <dt>The insight</dt>
-          <dd>A viral sound is a template: hear it enough and you want to make your own version. Usage data and competitor analysis backed it up. The feed just never asked people to create.</dd>
-          <dt>What I shipped</dt>
-          <dd>Repositioned auxiliary discovery feeds, including the audio-track feed, as entry points to content creation.</dd>
-          <dt>Result</dt>
-          <dd><strong>+12%</strong> weekly active creators across a 10M DAU surface.</dd>
-        </dl>
-      </div>
-      <div class="phone-wrap">
-        <div class="phone">
-          <div class="island"></div>
-          <div class="screen audio" id="au">
-            <div class="status"><span>9:41</span><span>▂▄▆ ▮</span></div>
-            <div class="au-view" data-view="browse">
-              <div class="au-head">
-                <div class="au-disc" id="au-disc">♪</div>
-                <div>
-                  <p class="au-title">Monsoon Lo-fi</p>
-                  <p class="au-sub">@lofi.lab · <span id="au-uses">12,400</span> videos</p>
-                  <p class="au-trend">🔺 Trending in Music</p>
-                </div>
-              </div>
-              <div class="au-player">
-                <button class="au-play" id="au-play" aria-label="Play">▶</button>
-                <div class="wave" id="wave"></div>
-                <button class="au-save" id="au-save" aria-label="Save sound">☆</button>
-              </div>
-              <div class="tiles">
-                <div><span>▶ 2.4M</span></div><div><span>▶ 1.1M</span></div><div><span>▶ 908K</span></div>
-                <div><span>▶ 450K</span></div><div><span>▶ 212K</span></div><div><span>▶ 77K</span></div>
-              </div>
-              <button class="cta-big pulse" data-go="cam">🎥 Use this sound</button>
-            </div>
-            <div class="au-view au-cam" data-view="cam" hidden>
-              <p class="sound-chip">♪ Monsoon Lo-fi</p>
-              <div class="cam-tools">
-                <button data-tool="flip">⟲<small>Flip</small></button>
-                <button data-tool="speed">1x<small>Speed</small></button>
-                <button data-tool="fx">✨<small>Effects</small></button>
-              </div>
-              <div class="rec-bar"><i id="au-bar"></i></div>
-              <div class="len-chips"><button class="on">15s</button><button>60s</button></div>
-              <button class="rec" id="au-rec" aria-label="Record"></button>
-              <p class="hint" id="au-hint">Hold the vibe. Tap to record.</p>
-              <button class="link" data-go="browse">← Back</button>
-            </div>
-            <div class="au-view au-post" data-view="post" hidden>
-              <div class="post-thumb"><span>▶</span></div>
-              <p class="mini-h">Caption</p>
-              <p class="caption">My take on it 🌧️ <b>#MonsoonLofi</b></p>
-              <div class="post-opts"><span>👥 Everyone</span><span>💬 Comments on</span></div>
-              <button class="cta-big" data-go="done">Post</button>
-            </div>
-            <div class="au-view au-done" data-view="done" hidden>
-              <p class="cx-big">✨</p>
-              <p class="ov-h">You’re a creator now.</p>
-              <p class="hint">You joined <b id="au-joined">12,401</b> people using this sound.</p>
-              <button class="link" data-go="browse">Start over</button>
-            </div>
-            <div class="burst" id="au-burst"></div>
-          </div>
-        </div>
-        <p class="try">Play the sound, then make a video with it</p>
-      </div>
-    </article>
-
-    <!-- 05 Sony cancellation -->
-    <article class="case reveal" id="subscriptions" style="--accent:#22e3b5;--accent2:#2ee6ff">
-      <span class="bignum" aria-hidden="true">06</span>
-      <div class="case-text">
-        <div class="co"><span class="co-mark co-logo co-sony" aria-hidden="true"><img src="logos/sony-pictures.png" alt="" width="34" height="40" loading="lazy"></span><p class="co-name">Sony Pictures Networks India<small>Product Manager · streaming service with 40M+ monthly users</small></p></div>
-        <p class="case-no">06 · Subscriptions · 2023–now</p>
+        <div class="co"><span class="co-mark co-logo co-sony" aria-hidden="true"><img src="logos/sony-pictures.png" alt="" width="34" height="40" loading="lazy"></span><p class="co-name">Sony Pictures Networks India<small><b class="co-when">Since Mar 2023</b> · Product Manager, Content Platform</small></p></div>
+        <p class="case-no">02 · Subscriptions</p>
         <h3>Turned the exit door into a retention moment.</h3>
         <p class="metric">−<span class="count" data-to="5" data-suffix="%">0</span><small>churn</small></p>
         <dl>
           <dt>Why it matters</dt>
-          <dd>Cancellation is the last conversation a subscriber has with the product. With 33M+ paid subscribers, small changes there move real revenue.</dd>
+          <dd>Cancellation is a subscriber’s last conversation with the product. At 33M+ paid subscribers, small changes move real revenue.</dd>
           <dt>What I did</dt>
           <dd>Redesigned the subscription cancellation journey end to end.</dd>
           <dt>Result</dt>
@@ -496,19 +252,265 @@
       </div>
     </article>
 
+    <!-- 03 Moj gifting -->
+    <article class="case reveal" id="gifting" style="--accent:#ffbf1f;--accent2:#ff5a1f">
+      <span class="bignum" aria-hidden="true">03</span>
+      <div class="case-text">
+        <div class="co"><span class="co-mark co-logo" aria-hidden="true"><img src="logos/moj.png" alt="" width="58" height="58" loading="lazy"></span><p class="co-name">Moj <span>by ShareChat</span><small><b class="co-when">May 2021 – Feb 2023</b> · Product Manager, Consumer Experience &amp; Discovery</small></p></div>
+        <p class="case-no">03 · Creator monetisation</p>
+        <h3>A gifting economy worth $1M.</h3>
+        <p class="metric">$<span class="count" data-to="1" data-suffix="M">0</span><small>gross gifting volume</small></p>
+        <dl>
+          <dt>The problem</dt>
+          <dd>Creators drove the platform but had few ways to earn from the audiences they built.</dd>
+          <dt>The insight</dt>
+          <dd>Gifting had to feel like part of watching, a reaction, not a checkout.</dd>
+          <dt>What I shipped</dt>
+          <dd>Built and launched the virtual gifting ecosystem across video and live-stream formats.</dd>
+          <dt>Result</dt>
+          <dd><strong>$1M</strong> in gross gifting volume.</dd>
+        </dl>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="island"></div>
+          <div class="screen gift" id="gift">
+            <div class="status"><span>9:41</span><span>▂▄▆ ▮</span></div>
+            <div class="gift-top">
+              <span class="avatar" style="--h:35">K</span>
+              <div><b>@kabir.sings</b><small><span class="live-badge">LIVE</span> 👁 <span id="viewers">12,804</span></small></div>
+              <button class="fbtn" data-follow>+ Follow</button>
+            </div>
+            <div class="goal">
+              <p>🎤 Goal: new song at <b>5,000</b> 🪙</p>
+              <div class="goal-bar"><i id="goal-bar"></i></div>
+            </div>
+            <ol class="gifters" id="gifters"></ol>
+            <div class="gift-stage" id="gift-stage">
+              <span class="combo" id="combo"></span>
+            </div>
+            <ul class="chat" id="chat"></ul>
+            <div class="wallet"><span>🪙 <b id="coins">900</b></span><button id="recharge">+ Get coins</button></div>
+            <div class="gift-tray">
+              <button data-gift="🌹" data-cost="10" data-name="Rose">🌹<small>10</small></button>
+              <button data-gift="🎁" data-cost="50" data-name="Gift box">🎁<small>50</small></button>
+              <button data-gift="💎" data-cost="200" data-name="Diamond">💎<small>200</small></button>
+              <button data-gift="🚀" data-cost="500" data-name="Rocket">🚀<small>500</small></button>
+            </div>
+            <div class="overlay sheet-wrap" id="coin-sheet" hidden>
+              <div class="sheet">
+                <p class="ov-h">Out of coins</p>
+                <p class="hint">Top up to keep the gifts coming.</p>
+                <button class="cta-big" data-topup="500">Get 500 🪙</button>
+                <button class="link" data-close>Not now</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="try">Tap the same gift fast for a combo. Hit the goal.</p>
+      </div>
+    </article>
+
+    <!-- 04 Moj comments -->
+    <article class="case reveal" id="comments" style="--accent:#ff2e93;--accent2:#8b5cff">
+      <span class="bignum" aria-hidden="true">04</span>
+      <div class="case-text">
+        <div class="co"><span class="co-mark co-logo" aria-hidden="true"><img src="logos/moj.png" alt="" width="58" height="58" loading="lazy"></span><p class="co-name">Moj <span>by ShareChat</span><small><b class="co-when">May 2021 – Feb 2023</b> · Product Manager, Consumer Experience &amp; Discovery</small></p></div>
+        <p class="case-no">04 · Comments</p>
+        <h3>From a flat list to a conversation: +30% interactions.</h3>
+        <p class="metric">+<span class="count" data-to="30" data-suffix="%">0</span><small>interactions per DAU</small></p>
+        <dl>
+          <dt>The problem</dt>
+          <dd>On a 5M DAU surface, there was almost nothing to do with a comment except read it.</dd>
+          <dt>What I shipped</dt>
+          <dd><ul class="pts"><li>Likes, replies, threads and follow-from-comment.</li><li>Video replies: a comment becomes a new video.</li><li>Safety tools: report, block, pin and delete.</li></ul></dd>
+          <dt>Result</dt>
+          <dd><strong>+30%</strong> total interactions per DAU, on a surface serving 5M DAU.</dd>
+        </dl>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="island"></div>
+          <div class="screen comments" id="cm">
+            <div class="status"><span>9:41</span><span>▂▄▆ ▮</span></div>
+            <p class="cm-head"><span id="cm-count">7</span> comments</p>
+            <ul class="cm-list" id="cm-list"></ul>
+            <form class="cm-input" id="cm-form">
+              <span class="avatar small" style="--h:160">Y</span>
+              <input id="cm-text" placeholder="Add a comment…" maxlength="60" autocomplete="off">
+              <button>Post</button>
+            </form>
+            <div class="overlay sheet-wrap" id="cm-profile" hidden>
+              <div class="sheet">
+                <span class="avatar big" id="pf-av">A</span>
+                <b id="pf-name">@ananya</b>
+                <div class="pf-stats"><span><b>1,204</b>followers</span><span><b>38</b>videos</span><span><b>12K</b>likes</span></div>
+                <button class="cta-big" id="pf-follow">+ Follow</button>
+                <button class="link" data-close>Close</button>
+              </div>
+            </div>
+            <div class="overlay cam" id="cm-cam" hidden>
+              <div class="sticker-card"><small>Replying to <b id="vr-user">@dev_k</b></small><p id="vr-text">Tutorial please!!</p></div>
+              <div class="rec-bar"><i id="vr-bar"></i></div>
+              <button class="rec" id="vr-rec" aria-label="Record"></button>
+              <p class="hint" id="vr-hint">Tap to record your video reply</p>
+              <button class="link" data-close>Close</button>
+            </div>
+            <div class="toast" id="cm-toast"></div>
+          </div>
+        </div>
+        <p class="try">Follow commenters (+), like, reply, ⋯ to report or block</p>
+      </div>
+    </article>
+
+    <!-- 05 Moj creator feeds -->
+    <article class="case reveal" id="creators" style="--accent:#8b5cff;--accent2:#2ee6ff">
+      <span class="bignum" aria-hidden="true">05</span>
+      <div class="case-text">
+        <div class="co"><span class="co-mark co-logo" aria-hidden="true"><img src="logos/moj.png" alt="" width="58" height="58" loading="lazy"></span><p class="co-name">Moj <span>by ShareChat</span><small><b class="co-when">May 2021 – Feb 2023</b> · Product Manager, Consumer Experience &amp; Discovery</small></p></div>
+        <p class="case-no">05 · Discovery → creation</p>
+        <h3>Turning browsers into creators.</h3>
+        <p class="metric">+<span class="count" data-to="12" data-suffix="%">0</span><small>weekly active creators</small></p>
+        <dl>
+          <dt>The insight</dt>
+          <dd>A viral sound is a template: hear it enough and you want your own version. The feed never asked people to create.</dd>
+          <dt>What I shipped</dt>
+          <dd>Turned discovery feeds, like the audio-track feed, into entry points for creating.</dd>
+          <dt>Result</dt>
+          <dd><strong>+12%</strong> weekly active creators across a 10M DAU surface.</dd>
+        </dl>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="island"></div>
+          <div class="screen audio" id="au">
+            <div class="status"><span>9:41</span><span>▂▄▆ ▮</span></div>
+            <div class="au-view" data-view="browse">
+              <div class="au-head">
+                <div class="au-disc" id="au-disc">♪</div>
+                <div>
+                  <p class="au-title">Monsoon Lo-fi</p>
+                  <p class="au-sub">@lofi.lab · <span id="au-uses">12,400</span> videos</p>
+                  <p class="au-trend">🔺 Trending in Music</p>
+                </div>
+              </div>
+              <div class="au-player">
+                <button class="au-play" id="au-play" aria-label="Play">▶</button>
+                <div class="wave" id="wave"></div>
+                <button class="au-save" id="au-save" aria-label="Save sound">☆</button>
+              </div>
+              <div class="tiles">
+                <div><span>▶ 2.4M</span></div><div><span>▶ 1.1M</span></div><div><span>▶ 908K</span></div>
+                <div><span>▶ 450K</span></div><div><span>▶ 212K</span></div><div><span>▶ 77K</span></div>
+              </div>
+              <button class="cta-big pulse" data-go="cam">🎥 Use this sound</button>
+            </div>
+            <div class="au-view au-cam" data-view="cam" hidden>
+              <p class="sound-chip">♪ Monsoon Lo-fi</p>
+              <div class="cam-tools">
+                <button data-tool="flip">⟲<small>Flip</small></button>
+                <button data-tool="speed">1x<small>Speed</small></button>
+                <button data-tool="fx">✨<small>Effects</small></button>
+              </div>
+              <div class="rec-bar"><i id="au-bar"></i></div>
+              <div class="len-chips"><button class="on">15s</button><button>60s</button></div>
+              <button class="rec" id="au-rec" aria-label="Record"></button>
+              <p class="hint" id="au-hint">Hold the vibe. Tap to record.</p>
+              <button class="link" data-go="browse">← Back</button>
+            </div>
+            <div class="au-view au-post" data-view="post" hidden>
+              <div class="post-thumb"><span>▶</span></div>
+              <p class="mini-h">Caption</p>
+              <p class="caption">My take on it 🌧️ <b>#MonsoonLofi</b></p>
+              <div class="post-opts"><span>👥 Everyone</span><span>💬 Comments on</span></div>
+              <button class="cta-big" data-go="done">Post</button>
+            </div>
+            <div class="au-view au-done" data-view="done" hidden>
+              <p class="cx-big">✨</p>
+              <p class="ov-h">You’re a creator now.</p>
+              <p class="hint">You joined <b id="au-joined">12,401</b> people using this sound.</p>
+              <button class="link" data-go="browse">Start over</button>
+            </div>
+            <div class="burst" id="au-burst"></div>
+          </div>
+        </div>
+        <p class="try">Play the sound, then make a video with it</p>
+      </div>
+    </article>
+
+    <!-- 06 MX TakaTak -->
+    <article class="case reveal" id="takatak" style="--accent:#ff5a1f;--accent2:#ff2e93">
+      <span class="bignum" aria-hidden="true">06</span>
+      <div class="case-text">
+        <div class="co"><span class="co-mark co-logo" aria-hidden="true"><img src="logos/mx-player.svg" alt="" width="58" height="58" loading="lazy"></span><p class="co-name">MX TakaTak <span>by MX Player</span><small><b class="co-when">Mar 2020 – May 2021</b> · Product Manager, founding team</small></p></div>
+        <p class="case-no">06 · 0 → 5M DAU</p>
+        <h3>From zero to 5M daily users in 12 months.</h3>
+        <p class="metric"><span class="count" data-to="5" data-suffix="M">0</span><small>DAU in year one</small></p>
+        <dl>
+          <dt>The moment</dt>
+          <dd>After the TikTok ban, MX TakaTak raced Moj, Josh and Reels to fill the gap. I was on the founding product team.</dd>
+          <dt>The bet</dt>
+          <dd>A feed alone doesn’t keep people; a reason to create does. So we bet on community.</dd>
+          <dt>What I built</dt>
+          <dd><ul class="pts"><li>Owned comments, sharing, saves, profiles and playback.</li><li>Built follows, challenges and creator recognition.</li></ul></dd>
+          <dt>Result</dt>
+          <dd><strong>+25%</strong> engagement and content creation.</dd>
+        </dl>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="island"></div>
+          <div class="screen challenge" id="ch">
+            <div class="status"><span>9:41</span><span>▂▄▆ ▮</span></div>
+            <div class="tabs-top"><span>Following</span><span class="on">For You</span></div>
+            <div class="ch-banner">
+              <p class="ch-tag">#ChallengeOfTheWeek <span class="hot">🔥 #1 trending</span></p>
+              <p class="ch-title">Mirror Move</p>
+              <p class="ch-entries"><b id="ch-count">48,210</b> entries · ends in 2d</p>
+            </div>
+            <div class="tiles">
+              <div><span>▶ 1.2M</span></div><div><span>▶ 840K</span></div><div class="crown"><span>🏆 ▶ 2.1M</span></div>
+              <div><span>▶ 96K</span></div><div><span>▶ 310K</span></div><div><span>▶ 58K</span></div>
+            </div>
+            <p class="mini-h">Top creators this week</p>
+            <ul class="board">
+              <li><b>1</b><span class="avatar" style="--h:20">R</span><div><em>@riya.moves</em><small>1.4M likes</small></div><button class="fbtn" data-follow>+ Follow</button></li>
+              <li><b>2</b><span class="avatar" style="--h:200">A</span><div><em>@arjun.flips</em><small>980K likes</small></div><button class="fbtn on" data-follow>✓ Following</button></li>
+              <li><b>3</b><span class="avatar" style="--h:290">N</span><div><em>@neha.k</em><small>760K likes</small></div><button class="fbtn" data-follow>+ Follow</button></li>
+            </ul>
+            <button class="cta-big" id="ch-join">Join challenge</button>
+            <div class="overlay ch-rec" id="ch-rec" hidden>
+              <p class="ch-countdown" id="ch-cd">3</p>
+              <div class="rec-bar"><i id="ch-bar"></i></div>
+              <p class="hint" id="ch-hint">Get ready…</p>
+            </div>
+            <div class="overlay ch-done" id="ch-done" hidden>
+              <p class="cx-big">🎉</p>
+              <p class="ov-h">You’re in!</p>
+              <p class="hint">Entry <b id="ch-entry">#48,211</b> · rank #412 today</p>
+              <div class="badge-earned">🏅 <span>New challenger badge earned</span></div>
+              <button class="link" id="ch-back">Back to challenge</button>
+            </div>
+            <div class="burst" id="ch-burst"></div>
+          </div>
+        </div>
+        <p class="try">Follow creators, then join the challenge</p>
+      </div>
+    </article>
+
     <!-- 07 Mu Sigma data lake -->
     <article class="case case-ms reveal" id="musigma" style="--accent:#ff6a3d;--accent2:#ffbf1f">
       <span class="bignum" aria-hidden="true">07</span>
       <div class="case-text">
-        <div class="co"><span class="co-mark co-logo" aria-hidden="true"><img src="logos/mu-sigma.png" alt="" width="58" height="58" loading="lazy"></span><p class="co-name">Mu Sigma<small>Decision Scientist · on the account of a Fortune 10 U.S. retailer</small></p></div>
-        <p class="case-no">07 · Data · 2018–20</p>
+        <div class="co"><span class="co-mark co-logo" aria-hidden="true"><img src="logos/mu-sigma.png" alt="" width="58" height="58" loading="lazy"></span><p class="co-name">Mu Sigma<small><b class="co-when">Jun 2018 – Mar 2020</b> · Decision Scientist, Fortune 10 U.S. retailer</small></p></div>
+        <p class="case-no">07 · Data</p>
         <h3>The true cost of every product on the shelf.</h3>
         <p class="metric">~<span class="count" data-to="16000">0</span><small>person-hours saved a year through automation</small></p>
         <dl>
           <dt>The job</dt>
-          <dd>Work out what it really costs to move each product from supplier to store shelf, across the retailer’s grocery distribution network.</dd>
+          <dd>Find what it really costs to move each product from supplier to shelf.</dd>
           <dt>What I did</dt>
-          <dd><ul class="pts"><li>Built a Hadoop-based data lake capturing worker-level activity across <strong>54</strong> food distribution centres, in a network of about <strong>210</strong> U.S. sites.</li><li>Developed an activity-based costing model that allocated cost to every handling touchpoint, from sourcing and transport to store delivery and point of sale, to calculate the true landed cost of each product.</li><li>Built the automation around it.</li></ul></dd>
+          <dd><ul class="pts"><li>Built a Hadoop data lake of worker-level activity across <strong>54</strong> food distribution centres.</li><li>Built an activity-based costing model: cost at every touchpoint, sourcing to point of sale.</li><li>Automated it.</li></ul></dd>
           <dt>Result</dt>
           <dd><ul class="pts"><li>True landed cost per product, touchpoint by touchpoint.</li><li>About <strong>16,000</strong> person-hours saved a year.</li></ul></dd>
           <dt>Why it’s here</dt>
@@ -550,17 +552,17 @@
     <article class="case case-own reveal" id="tripcash" style="--accent:#2dd4bf;--accent2:#4ade80">
       <span class="bignum" aria-hidden="true">08</span>
       <div class="case-text">
-        <div class="co"><span class="co-mark" aria-hidden="true">TC</span><p class="co-name">TripCash<small>My own app · designed, built and shipped by me</small></p></div>
-        <p class="case-no">08 · Side project · 2026</p>
+        <div class="co"><span class="co-mark" aria-hidden="true">TC</span><p class="co-name">TripCash<small><b class="co-when">2026</b> · My own app, designed, built and shipped</small></p></div>
+        <p class="case-no">08 · Side project</p>
         <h3>I built and shipped my own app. It works with no signal.</h3>
         <p class="metric">0 bars<small>of signal needed</small></p>
         <dl>
           <dt>The problem</dt>
-          <dd>You land abroad, the signal is gone, and you need to know what a price actually means. Later, four friends have paid for different things in two currencies and nobody wants to do the arithmetic.</dd>
+          <dd>Abroad with no signal, you need to know what a price really means. Later, friends need to split costs in two currencies.</dd>
           <dt>What I built</dt>
-          <dd><ul class="pts"><li>Offline conversion with the exchange desk’s markup applied, so the number on screen is what you’ll actually be handed.</li><li>Splits by equal amounts, percentages or shares.</li><li>Settle-up in the fewest transfers.</li><li>A shared trip that stays in step across everyone’s phones and keeps working on the plane.</li><li>Receipts attached to expenses.</li></ul></dd>
+          <dd><ul class="pts"><li>Offline conversion with the exchange desk’s markup built in.</li><li>Splits by amounts, percentages or shares; settle up in the fewest transfers.</li><li>Shared trips that sync across phones and work on a plane.</li></ul></dd>
           <dt>Product calls</dt>
-          <dd><ul class="pts"><li>No account needed: signing in only adds syncing and sharing.</li><li>Privacy by design: seven anonymous counters, no trackers, no names or amounts ever collected.</li></ul></dd>
+          <dd><ul class="pts"><li>No account needed; sign in only to sync and share.</li><li>Privacy by design: seven anonymous counters, no trackers.</li></ul></dd>
           <dt>Shipped</dt>
           <dd><ul class="pts"><li>Live at <strong>tripcash.app</strong>.</li><li><strong>100+</strong> releases and <strong>700+</strong> automated tests.</li><li>Zero runtime dependencies, and every product decision written down.</li></ul></dd>
         </dl>
@@ -714,6 +716,6 @@
     <p class="copy">© 2026 Archisman Dinda · <button class="cancel-link" id="cancel-open">Cancel subscription to this portfolio</button></p>
   </footer>
 
-  <script src="script.js?v=22"></script>
+  <script src="script.js?v=24"></script>
 </body>
 </html>
