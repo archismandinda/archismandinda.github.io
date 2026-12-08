@@ -13,8 +13,12 @@ const segs = $('.segs');
 segs.innerHTML = reels.map(() => '<i></i>').join('');
 const bars = $$('i', segs);
 
+// on a phone, reels is the home page, so the address stays at the site root rather than /reels.html
+// (reloading the root sends a phone straight back here, unless they chose the full site)
+const PHONE_HOME = (() => { try { return localStorage.getItem('viewPref') !== 'full' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; } catch (e) { return false; } })();
+const BASE = PHONE_HOME ? location.pathname.replace(/reels\.html$/, '') : location.pathname;
 // the URL follows the reel on screen; the first reel keeps a clean address
-const setUrl = id => history.replaceState(null, '', id === 'hero' ? location.pathname : '#' + id);
+const setUrl = id => history.replaceState(null, '', id === 'hero' ? BASE : BASE + '#' + id);
 
 let cur = reels[0];
 const liked = new Set();
@@ -81,7 +85,7 @@ likeBtn.addEventListener('click', () => like());
 
 let lastTap = 0, lastX = 0, lastY = 0;
 feed.addEventListener('pointerup', e => {
-  if (e.target.closest('button, a')) return;
+  if (e.target.closest('button, a, .p-line')) return;
   const t = performance.now();
   if (t - lastTap < 320 && Math.hypot(e.clientX - lastX, e.clientY - lastY) < 40) {
     like(true);
@@ -93,6 +97,28 @@ feed.addEventListener('pointerup', e => {
     lastTap = 0;
   } else { lastTap = t; lastX = e.clientX; lastY = e.clientY; }
 });
+
+// pull to refresh: on the first reel, drag down past the line and let go to reload
+{
+  const ptr = $('.ptr');
+  let y0 = null, p = 0;
+  feed.addEventListener('touchstart', e => { y0 = feed.scrollTop <= 0 && !feed.classList.contains('locked') ? e.touches[0].clientY : null; p = 0; }, { passive: true });
+  feed.addEventListener('touchmove', e => {
+    if (y0 == null) return;
+    const dy = e.touches[0].clientY - y0;
+    p = dy > 0 ? Math.min(dy / 140, 1.15) : 0;
+    ptr.style.setProperty('--p', p);
+    ptr.classList.toggle('pulling', p > 0);
+    ptr.classList.toggle('ready', p >= 1);
+  }, { passive: true });
+  feed.addEventListener('touchend', () => {
+    if (y0 == null) return;
+    y0 = null;
+    ptr.classList.remove('pulling');
+    if (p >= 1) { ptr.style.setProperty('--p', 1); ptr.classList.add('go'); setTimeout(() => location.reload(), 350); }
+    else { ptr.classList.remove('ready'); ptr.style.setProperty('--p', 0); }
+  });
+}
 
 // overlays: the prototype and the full story
 const proto = $('.proto'), frame = $('iframe', proto), story = $('.story');
@@ -174,4 +200,56 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
     send.href = `mailto:${EMAIL}?subject=${encodeURIComponent(m.s)}&body=${encodeURIComponent(m.b)}`;
     ph.textContent = m.s;
   });
+}
+
+// easter eggs: three of the full site's five secrets, on the same counter (ad-eggs), so finds carry over both ways
+{
+  const EGGS = { tab: 'Your tab misses you', cancel: 'Clean exit', combo: 'Top gifter', prd: 'PM mode', offline: 'Offline mode' };
+  let found;
+  try { found = new Set(JSON.parse(localStorage.getItem('ad-eggs')) || []); } catch (e) { found = new Set(); }
+  const eggN = $('#egg-n');
+  const render = () => { eggN.textContent = found.size; };
+  render();
+  const foundEgg = id => {
+    if (found.has(id)) return;
+    found.add(id);
+    try { localStorage.setItem('ad-eggs', JSON.stringify([...found])); } catch (e) { /* storage blocked */ }
+    render();
+    setTimeout(() => toast(found.size === 5 ? 'All 5 secrets found. You’re thorough.' : `Secret found: ${EGGS[id]} · ${found.size}/5`), 2300);
+  };
+
+  // 1. leave the tab and come back
+  const title = document.title;
+  let leftAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { leftAt = Date.now(); document.title = '(1) New gift from Archisman 🎁'; return; }
+    document.title = title;
+    if (Date.now() - leftAt < 2000) return;
+    setTimeout(() => { toast('Welcome back. Retention: 100%.'); foundEgg('tab'); }, 700);
+  });
+
+  // 2. tap the end-card headline fast: gifts fly, 10 in a row is a combo
+  const line = $('.p-line'), badge = document.createElement('span');
+  badge.className = 'combo'; badge.setAttribute('aria-hidden', 'true');
+  app.appendChild(badge);
+  let combo = 0, comboT;
+  line.addEventListener('click', e => {
+    combo++;
+    clearTimeout(comboT);
+    comboT = setTimeout(() => { combo = 0; badge.classList.remove('show'); }, 1300);
+    badge.textContent = `x${combo} COMBO`;
+    badge.classList.add('show');
+    if (!calm) {
+      const g = document.createElement('span'), r = app.getBoundingClientRect();
+      g.className = 'gift';
+      g.textContent = combo < 20 ? '🌹' : combo < 50 ? (combo % 2 ? '🚀' : '💎') : '🦁';
+      g.style.left = e.clientX - r.left + 'px'; g.style.top = e.clientY - r.top + 'px';
+      g.style.setProperty('--dx', Math.round(Math.random() * 80 - 40) + 'px');
+      app.appendChild(g); setTimeout(() => g.remove(), 1100);
+    }
+    if (combo === 10) foundEgg('combo');
+  });
+
+  // 3. lose the connection: reels keep working, like TripCash
+  addEventListener('offline', () => { toast('You’re offline. Reels still work, like TripCash.'); foundEgg('offline'); });
 }
