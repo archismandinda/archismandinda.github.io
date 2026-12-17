@@ -257,3 +257,21 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
 // keyboard users see where focus is; touch and mouse users don't get a ring round the screen
 addEventListener('keydown', e => { if (/^(Tab|Arrow|Page|Home|End| )/.test(e.key)) document.documentElement.classList.add('kbd'); });
 addEventListener('pointerdown', () => document.documentElement.classList.remove('kbd'));
+
+// first visit: a "swipe up" hint on the first reel until the visitor moves the feed once
+{
+  const hint = $('.swipe-hint');
+  let seen = false;
+  try { seen = !!localStorage.getItem('ad-swiped'); } catch (e) { /* storage blocked: show it this visit */ }
+  if (hint && !seen && first === reels[0]) {
+    if (!matchMedia('(pointer: coarse)').matches) $('b', hint).textContent = 'Scroll for more';
+    hint.hidden = false;
+    const done = () => {
+      if (feed.scrollTop < 40) return;
+      feed.removeEventListener('scroll', done);
+      hint.classList.add('gone');
+      try { localStorage.setItem('ad-swiped', '1'); } catch (e) { /* fine */ }
+    };
+    feed.addEventListener('scroll', done, { passive: true });
+  }
+}
