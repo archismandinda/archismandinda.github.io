@@ -218,7 +218,6 @@ h3 { font-size: clamp(24px, 3.9vh, 33px); line-height: 1.02; letter-spacing: -.0
 #cp-send.filled { color: var(--text); border-color: var(--lime); }
 #cp-send .send { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--lime); color: #000; font-size: 19px; font-style: normal; }
 #cp-send:active .send { transform: scale(.92); }
-.composer .cal { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; color: var(--text); font-size: 21px; background: rgba(255,255,255,.07); border: 1.5px solid rgba(255,255,255,.2); }
 .cp-h { margin: 0 0 10px; font-weight: 800; font-size: 16px; }
 .cp-h span { display: block; font-weight: 500; font-size: 13.5px; color: var(--muted); margin-top: 2px; }
 .cp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
@@ -299,7 +298,7 @@ h3 { font-size: clamp(24px, 3.9vh, 33px); line-height: 1.02; letter-spacing: -.0
 }
 @media (max-height: 780px) { .stickers { display: none; } }
 @media (max-height: 600px) { .pts li:nth-child(2), .r-hero .sub, .how-list p { display: none; } .timeline a, .timeline li.plain { padding-block: 5px; }
-  .cp-h span { display: none; } .cp-h { margin-bottom: 6px; } .reply .cp-chips { margin-bottom: 8px; } .reply .cp-chips button { padding-block: 7px; } #cp-send { min-height: 48px; } #cp-send .send { width: 38px; height: 38px; } .composer .cal { width: 48px; height: 48px; } }
+  .cp-h span { display: none; } .cp-h { margin-bottom: 6px; } .reply .cp-chips { margin-bottom: 8px; } .reply .cp-chips button { padding-block: 7px; } #cp-send { min-height: 48px; } #cp-send .send { width: 38px; height: 38px; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -508,7 +507,7 @@ h3 { font-size: clamp(24px, 3.9vh, 33px); line-height: 1.02; letter-spacing: -.0
 
 /* ---------- Contact: one statement, one way to reply, a quiet footer ---------- */
 .r-end .bignum { font-size: clamp(60px, 10vh, 92px); }
-.r-end .p-line { margin: 0 0 clamp(14px, 2.6vh, 26px); max-width: none; font-size: clamp(32px, 5.4vh, 46px); line-height: .9; letter-spacing: -.05em; text-transform: uppercase; }
+.r-end .p-line { margin: 0 0 clamp(14px, 2.6vh, 26px); max-width: none; font-size: clamp(30px, 4.9vh, 42px); line-height: .9; letter-spacing: -.05em; text-transform: uppercase; }
 .r-end .reply { margin: 0; }
 .r-end .cp-h { margin: 0 0 10px; font-size: 15px; }
 .r-end .reply .cp-chips { margin-bottom: 10px; }
@@ -524,3 +523,14 @@ h3 { font-size: clamp(24px, 3.9vh, 33px); line-height: 1.02; letter-spacing: -.0
 .r-end .caught > span:nth-child(2) { font-size: 12.5px; }
 .r-end .caught button { padding: 6px 10px; font-size: 12px; }
 @media (max-height: 700px) { .r-end .cp-h span { display: none; } .r-end .cp-chips button { padding-block: 7px; } }
+
+/* the selected reply reason stays readable */
+.r-end .cp-chips button.on { background: var(--lime); border-color: var(--lime); color: #000; }
+/* booking a call: its own labelled row, so nobody has to guess what the icon does */
+.book { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 7px 14px 7px 7px; border-radius: 999px; text-decoration: none; color: var(--text); background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.16); }
+.book-ic { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 17px; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.book-t { flex: 1; min-width: 0; display: grid; line-height: 1.2; }
+.book-t b { font-size: 13.5px; letter-spacing: -.01em; }
+.book-t small { color: var(--muted); font-size: 11.5px; }
+.book i { font-style: normal; color: var(--accent); }
+.book:active { border-color: var(--accent); scale: .98; }
