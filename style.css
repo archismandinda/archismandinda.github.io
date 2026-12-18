@@ -222,7 +222,7 @@ body.light .co-sony { border: 1px solid var(--line); box-shadow: 0 10px 24px -14
 .case-own .btn.ghost:hover > i { background: #000; color: var(--accent); }
 .pts { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .pts li { position: relative; padding-left: 20px; }
-.pts li::before { content: "✦"; position: absolute; left: 0; top: .1em; font-size: .75em; color: var(--accent); }
+.pts li::before { content: "✦"; content: "✦" / ""; position: absolute; left: 0; top: .1em; font-size: .75em; color: var(--accent); }
 .metric .count { font-variant-numeric: tabular-nums; }
 /* pause looping animations while their section is off screen */
 .off, .off * { animation-play-state: paused !important; }
@@ -475,7 +475,7 @@ body.light .co-sony { border: 1px solid var(--line); box-shadow: 0 10px 24px -14
 .cx-step[data-step="2"] .cta-big, .cx-step[data-step="3"] .cta-big { margin-top: auto; }
 .cx-lose { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-direction: column; gap: 7px; }
 .cx-lose li { background: #0f1f1c; border-radius: 12px; padding: 10px 12px; color: var(--muted); }
-.cx-lose li::before { content: "✕  "; color: #ff6b6b; }
+.cx-lose li::before { content: "✕  "; content: "✕  " / ""; color: #ff6b6b; }
 
 /* 06 TripCash */
 /* 07 TripCash: mirrors the real app (dark theme palette) */
@@ -594,7 +594,7 @@ body.light .co-sony { border: 1px solid var(--line); box-shadow: 0 10px 24px -14
 .timeline ol { list-style: none; margin: 40px 0 0; padding: 0; }
 .timeline li { border-bottom: 1px solid var(--line); position: relative; }
 .timeline li > a, .timeline li.plain { display: grid; grid-template-columns: 140px 1fr 1fr; gap: 24px; padding: 24px 0; align-items: baseline; color: inherit; text-decoration: none; transition: padding .3s, color .3s; }
-.timeline li > a::after { content: "→"; position: absolute; right: 0; top: 50%; translate: 0 -50%; opacity: 0; transition: opacity .3s, transform .3s; transform: translateX(-10px); color: var(--lime); font-size: 22px; }
+.timeline li > a::after { content: "→"; content: "→" / ""; position: absolute; right: 0; top: 50%; translate: 0 -50%; opacity: 0; transition: opacity .3s, transform .3s; transform: translateX(-10px); color: var(--lime); font-size: 22px; }
 .timeline li > a:hover, .timeline li > a:focus-visible { padding-left: 18px; }
 .timeline li > a:hover::after, .timeline li > a:focus-visible::after { opacity: 1; transform: none; }
 .timeline span { color: var(--muted); font-size: 14px; }
@@ -845,7 +845,7 @@ body.light .co-sony { border: 1px solid var(--line); box-shadow: 0 10px 24px -14
 .sticker.grab { cursor: grabbing; scale: 1.15; box-shadow: 0 30px 60px -10px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.2); z-index: 1; }
 .sticker.nudge { animation: nudge-me .5s ease-in-out 4 alternate; }
 .sticker.nudge::after {
-  content: "psst, throw me"; position: absolute; top: 100%; left: 50%; translate: -50% 8px;
+  content: "psst, throw me"; content: "psst, throw me" / ""; position: absolute; top: 100%; left: 50%; translate: -50% 8px;
   font-size: 12px; font-weight: 800; white-space: nowrap; color: #000; background: var(--lime);
   padding: 5px 10px; border-radius: 999px; rotate: -4deg;
 }
@@ -934,7 +934,7 @@ body.light .co-sony { border: 1px solid var(--line); box-shadow: 0 10px 24px -14
 .cxd-opts button:hover { border-color: var(--lime); }
 .cxd-card .hero-cta { justify-content: center; }
 .cxd-lose { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 6px; }
-.cxd-lose li::before { content: "✕ "; color: var(--pink); font-weight: 900; }
+.cxd-lose li::before { content: "✕ "; content: "✕ " / ""; color: var(--pink); font-weight: 900; }
 html.churned { overflow: hidden; }
 .dust { animation: dust 1.2s cubic-bezier(.5,0,.75,0) var(--dd, 0s) both; pointer-events: none; }
 @keyframes dust {

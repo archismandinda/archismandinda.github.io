@@ -226,7 +226,11 @@ $$('[data-try]').forEach(b => b.addEventListener('click', () => {
 frame.addEventListener('load', () => {
   frame.classList.add('ready');
   // finishing a flow inside the prototype earns its badge; say so here
-  try { frame.contentDocument.addEventListener('earn', () => toast('Flow finished. Badge earned ✦')); } catch (e) { /* cross-origin preview */ }
+  try {
+    frame.contentDocument.addEventListener('earn', () => toast('Flow finished. Badge earned ✦'));
+    // a tap inside the prototype moves the keyboard there, so listen for Escape there too
+    frame.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') closeProto(); });
+  } catch (e) { /* cross-origin preview */ }
 });
 // close: ×, Escape, or pull the bar down
 $('[data-close]', proto).addEventListener('click', closeProto);
