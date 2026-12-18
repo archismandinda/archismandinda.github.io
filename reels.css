@@ -206,12 +206,6 @@ h3 { font-size: clamp(24px, 3.9vh, 33px); line-height: 1.02; letter-spacing: -.0
 .caught button { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-weight: 700; font-size: 13px; padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); }
 .caught button .ic { font-size: 15px; color: var(--lime); }
 .caught button:active { transform: scale(.96); }
-.profile { margin: auto 0; padding: 8px 0; text-align: center; }
-.avatar { display: inline-block; width: clamp(64px, 9vh, 84px); aspect-ratio: 1; padding: 3px; border-radius: 50%; background: conic-gradient(from 200deg, var(--pink), var(--hot), var(--lime), var(--violet), var(--pink)); }
-.avatar b { display: grid; grid-auto-flow: column; place-content: center; align-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--bg); border: 3px solid var(--bg); font-size: clamp(24px, 3.6vh, 32px); font-weight: 900; letter-spacing: -.05em; }
-.avatar i { color: var(--lime); font-style: normal; font-size: .55em; margin: -.6em 0 0 .05em; }
-.p-name { margin: 10px 0 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
-.p-role { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
 .p-line { margin: clamp(10px, 1.8vh, 16px) auto 0; max-width: 320px; font-size: clamp(24px, 3.7vh, 32px); line-height: .92; letter-spacing: -.05em; text-transform: uppercase; }
 .p-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: clamp(12px, 2vh, 18px) 0 0; }
 .p-links a { color: var(--text); text-decoration: none; font-weight: 700; font-size: 13px; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.04); }
@@ -305,8 +299,7 @@ h3 { font-size: clamp(24px, 3.9vh, 33px); line-height: 1.02; letter-spacing: -.0
 }
 @media (max-height: 780px) { .stickers { display: none; } }
 @media (max-height: 600px) { .pts li:nth-child(2), .r-hero .sub, .how-list p { display: none; } .timeline a, .timeline li.plain { padding-block: 5px; }
-  .p-role, .cp-h span { display: none; } .avatar { width: 60px; } .avatar b { font-size: 21px; } .p-line { font-size: 23px; margin-top: 8px; } .p-links { margin-top: 10px; } .profile { padding: 8px 0; }
-  .caught { padding-block: 6px; } .caught .tick { width: 30px; height: 30px; font-size: 15px; } .cp-h { margin-bottom: 6px; } .reply .cp-chips { margin-bottom: 8px; } .reply .cp-chips button { padding-block: 7px; } #cp-send { min-height: 48px; } #cp-send .send { width: 38px; height: 38px; } .composer .cal { width: 48px; height: 48px; } .p-links a { padding-block: 5px; } }
+  .cp-h span { display: none; } .cp-h { margin-bottom: 6px; } .reply .cp-chips { margin-bottom: 8px; } .reply .cp-chips button { padding-block: 7px; } #cp-send { min-height: 48px; } #cp-send .send { width: 38px; height: 38px; } .composer .cal { width: 48px; height: 48px; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -333,9 +326,6 @@ h3 { font-size: clamp(24px, 3.9vh, 33px); line-height: 1.02; letter-spacing: -.0
 @keyframes giftfly { to { transform: translate(var(--dx, 0), -170px) scale(1.4); opacity: 0; } }
 
 /* end card: the rail only sits low on the right, so the banner (and, in the framed view, the profile) use the full width */
-@media (min-height: 700px) { .r-end .caught { margin-right: -60px; } }
-@media (min-height: 700px) and (max-width: 370px) { .r-end .caught { margin-right: -56px; } }
-@media (min-width: 600px) { .r-end .profile { margin-right: -36px; } }
 
 /* focus ring for keyboard users only (the feed itself takes focus on load) */
 .kbd .feed:focus { outline: 2px solid var(--lime); outline-offset: -3px; }
@@ -362,8 +352,8 @@ h3 { font-size: clamp(24px, 3.9vh, 33px); line-height: 1.02; letter-spacing: -.0
 }
 .play:active { scale: .97; }
 /* a soft light sweeps across now and then, so it reads as live */
-.play::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.14) 50%, transparent 65%); translate: -120% 0; animation: sheen 5s ease-in-out 1.2s infinite; }
-@keyframes sheen { 0%, 70% { translate: -120% 0; } 100% { translate: 120% 0; } }
+.play::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.14) 50%, transparent 65%); translate: -120% 0; animation: play-sheen 5s ease-in-out 1.2s infinite; }
+@keyframes play-sheen { 0%, 70% { translate: -120% 0; } 100% { translate: 120% 0; } }
 .play-t { display: grid; gap: 3px; min-width: 0; }
 .play-t small { margin-right: 66px; font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); line-height: 1.3; }
 .play-t small em { font-style: normal; color: var(--muted); }
@@ -455,8 +445,8 @@ h3 { font-size: clamp(24px, 3.9vh, 33px); line-height: 1.02; letter-spacing: -.0
 .pk-split u:nth-child(2) { background: var(--accent2); animation-delay: 1.6s; } .pk-split u:nth-child(3) { background: #fff; animation-delay: 1.8s; }
 
 /* one nudge, only if someone lingers on a story without tapping */
-.play.nudge { animation: nudge .9s var(--out) 2; }
-@keyframes nudge { 0%, 100% { translate: 0 0; } 30% { translate: 0 -5px; } 55% { translate: 0 1px; } }
+.acts.nudge { animation: card-nudge .9s var(--out) 2; }
+@keyframes card-nudge { 0%, 100% { translate: 0 0; } 30% { translate: 0 -5px; } 55% { translate: 0 1px; } }
 .tap-hand { position: absolute; z-index: 4; left: 30px; top: 50%; width: 26px; height: 26px; color: #fff; pointer-events: none; filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); animation: tap 1.8s ease-in-out forwards; }
 .tap-hand .ic { width: 100%; height: 100%; stroke-width: 1.75; }
 @keyframes tap { 0% { opacity: 0; translate: 14px 18px; } 30% { opacity: 1; translate: 0 0; } 45% { scale: .85; } 60% { scale: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
@@ -472,3 +462,60 @@ h3 { font-size: clamp(24px, 3.9vh, 33px); line-height: 1.02; letter-spacing: -.0
 .r-case .acts { margin-top: auto; }
 .r-case .play { min-height: calc(80px * .86 + 18px); }
 .r-case .play-t b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* like: the button pops with a ring, then a fountain of hearts drifts up the screen */
+.rail .tile { position: relative; }
+.rail .tile.burst::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid var(--pink); animation: like-ring .6s ease-out forwards; pointer-events: none; }
+@keyframes like-ring { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 1.9; } }
+.heart-rain { position: absolute; z-index: 30; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); color: var(--c); pointer-events: none; opacity: 0; animation: heart-rise var(--t) cubic-bezier(.2,.6,.35,1) var(--d) forwards; filter: drop-shadow(0 4px 12px color-mix(in srgb, var(--c) 55%, transparent)); }
+.heart-rain svg { width: 100%; height: 100%; fill: currentColor; stroke: none; }
+@keyframes heart-rise {
+  0% { opacity: 0; transform: translate(0, 0) scale(.2); }
+  12% { opacity: 1; transform: translate(calc(var(--dx) * .12), -36px) scale(1.15); }
+  45% { transform: translate(calc(var(--dx) * .55 + 14px), calc(var(--dy) * .45)) scale(1) rotate(calc(var(--r) * -.5)); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.7) rotate(var(--r)); }
+}
+
+/* ---------- My work: an editorial index, one row per story ---------- */
+.r-index .body, .r-end .body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.r-index h2 { margin-bottom: clamp(10px, 2vh, 20px); }
+.r-index .jump { display: block; margin: 0; border-top: 1px solid var(--line); }
+.r-index .jump li { border-bottom: 1px solid var(--line); }
+.r-index .jump a {
+  display: grid; grid-template-columns: 34px 26px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  min-height: clamp(40px, 6.1vh, 50px); padding: 0 2px; border: 0; border-radius: 0; background: none; font-size: 14.5px; transition: background .2s;
+}
+.r-index .jump a:active { transform: none; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.r-index .jump b.w-no {
+  position: static; padding: 0; border: 0; background: none; font-size: 22px; font-weight: 900; letter-spacing: -.06em; line-height: 1;
+  color: transparent; -webkit-text-stroke: 1.2px var(--accent);
+}
+.r-index .jump .co-mark { width: 26px; height: 26px; margin: 0; border-radius: 8px; }
+.r-index .w-t { display: grid; min-width: 0; line-height: 1.2; }
+.r-index .w-t strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 800; letter-spacing: -.02em; }
+.r-index .w-t small { color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.r-index .w-go { font-style: normal; color: var(--accent); font-size: 16px; transition: translate .2s; }
+.r-index .jump a:active .w-go { translate: 3px 0; }
+/* played stories get a tick instead of the arrow */
+.r-index .jump a.done .w-go { font-size: 0; }
+.r-index .jump a.done .w-go::before { content: "✓"; font-size: 14px; font-weight: 900; }
+@media (max-height: 640px) { .r-index .w-t small { display: none; } }
+
+/* ---------- Contact: one statement, one way to reply, a quiet footer ---------- */
+.r-end .bignum { font-size: clamp(60px, 10vh, 92px); }
+.r-end .p-line { margin: 0 0 clamp(14px, 2.6vh, 26px); max-width: none; font-size: clamp(32px, 5.4vh, 46px); line-height: .9; letter-spacing: -.05em; text-transform: uppercase; }
+.r-end .reply { margin: 0; }
+.r-end .cp-h { margin: 0 0 10px; font-size: 15px; }
+.r-end .reply .cp-chips { margin-bottom: 10px; }
+.r-end .cp-chips button { justify-content: flex-start; gap: 8px; padding: 9px 12px; font-size: 13px; border-radius: 14px; border-width: 1px; background: rgba(255,255,255,.04); }
+.r-end .cp-chips .ic { font-size: 15px; color: var(--accent); opacity: 1; }
+.r-end .cp-chips button.on .ic { color: #000; }
+.end-foot { margin-top: auto; padding-top: 12px; display: grid; gap: 10px; }
+.r-end .p-links { justify-content: flex-start; align-items: center; gap: 10px; margin: 0; }
+.r-end .p-links a { padding: 0; border: 0; background: none; font-size: 13.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255,255,255,.28); }
+.r-end .p-links i { font-style: normal; font-size: 10px; color: var(--accent); }
+.r-end .caught { padding: 10px 0 0; gap: 8px; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none; margin: 0 !important; }
+.r-end .caught .tick { width: 20px; height: 20px; font-size: 12px; }
+.r-end .caught > span:nth-child(2) { font-size: 12.5px; }
+.r-end .caught button { padding: 6px 10px; font-size: 12px; }
+@media (max-height: 700px) { .r-end .cp-h span { display: none; } .r-end .cp-chips button { padding-block: 7px; } }

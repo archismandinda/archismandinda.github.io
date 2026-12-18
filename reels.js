@@ -80,6 +80,24 @@ function like(on = !liked.has(cur.id)) {
   on ? liked.add(cur.id) : liked.delete(cur.id);
   likeBtn.setAttribute('aria-pressed', on);
   if (on && navigator.vibrate) try { navigator.vibrate(12); } catch (e) { /* not allowed */ }
+  if (on) heartRain();
+}
+// a like sets off a heart fountain from the button that drifts up the screen, like a live stream
+function heartRain() {
+  const tile = $('.tile', likeBtn);
+  tile.classList.remove('burst'); void tile.offsetWidth; tile.classList.add('burst');
+  if (calm) return;
+  const a = app.getBoundingClientRect(), t = tile.getBoundingClientRect();
+  const x = t.left + t.width / 2 - a.left, y = t.top + t.height / 2 - a.top;
+  const colours = ['#ff2e93', '#ff4d7d', '#8b5cff', '#ffbf1f', '#ff6bd5', '#fff'];
+  for (let i = 0; i < 18; i++) {
+    const h = document.createElement('span'), size = 14 + Math.random() * 22;
+    h.className = 'heart-rain';
+    h.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg>';
+    h.style.cssText = `left:${x}px;top:${y}px;--s:${size}px;--c:${colours[i % colours.length]};--dx:${Math.round(-40 - Math.random() * 240)}px;--dy:${Math.round(-260 - Math.random() * 380)}px;--r:${Math.round(Math.random() * 60 - 30)}deg;--t:${(1.4 + Math.random() * 1.2).toFixed(2)}s;--d:${(i * .045).toFixed(2)}s`;
+    app.appendChild(h);
+    setTimeout(() => h.remove(), 3200);
+  }
 }
 likeBtn.addEventListener('click', () => like());
 
@@ -294,6 +312,7 @@ addEventListener('pointerdown', () => document.documentElement.classList.remove(
   const paint = () => cards.forEach(b => {
     const done = played.has(b.closest('.reel').id), k = $('.play-t small', b);
     b.classList.toggle('done', done);
+    $(`.jump a[data-go="${b.closest('.reel').id}"]`)?.classList.toggle('done', done);
     k.firstChild.textContent = done ? 'Played · again?' : b.dataset.k;
     $('.played-n', b).textContent = done ? ` · ${played.size}/${total}` : '';
   });
@@ -313,12 +332,12 @@ addEventListener('pointerdown', () => document.documentElement.classList.remove(
     timer = setTimeout(() => {
       if (cur !== e.target || !proto.hidden || !story.hidden) return;
       nudged.add(id);
-      b.classList.add('nudge');
+      b.parentElement.classList.add('nudge');
       const h = document.createElement('span');
       h.className = 'tap-hand';
       h.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg>';
       b.append(h);
-      setTimeout(() => { b.classList.remove('nudge'); h.remove(); }, 1900);
+      setTimeout(() => { b.parentElement.classList.remove('nudge'); h.remove(); }, 1900);
     }, 2200);
   }), { root: feed, threshold: 0.6 });
   reels.forEach(r => watch.observe(r));
