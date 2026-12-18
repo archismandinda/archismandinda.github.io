@@ -31,6 +31,8 @@ function activate(r) {
   bars.forEach((b, j) => { b.style.setProperty('--f', j <= i ? 1 : 0); b.classList.toggle('now', j === i); });
   likeBtn.setAttribute('aria-pressed', liked.has(r.id));
   setUrl(r.id);
+  const tm = document.getElementById('talk-menu'); // swiping on closes the Talk choices
+  if (tm && !tm.hidden) { tm.hidden = true; $('[data-act="talk"]').setAttribute('aria-expanded', false); }
 }
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) activate(e.target); }), { root: feed, threshold: 0.6 });
 reels.forEach(r => io.observe(r));
@@ -75,7 +77,7 @@ const toastEl = $('.toast'), toastT$ = $('.toast-t');
 let toastT;
 function toast(m) { toastT$.textContent = m; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 2200); }
 
-// like (rail or double tap); WhatsApp, call, résumé and contact are plain links
+// like (rail or double tap); résumé and contact are plain links
 function like(on = !liked.has(cur.id)) {
   on ? liked.add(cur.id) : liked.delete(cur.id);
   likeBtn.setAttribute('aria-pressed', on);
@@ -100,6 +102,55 @@ function heartRain() {
   }
 }
 likeBtn.addEventListener('click', () => like());
+
+// Talk: one button that splits into WhatsApp or a call
+const talkBtn = $('[data-act="talk"]', rail), talkMenu = $('#talk-menu');
+function talk(on) {
+  if (on === !talkMenu.hidden) return;
+  talkMenu.hidden = !on;
+  talkBtn.setAttribute('aria-expanded', on);
+}
+talkBtn.addEventListener('click', () => talk(talkMenu.hidden));
+talkMenu.addEventListener('click', e => { if (e.target.closest('a')) setTimeout(() => talk(false), 0); });
+document.addEventListener('pointerdown', e => { if (!talkMenu.hidden && !e.target.closest('.talk')) talk(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !talkMenu.hidden) { talk(false); talkBtn.focus(); } });
+
+// Share: each card shares its own link (opens on that card on a phone, that section on the full site)
+// and a line written for whoever receives it
+const SHARE = {
+  hero: 'Archisman Dinda, Product Manager. 8 shipped products, as a feed you swipe and play.',
+  work: '8 products, 8 playable prototypes. Don’t read them, use them. From Archisman Dinda’s portfolio.',
+  sony: 'Content platforms for a 40M+ MAU streaming app at Sony Pictures. Play the prototype: take an episode from Draft to Live.',
+  subscriptions: 'Try to cancel a subscription and watch it try to keep you. A playable prototype from Archisman Dinda’s work at Sony Pictures.',
+  gifting: 'A $1M gifting economy at Moj. Play it: send gifts until the goal bar fills. From Archisman Dinda’s portfolio.',
+  comments: 'How Moj’s comments went from a flat list to a conversation. Like, reply and follow in the prototype. By Archisman Dinda.',
+  creators: 'Turning browsers into creators at Moj: hear a sound, make your own video with it. A playable prototype by Archisman Dinda.',
+  takatak: 'MX TakaTak went from zero to 5M daily users in a year. Join #MirrorMove in the prototype before it ends. By Archisman Dinda.',
+  musigma: 'The true cost of every product: run the query behind it in this prototype. From Archisman Dinda’s work at Mu Sigma.',
+  tripcash: 'TripCash, an offline travel money app Archisman Dinda built and shipped. Convert with no signal, then settle a trip.',
+  how: 'How Archisman Dinda works as a product manager.',
+  path: 'Archisman Dinda’s path: Mu Sigma → MX TakaTak → Moj → Sony Pictures → TripCash.',
+  contact: 'Hiring a consumer PM? Archisman Dinda is open to senior product roles.'
+};
+$('[data-act="share"]', rail).addEventListener('click', async () => {
+  const id = cur.id, url = 'https://archismandinda.github.io/' + (id === 'hero' || id === 'contact' ? '' : '#' + id);
+  const text = SHARE[id] || SHARE.hero, title = 'Archisman Dinda' + (cur.dataset.name ? ' · ' + cur.dataset.name : '');
+  if (navigator.share) {
+    try { await navigator.share({ title, text, url }); } catch (e) { /* closed the share sheet */ }
+    return;
+  }
+  const line = text + ' ' + url;
+  let ok = false;
+  try { await navigator.clipboard.writeText(line); ok = true; } catch (e) {
+    // older or locked-down browsers: copy through a hidden text box
+    const t = document.createElement('textarea');
+    t.value = line; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(t); t.select();
+    try { ok = document.execCommand('copy'); } catch (e2) { /* still blocked */ }
+    t.remove();
+  }
+  toast(ok ? 'Link copied. Paste it anywhere.' : 'Couldn’t copy here. Long-press the address bar to share.');
+});
 
 let lastTap = 0, lastX = 0, lastY = 0;
 feed.addEventListener('pointerup', e => {
