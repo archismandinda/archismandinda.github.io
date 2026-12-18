@@ -5,6 +5,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 // Line icons from the sprite at the top of index.html
 const icon = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+// While a full-screen pop-up is open, everything else is inert, so Tab stays inside it (toasts stay live)
+const trap = (d, on) => [...document.body.children].forEach(el => { if (el !== d && !el.matches('script, svg, [role="status"], .toast, .egg-toast')) el.inert = on; });
 // Embed mode (index.html?embed=gifting): the phone reels show one prototype full screen in a frame
 const EMBED = document.documentElement.classList.contains('embed');
 
@@ -230,7 +232,9 @@ function burst(container, emojis, x, y, n = 16) {
   for (let i = 0; i < n; i++) {
     const p = document.createElement('span');
     p.className = 'particle';
-    p.textContent = emojis[i % emojis.length];
+    // an icon name draws a line icon in the case's colours; a single glyph (✦ ● ▲ ■) is drawn as text
+    const it = emojis[i % emojis.length];
+    if (it.length > 2) { p.innerHTML = icon(it); p.style.color = ['var(--accent)', 'var(--accent2)', '#fff'][i % 3]; } else p.textContent = it;
     p.style.left = x + 'px'; p.style.top = y + 'px';
     const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 100;
     p.style.setProperty('--dx', Math.cos(a) * d + 'px');
@@ -306,7 +310,7 @@ function whileVisible(el, fn, every) {
   function renderSections() {
     list.innerHTML = SECTIONS.map(x => {
       const ok = done.has(x.k);
-      return `<li data-k="${x.k}" class="${ok ? 'ok' : ''}"><span class="st">${ok ? '✅' : '○'}</span>
+      return `<li data-k="${x.k}" class="${ok ? 'ok' : ''}"><span class="st">${ok ? icon('check') : '○'}</span>
         <div class="nm"><b>${x.n}</b><small>${x.d}</small></div>
         <button ${ok || !['draft', 'editing'].includes(st) ? 'disabled' : ''}>${ok ? 'Complete' : 'Mark complete'}</button></li>`;
     }).join('');
@@ -316,10 +320,10 @@ function whileVisible(el, fn, every) {
     const a = {
       draft: `<p class="note">${left} of ${SECTIONS.length} sections left. Every section must pass its checks.</p>`,
       complete: `<button class="cta-big" data-a="qc">Send for QC</button>`,
-      qc: `<p class="note">⏳ QC team reviewing on the pre-production app…</p>`,
+      qc: `<p class="note">${icon('clock')} QC team reviewing on the pre-production app…</p>`,
       ready: `<button class="cta-big" data-a="publish">Publish now</button><button class="ghost-btn" data-a="schedule">Schedule 6:00 PM</button>`,
       scheduled: `<button class="cta-big" data-a="publish">Publish now instead</button>`,
-      live: `<button class="ghost-btn" data-a="edit">✏️ Fix something on the live title</button>`,
+      live: `<button class="ghost-btn" data-a="edit">${icon('pencil')} Fix something on the live title</button>`,
       editing: left ? `<p class="note">Re-check the changed section. Viewers still see v${version - 1}.</p>` : `<button class="cta-big" data-a="push">Push fix to live</button>`
     }[st];
     actions.innerHTML = a;
@@ -347,7 +351,7 @@ function whileVisible(el, fn, every) {
     await wait(450);
     if (k === 'images' && !imgFixed) {
       li.classList.add('bad');
-      $('.st', li).textContent = '⛔';
+      $('.st', li).innerHTML = icon('stop');
       $('.nm small', li).innerHTML = '<span class="err">Hero image is 4:3 · needs 16:9</span>';
       b.disabled = false; b.className = 'fix'; b.textContent = 'Auto-crop';
       say('Validation failed: Images');
@@ -374,7 +378,7 @@ function whileVisible(el, fn, every) {
     if (a === 'schedule') { setState('scheduled'); log('Scheduled for 6:00 PM'); say('Scheduled for 6:00 PM'); }
     if (a === 'publish') {
       setState('live'); log(`Published v${version}`); say('Published. Pushing downstream…');
-      burst(pl, ['🚀', '✨', '🎬'], 300, 300, 18);
+      burst(pl, ['rocket', 'sparkles', 'video'], 300, 300, 18);
       earn('pl');
       downstream();
     }
@@ -468,7 +472,7 @@ function whileVisible(el, fn, every) {
       const mp = $('.mini-phone', pl); mp.classList.remove('flash'); void mp.offsetWidth; mp.classList.add('flash');
       setTimeout(() => mp.classList.remove('flash'), 900);
       say(`Featured on Home for ${audName[aud]}`);
-      burst(pl, ['✨', '⭐', '📺'], 470, 260, 14);
+      burst(pl, ['sparkles', 'award', 'video'], 470, 260, 14);
     } else { ftState('sched'); say('Scheduled. Goes live at 6:00 PM'); }
   });
 
@@ -499,7 +503,7 @@ function whileVisible(el, fn, every) {
     $('#ch-count').textContent = fmt(entries);
     $('#ch-entry').textContent = '#' + fmt(entries);
     done.hidden = false;
-    burst(ch, ['🎉', '✨', '🔥', '💃', '🏅'], 148, 230, 22);
+    burst(ch, ['sparkles', 'flame', 'trophy', 'award'], 148, 230, 22);
     earn('ch');
     join.classList.add('done');
     join.textContent = `✓ Entered · #${fmt(entries)}`;
@@ -518,7 +522,7 @@ function whileVisible(el, fn, every) {
   function renderGifters() {
     const all = [...others, ...(you ? [{ n: 'You', v: you, me: true }] : [])].sort((a, b) => b.v - a.v).slice(0, 3);
     $('#gifters').innerHTML = all.map((g, i) =>
-      `<li class="${g.me ? 'you' : ''}"><b>${['🥇', '🥈', '🥉'][i]} ${g.n}</b>${fmt(g.v)} 🪙</li>`).join('');
+      `<li class="${g.me ? 'you' : ''}"><b><i class="medal m${i}">${icon('award')}</i> ${g.n}</b><span>${fmt(g.v)} <i class="medal m0">${icon('coin')}</i></span></li>`).join('');
   }
   function say(html) {
     const li = document.createElement('li');
@@ -532,9 +536,9 @@ function whileVisible(el, fn, every) {
       hit = true;
       $('.goal', gift).classList.add('hit');
       earn('gift');
-      $('.goal p', gift).innerHTML = '🎤 <b>Goal reached!</b> New song coming up';
-      say('<span class="g">🎤 Goal reached! Thank you all 🙏</span>');
-      burst(gift, ['🎤', '🎉', '✨', '🪙'], 148, 140, 24);
+      $('.goal p', gift).innerHTML = `${icon('mic')} <b>Goal reached!</b> New song coming up`;
+      say('<span class="g">Goal reached! Thank you all 🙏</span>');
+      burst(gift, ['mic', 'sparkles', 'coin', 'music'], 148, 140, 24);
     }
   }
   function bumpWallet() {
@@ -553,7 +557,7 @@ function whileVisible(el, fn, every) {
     bumpWallet();
 
     const g = document.createElement('span');
-    g.className = 'fly'; g.textContent = b.dataset.gift;
+    g.className = 'fly g-' + b.dataset.gift; g.innerHTML = icon(b.dataset.gift);
     g.style.left = (25 + Math.random() * 45) + '%';
     g.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
     stage.appendChild(g);
@@ -564,10 +568,10 @@ function whileVisible(el, fn, every) {
     last = b.dataset.gift; lastT = now;
     if (combo > 1) {
       const c = $('#combo');
-      c.textContent = `${b.dataset.gift} x${combo} COMBO!`;
+      c.innerHTML = `<span class="g-${b.dataset.gift}">${icon(b.dataset.gift)}</span> x${combo} COMBO!`;
       c.classList.remove('show'); void c.offsetWidth; c.classList.add('show');
     }
-    say(`<b>you</b> sent <span class="g">${b.dataset.name} ${b.dataset.gift}${combo > 1 ? ' x' + combo : ''}</span>`);
+    say(`<b>you</b> sent <span class="g">${b.dataset.name} <i class="g-${b.dataset.gift}">${icon(b.dataset.gift)}</i>${combo > 1 ? ' x' + combo : ''}</span>`);
     renderGifters();
     setGoal();
   }));
@@ -579,8 +583,8 @@ function whileVisible(el, fn, every) {
   });
 
   const pool = [
-    ['priya', 'this voice 😭🔥'], ['rahul', 'sent <span class="g">Rose 🌹</span>'], ['ana', 'play Tum Hi Ho next!'],
-    ['vik', '❤️❤️❤️'], ['sam.k', 'sent <span class="g">Diamond 💎</span>'], ['neha', 'from Pune 👋'], ['jay.r', 'goosebumps fr']
+    ['priya', 'this voice 😭🔥'], ['rahul', `sent <span class="g">Rose <i class="g-flower">${icon('flower')}</i></span>`], ['ana', 'play Tum Hi Ho next!'],
+    ['vik', '❤️❤️❤️'], ['sam.k', `sent <span class="g">Diamond <i class="g-gem">${icon('gem')}</i></span>`], ['neha', 'from Pune 👋'], ['jay.r', 'goosebumps fr']
   ];
   let pi = 0;
   whileVisible(gift, () => {
@@ -592,7 +596,7 @@ function whileVisible(el, fn, every) {
   whileVisible(gift, () => {
     const h = document.createElement('span');
     h.className = 'heart';
-    h.textContent = ['❤️', '💛', '🧡', '💖'][Math.floor(Math.random() * 4)];
+    h.innerHTML = icon('heart'); h.style.color = ['#ff4d7d', '#ffbf1f', '#ff7a3d', '#ff6bd5'][Math.floor(Math.random() * 4)];
     h.style.setProperty('--dx', (Math.random() * -60) + 'px');
     stage.appendChild(h);
     setTimeout(() => h.remove(), 2600);
@@ -601,7 +605,7 @@ function whileVisible(el, fn, every) {
   renderGifters();
   setGoal();
   say('<b>priya</b>this voice 😭🔥');
-  say('<b>sam.k</b>sent <span class="g">Rocket 🚀</span>');
+  say(`<b>sam.k</b>sent <span class="g">Rocket <i class="g-rocket">${icon('rocket')}</i></span>`);
 }
 
 /* ---------- 03 Moj: comments ---------- */
@@ -635,12 +639,12 @@ function whileVisible(el, fn, every) {
     li.innerHTML = `
       <div class="av-wrap"><span class="avatar ${nested ? '' : ''}" style="--h:${hue[c.user] ?? 250}">${c.user[0].toUpperCase()}</span>${plus(c.user)}</div>
       <div class="cm-body">
-        ${c.pinned ? '<span class="pin-tag">📌 Pinned by creator</span>' : ''}
+        ${c.pinned ? `<span class="pin-tag">${icon('pin')} Pinned by creator</span>` : ''}
         <button class="cm-user">${c.user}</button>${c.creator ? '<span class="creator-tag">CREATOR</span>' : ''}
         <p></p>
         <div class="cm-actions">
           ${nested ? '' : '<button class="cm-reply">Reply</button>'}
-          ${nested || mine ? '' : '<button class="cm-video">🎥 Video reply</button>'}
+          ${nested || mine ? '' : `<button class="cm-video">${icon('video')} Video reply</button>`}
           <button class="more" aria-label="More">⋯</button>
         </div>
         ${nested ? '' : '<ul class="cm-thread"></ul>'}
@@ -684,7 +688,7 @@ function whileVisible(el, fn, every) {
     if (like && like.parentElement === li) {
       const on = like.classList.toggle('on'), n = $('span', like);
       n.textContent = +n.textContent + (on ? 1 : -1);
-      $('i', like).textContent = on ? '♥' : '♡';
+      $('i', like).textContent = on ? '♥︎' : '♡';
       return;
     }
     if (t.closest('.cm-reply')) {
@@ -714,8 +718,8 @@ function whileVisible(el, fn, every) {
       const m = document.createElement('div');
       m.className = 'menu';
       m.innerHTML = u === 'you'
-        ? '<button class="danger" data-act="delete">🗑 Delete</button>'
-        : `<button data-act="report">🚩 Report</button><button class="danger" data-act="block">🚫 Block @${u}</button>`;
+        ? `<button class="danger" data-act="delete">${icon('trash')} Delete</button>`
+        : `<button data-act="report">${icon('flag')} Report</button><button class="danger" data-act="block">${icon('ban')} Block @${u}</button>`;
       li.style.position = 'relative';
       m.style.top = (t.closest('.more').offsetTop + 18) + 'px';
       li.appendChild(m);
@@ -725,9 +729,9 @@ function whileVisible(el, fn, every) {
     if (act) {
       const a = act.dataset.act;
       if (a === 'delete') { li.remove(); say('Comment deleted'); }
-      if (a === 'report') { gone(li, '🚩 Reported. Thanks for keeping comments safe.'); say('Report sent'); }
+      if (a === 'report') { gone(li, icon('flag') + ' Reported. Thanks for keeping comments safe.'); say('Report sent'); }
       if (a === 'block') {
-        $$(`li[data-user="${u}"]`, list).forEach((x, i) => i === 0 ? gone(x, `🚫 You blocked @${u}. Their comments are hidden.`) : x.remove());
+        $$(`li[data-user="${u}"]`, list).forEach((x, i) => i === 0 ? gone(x, `${icon('ban')} You blocked @${u}. Their comments are hidden.`) : x.remove());
         following.delete(u); say(`Blocked @${u}`);
       }
       count();
@@ -758,8 +762,8 @@ function whileVisible(el, fn, every) {
     $('#vr-hint').textContent = '● Recording…';
     await fill($('#vr-bar'), 2000);
     r.classList.remove('on');
-    $('#vr-hint').textContent = 'Posted. The comment is now a video ✨';
-    burst(cm, ['🎬', '✨', '💬'], 148, 300, 14);
+    $('#vr-hint').textContent = 'Posted. The comment is now a video.';
+    burst(cm, ['video', 'sparkles', 'message'], 148, 300, 14);
     earn('cm');
   });
 }
@@ -793,7 +797,7 @@ function whileVisible(el, fn, every) {
         uses++;
         $('#au-uses').textContent = fmt(uses);
         $('#au-joined').textContent = fmt(uses);
-        burst(au, ['✨', '🎵', '🎉', '🌧️'], 148, 260, 22);
+        burst(au, ['sparkles', 'music', 'video'], 148, 260, 22);
         earn('au');
       }
       if (g.dataset.go === 'browse') { $('#au-bar').style.width = '0'; $('#au-hint').textContent = 'Hold the vibe. Tap to record.'; }
@@ -853,7 +857,7 @@ function whileVisible(el, fn, every) {
     if (next === '4') $('#cx-saved').textContent = b.dataset.saved || offers[reason].saved(months);
     $$('.cx-step', cx).forEach(s => { s.hidden = s.dataset.step !== next; });
     $$('#cx-dots i').forEach((d, i) => d.classList.toggle('on', i < dotsFor[next]));
-    if (next === '4') burst(cx, ['🎉', '✨', '💚'], 148, 200, 18);
+    if (next === '4') burst(cx, ['sparkles', 'heart', 'check'], 148, 200, 18);
     if (next === '4' || next === '5') earn('cx');
   });
 }
@@ -863,10 +867,10 @@ function whileVisible(el, fn, every) {
   const tc = $('#tc');
   // Illustrative INR rates
   const cur = {
-    EUR: { sym: '€', name: 'Euro', flag: '🇪🇺', rate: 92.8, start: '50' },
-    THB: { sym: '฿', name: 'Thai Baht', flag: '🇹🇭', rate: 2.55, start: '1200' },
-    JPY: { sym: '¥', name: 'Japanese Yen', flag: '🇯🇵', rate: 0.57, start: '3000' },
-    USD: { sym: '$', name: 'US Dollar', flag: '🇺🇸', rate: 85.6, start: '40' }
+    EUR: { sym: '€', name: 'Euro', rate: 92.8, start: '50' },
+    THB: { sym: '฿', name: 'Thai Baht', rate: 2.55, start: '1200' },
+    JPY: { sym: '¥', name: 'Japanese Yen', rate: 0.57, start: '3000' },
+    USD: { sym: '$', name: 'US Dollar', rate: 85.6, start: '40' }
   };
   const order = Object.keys(cur);
   let c = 'EUR', amt = '50', side = 'away', street = false, mk = 3;
@@ -878,7 +882,7 @@ function whileVisible(el, fn, every) {
     const home = side === 'away' ? v * r : v, away = side === 'away' ? v : v / r;
     $('#tc-away').textContent = side === 'away' ? (amt || '0') : (v ? money(away) : '0');
     $('#tc-home').textContent = side === 'home' ? (amt || '0') : (v ? money(home) : '0');
-    $('#tc-flag').textContent = cur[c].flag;
+    $('#tc-flag').textContent = cur[c].sym;
     $('#tc-code').textContent = c;
     $('#tc-sym').textContent = cur[c].sym;
     $('#tc-name').textContent = `${cur[c].sym} · ${cur[c].name}`;
@@ -933,22 +937,22 @@ function whileVisible(el, fn, every) {
   const names = { Y: 'You', A: 'Aisha', R: 'Rohan', M: 'Meera' };
   const all = { Y: 1, A: 1, R: 1, M: 1 };
   const exps = [
-    { ico: '🍜', what: 'Dinner at Alfama', by: 'A', amt: 120, w: all, how: 'Equal' },
-    { ico: '🏨', what: 'Apartment, 3 nights', by: 'M', amt: 480, w: { Y: 2, A: 1, R: 1, M: 2 }, how: 'Shares 2:1:1:2' },
-    { ico: '🎟️', what: 'Wine tasting', by: 'R', amt: 90, w: { A: 1, R: 1, M: 1 }, how: 'Equal · not You' },
-    { ico: '🚕', what: 'Tram 28 tickets', by: 'Y', amt: 36, w: all, how: 'Equal' }
+    { ico: 'food', what: 'Dinner at Alfama', by: 'A', amt: 120, w: all, how: 'Equal' },
+    { ico: 'bed', what: 'Apartment, 3 nights', by: 'M', amt: 480, w: { Y: 2, A: 1, R: 1, M: 2 }, how: 'Shares 2:1:1:2' },
+    { ico: 'ticket', what: 'Wine tasting', by: 'R', amt: 90, w: { A: 1, R: 1, M: 1 }, how: 'Equal · not You' },
+    { ico: 'car', what: 'Tram 28 tickets', by: 'Y', amt: 36, w: all, how: 'Equal' }
   ];
   const extra = [
-    { ico: '🍜', what: 'Pastéis & coffee', by: 'Y', amt: 18, w: all, how: 'Equal' },
-    { ico: '🚕', what: 'Taxi to airport', by: 'A', amt: 44, w: all, how: 'Equal' },
-    { ico: '🎟️', what: 'Fado show', by: 'M', amt: 100, w: { Y: 1, R: 1, M: 1 }, how: 'Equal · not Aisha' }
+    { ico: 'food', what: 'Pastéis & coffee', by: 'Y', amt: 18, w: all, how: 'Equal' },
+    { ico: 'car', what: 'Taxi to airport', by: 'A', amt: 44, w: all, how: 'Equal' },
+    { ico: 'ticket', what: 'Fado show', by: 'M', amt: 100, w: { Y: 1, R: 1, M: 1 }, how: 'Equal · not Aisha' }
   ];
   let xi = 0;
   const inr = n => '₹' + money(n * cur.EUR.rate);
 
   function row(x) {
     const li = document.createElement('li');
-    li.innerHTML = `<span class="ico">${x.ico}</span><div><b>${x.what}</b><small>${x.by === 'Y' ? 'You' : names[x.by]} paid · ${x.how}</small></div><span class="amtx">${x.amt.toFixed(2)} EUR<small>≈ ${inr(x.amt)}</small></span>`;
+    li.innerHTML = `<span class="ico">${icon(x.ico)}</span><div><b>${x.what}</b><small>${x.by === 'Y' ? 'You' : names[x.by]} paid · ${x.how}</small></div><span class="amtx">${x.amt.toFixed(2)} EUR<small>≈ ${inr(x.amt)}</small></span>`;
     return li;
   }
   function totals() {
@@ -1011,7 +1015,7 @@ function whileVisible(el, fn, every) {
     b.classList.add('done'); b.textContent = '✓ Paid';
     b.closest('li').classList.add('done');
     if ($$('#tc-transfers .paid:not(.done)').length === 0) {
-      burst(tc, ['💸', '✨', '✅'], 148, 300, 14);
+      burst(tc, ['wallet', 'sparkles', 'check'], 148, 300, 14);
       $('#tc-n').textContent = '0';
     }
   });
@@ -1185,7 +1189,7 @@ GROUP BY i.description, a.touchpoint;`;
   const DEMOS = {
     pl:   { taps: ['#pl-sections li[data-k="meta"] button', '#pl-sections li[data-k="video"] button'], point: '#pl-sections li[data-k="images"] button', gap: 1100 },
     ch:   { taps: ['#ch .board li:nth-child(3) .fbtn'], point: '#ch-join' },
-    gift: { taps: ['[data-gift="🌹"]', '[data-gift="🌹"]', '[data-gift="🌹"]'], point: '[data-gift="🚀"]', gap: 420 },
+    gift: { taps: ['[data-gift="flower"]', '[data-gift="flower"]', '[data-gift="flower"]'], point: '[data-gift="rocket"]', gap: 420 },
     cm:   { taps: ['#cm-list .like'], point: '#cm-list .plus:not(.on)' },
     au:   { taps: ['#au-play'], point: '[data-go="cam"]' },
     cx:   { taps: ['#cx [data-next="1"]'], point: '#cx [data-reason="price"]' },
@@ -1249,7 +1253,7 @@ GROUP BY i.description, a.touchpoint;`;
     if (d.stop) return;
     if (moveTo(d, d.point)) {
       d.finger.classList.add('point');
-      d.chip.textContent = '👆 Your turn';
+      d.chip.innerHTML = `${icon('hand')} Your turn`;
       await wait(2600);
     }
     if (!d.stop) end(d, false);
@@ -1421,7 +1425,9 @@ GROUP BY i.description, a.touchpoint;`;
         <div class="hero-cta"><a class="btn" href="mailto:${EMAIL}?subject=${encodeURIComponent(`I collected all ${BADGES.length} badges`)}">Let’s talk <i>→</i></a><button class="btn ghost" data-win-close>Keep exploring</button></div>
       </div>`;
     document.body.appendChild(card);
-    const close = () => { card.remove(); removeEventListener('keydown', onKey); trayBtn.focus(); };
+    const back = document.activeElement;
+    trap(card, true);
+    const close = () => { trap(card, false); card.remove(); removeEventListener('keydown', onKey); (back && back !== document.body && back.isConnected ? back : trayBtn).focus(); };
     const onKey = e => { if (e.key === 'Escape') close(); };
     addEventListener('keydown', onKey);
     card.addEventListener('click', e => { if (e.target === card || e.target.closest('[data-win-close]')) close(); });
@@ -1612,7 +1618,7 @@ GROUP BY i.description, a.touchpoint;`;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       leftAt = Date.now();
-      document.title = '(1) New gift from Archisman 🎁';
+      document.title = '(1) New gift from Archisman';
       fav.href = favB;
       return;
     }
@@ -1650,8 +1656,8 @@ GROUP BY i.description, a.touchpoint;`;
     cx.innerHTML = `<div class="cxd-card"><button class="cxd-x" data-x aria-label="Close">×</button>${html}</div>`;
     $('button:not(.cxd-x), a', cx)?.focus();
   }
-  const closeCx = () => { cx.hidden = true; lastFocus?.focus(); };
-  $('#cancel-open').addEventListener('click', e => { lastFocus = e.currentTarget; cx.hidden = false; cxStep(1); });
+  const closeCx = () => { cx.hidden = true; trap(cx, false); lastFocus?.focus(); };
+  $('#cancel-open').addEventListener('click', e => { lastFocus = e.currentTarget; cx.hidden = false; trap(cx, true); cxStep(1); });
   cx.addEventListener('click', e => {
     const t = e.target;
     if (t === cx || t.closest('[data-x]')) return closeCx();
@@ -1660,7 +1666,7 @@ GROUP BY i.description, a.touchpoint;`;
     if (t.closest('[data-keep]')) { closeCx(); return toast('💚 <b>You’re still in.</b> Your plan is unchanged.'); }
     if (t.closest('[data-coffee]')) { closeCx(); return document.dispatchEvent(new CustomEvent('draft', { detail: { s: 'Coffee chat?', b: 'Hi Archisman,\n\nI almost cancelled your portfolio, but coffee sounds better. When works for you?\n\n' } })); }
     if (t.closest('[data-ics]')) { ics(); closeCx(); return toast('📅 <b>Paused.</b> See you in 30 days.'); }
-    if (t.closest('[data-churn]')) { cx.hidden = true; churn(); }
+    if (t.closest('[data-churn]')) { cx.hidden = true; trap(cx, false); churn(); }
   });
   function ics() {
     const d = new Date(Date.now() + 30 * 864e5), p = n => String(n).padStart(2, '0');
@@ -1695,6 +1701,8 @@ GROUP BY i.description, a.touchpoint;`;
       <p>Cancelled cleanly: one reason, one matched offer, no guilt trip. The same principles behind the cancellation journey I redesigned at Sony (−5% churn, −10% support tickets).</p>
       <button class="btn" data-undo>Undo <i>↺</i></button><small>or press Esc</small></div>`;
     document.body.appendChild(churnEl);
+    churnEl.setAttribute('role', 'dialog'); churnEl.setAttribute('aria-modal', 'true'); churnEl.setAttribute('aria-label', 'Churned');
+    trap(churnEl, true);
     setTimeout(() => $('[data-undo]', churnEl)?.focus(), 1300);
     churnEl.addEventListener('click', e => { if (e.target.closest('[data-undo]')) undo(); });
     foundEgg('cancel');
@@ -1702,8 +1710,9 @@ GROUP BY i.description, a.touchpoint;`;
   function undo() {
     if (!churnEl) return;
     churned.forEach(el => { el.classList.remove('dust'); el.classList.add('undust'); setTimeout(() => el.classList.remove('undust'), 900); });
-    churnEl.remove(); churnEl = null;
+    trap(churnEl, false); churnEl.remove(); churnEl = null;
     document.documentElement.classList.remove('churned');
+    lastFocus?.focus();
     toast('🎉 <b>Welcome back.</b> Resubscribed. That was the easy part.');
   }
 
@@ -1726,7 +1735,8 @@ GROUP BY i.description, a.touchpoint;`;
     hint?.remove();
     if (!calm) {
       const g = document.createElement('span');
-      g.textContent = combo < 20 ? '🌹' : combo < 50 ? (Math.random() < .5 ? '🚀' : '💎') : '🦁';
+      const k = combo < 20 ? 'flower' : combo < 50 ? (Math.random() < .5 ? 'rocket' : 'gem') : 'crown';
+      g.className = 'g-' + k; g.innerHTML = icon(k);
       g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
       g.style.setProperty('--gx', (Math.random() * 120 - 60).toFixed(0) + 'px');
       g.addEventListener('animationend', () => g.remove());
@@ -1739,12 +1749,12 @@ GROUP BY i.description, a.touchpoint;`;
   function lion() {
     const l = document.createElement('div');
     l.className = 'lion'; l.setAttribute('aria-hidden', 'true');
-    l.innerHTML = '<span>🦁</span><p>👑 TOP GIFTER: YOU</p>';
+    l.innerHTML = `<span>${icon('crown')}</span><p>TOP GIFTER: YOU</p>`;
     document.body.appendChild(l);
     setTimeout(() => l.remove(), 1800);
     const c = document.createElement('button');
-    c.className = 'btn cashout'; c.innerHTML = 'Cash out <i>💸</i>';
-    c.addEventListener('click', () => { c.remove(); document.dispatchEvent(new CustomEvent('draft', { detail: { s: 'I just sent you a Lion 🦁', b: 'Hi Archisman,\n\nTop gifter here (50x combo on your portfolio). Let’s talk about \n\n' } })); });
+    c.className = 'btn cashout'; c.innerHTML = `Cash out <i>${icon('wallet')}</i>`;
+    c.addEventListener('click', () => { c.remove(); document.dispatchEvent(new CustomEvent('draft', { detail: { s: 'Your top gifter here', b: 'Hi Archisman,\n\nTop gifter here (50x combo on your portfolio). Let’s talk about \n\n' } })); });
     setTimeout(() => comboEl.after(c), 1600);
   }
 
@@ -1887,7 +1897,7 @@ GROUP BY i.description, a.touchpoint;`;
     bp.className = 'bp'; bp.setAttribute('role', 'dialog'); bp.setAttribute('aria-label', 'Offline converter');
     bp.innerHTML = `<button class="bp-x" aria-label="Close">×</button>
       <div class="bp-top"><span>BOARDING PASS</span><span class="bp-off">✈︎ OFFLINE</span></div>
-      <div class="bp-route"><b>BLR</b><i>✈</i><b>LIS</b></div>
+      <div class="bp-route"><b>BLR</b><i>${icon('plane')}</i><b>LIS</b></div>
       <p class="bp-h">${why === 'offline' ? 'You’re offline. So is TripCash, by design.' : 'No signal? TripCash doesn’t need it.'}</p>
       <div class="bp-conv"><input id="bp-amt" inputmode="decimal" value="12" aria-label="Amount"><select id="bp-cur" aria-label="Currency">${Object.keys(RATES).map(c => `<option>${c}</option>`).join('')}</select><span>=</span><b id="bp-inr"></b></div>
       <div class="bp-split"><span>Split this flight snack</span><button data-p="-1" aria-label="Fewer people">−</button><b id="bp-n">2</b><button data-p="1" aria-label="More people">+</button><em id="bp-each"></em></div>
@@ -2301,7 +2311,7 @@ GROUP BY i.description, a.touchpoint;`;
       <h3>Next best action</h3>
       <div class="rp-next">
         ${next ? `<button class="btn" data-rp="draft" data-msg-k="${next[0]}">${next[1]} <i>→</i></button>` : ''}
-        <button class="btn ghost" data-rp="send">Send me this report <i>✉</i></button>
+        <button class="btn ghost" data-rp="send">Send me this report <i>${icon('mail')}</i></button>
       </div>
       ${A.missed.length ? `<p class="rp-small rp-missed">Unexplored: ${A.missed.map(s => `<a href="#${s.id}" data-rp="go">${esc(s.name)}</a>`).join(' · ')}${e.eggs < 5 ? ` · ${5 - e.eggs} secret${5 - e.eggs > 1 ? 's' : ''} still hidden` : ''}</p>` : ''}
       <p class="rp-priv">Everything above was measured in your browser while you browsed. Nothing was sent anywhere or stored on a server. It disappears when you close the tab, except your badges, secrets found and visit days, which stay in this browser so your progress is here when you come back. These are the same signals I read in a real product: funnels, dwell, re-reads, dead taps and hesitation.</p>
@@ -2311,7 +2321,7 @@ GROUP BY i.description, a.touchpoint;`;
   function open() {
     back = document.activeElement;
     render();
-    rp.hidden = false;
+    rp.hidden = false; trap(rp, true);
     document.documentElement.classList.add('rp-open');
     rp.scrollTop = 0;
     $('.rp-x', rp).focus({ preventScroll: true });
@@ -2319,7 +2329,7 @@ GROUP BY i.description, a.touchpoint;`;
   }
   function close() {
     if (rp.hidden) return;
-    rp.hidden = true;
+    rp.hidden = true; trap(rp, false);
     document.documentElement.classList.remove('rp-open');
     back?.focus?.();
   }

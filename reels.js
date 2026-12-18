@@ -124,13 +124,21 @@ feed.addEventListener('pointerup', e => {
 const proto = $('.proto'), frame = $('iframe', proto), story = $('.story');
 let protoId = null;
 function lock(on) { feed.classList.toggle('locked', on); app.classList.toggle('no-rail', on); }
+// while a pop-up is open everything else is inert, so Tab stays inside it; closing returns focus to the button that opened it
+let opener = null;
+function modal(d, on) {
+  [...app.children].forEach(el => { if (el !== d && !el.matches('.toast')) el.inert = on; });
+  if (on) { opener = document.activeElement; $('[data-close]', d).focus({ preventScroll: true }); return; }
+  const o = opener; opener = null;
+  (o && o !== document.body && o.isConnected ? o : feed).focus({ preventScroll: true });
+}
 function closeProto() {
   if (proto.hidden) return;
-  if (calm) { proto.hidden = true; lock(false); feed.focus({ preventScroll: true }); return; }
+  if (calm) { proto.hidden = true; lock(false); modal(proto, false); return; }
   proto.classList.add('closing');
-  setTimeout(() => { proto.hidden = true; proto.classList.remove('closing'); lock(false); feed.focus({ preventScroll: true }); }, 330);
+  setTimeout(() => { proto.hidden = true; proto.classList.remove('closing'); lock(false); modal(proto, false); }, 330);
 }
-function closeStory() { if (!story.hidden) { story.hidden = true; lock(false); } }
+function closeStory() { if (!story.hidden) { story.hidden = true; lock(false); modal(story, false); } }
 function closeAll() { closeProto(); closeStory(); }
 
 function accentOf(reel, el) { el.style.cssText = reel.getAttribute('style'); }
@@ -144,7 +152,7 @@ $$('[data-try]').forEach(b => b.addEventListener('click', () => {
     frame.classList.remove('ready');
     frame.src = `index.html?embed=${reel.id}`;
   }
-  proto.hidden = false; lock(true);
+  proto.hidden = false; lock(true); modal(proto, true);
 }));
 frame.addEventListener('load', () => {
   frame.classList.add('ready');
@@ -169,7 +177,7 @@ $$('[data-more]').forEach(b => b.addEventListener('click', async () => {
   $('.case-no', sheet).textContent = $('.case-no', reel).textContent;
   $('h3', sheet).textContent = $('h3', reel).textContent;
   $('dl', sheet).innerHTML = '';
-  story.hidden = false; lock(true); sheet.scrollTop = 0;
+  story.hidden = false; lock(true); modal(story, true); sheet.scrollTop = 0;
   try {
     const doc = await getSite();
     const dl = doc.querySelector(`#${reel.id} dl`);
@@ -222,7 +230,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
   const title = document.title;
   let leftAt = 0;
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { leftAt = Date.now(); document.title = '(1) New gift from Archisman 🎁'; return; }
+    if (document.hidden) { leftAt = Date.now(); document.title = '(1) New gift from Archisman'; return; }
     document.title = title;
     if (Date.now() - leftAt < 2000) return;
     setTimeout(() => { toast('Welcome back. Retention: 100%.'); foundEgg('tab'); }, 700);
@@ -241,8 +249,9 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
     badge.classList.add('show');
     if (!calm) {
       const g = document.createElement('span'), r = app.getBoundingClientRect();
-      g.className = 'gift';
-      g.textContent = combo < 20 ? '🌹' : combo < 50 ? (combo % 2 ? '🚀' : '💎') : '🦁';
+      const k = combo < 20 ? 'flower' : combo < 50 ? (combo % 2 ? 'rocket' : 'gem') : 'crown';
+      g.className = 'gift g-' + k;
+      g.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-${k}"/></svg>`;
       g.style.left = e.clientX - r.left + 'px'; g.style.top = e.clientY - r.top + 'px';
       g.style.setProperty('--dx', Math.round(Math.random() * 80 - 40) + 'px');
       app.appendChild(g); setTimeout(() => g.remove(), 1100);
@@ -274,4 +283,43 @@ addEventListener('pointerdown', () => document.documentElement.classList.remove(
     };
     feed.addEventListener('scroll', done, { passive: true });
   }
+}
+
+// play cards: count the demos played on this device, and nudge once if someone lingers on a story without tapping
+{
+  const KEY = 'ad-played', cards = $$('.play'), total = cards.length;
+  let played;
+  try { played = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { played = new Set(); }
+  cards.forEach(b => { const k = $('.play-t small', b).firstChild; b.dataset.k = k.textContent; });
+  const paint = () => cards.forEach(b => {
+    const done = played.has(b.closest('.reel').id), k = $('.play-t small', b);
+    b.classList.toggle('done', done);
+    k.firstChild.textContent = done ? 'Played · again?' : b.dataset.k;
+    $('.played-n', b).textContent = done ? ` · ${played.size}/${total}` : '';
+  });
+  paint();
+  cards.forEach(b => b.addEventListener('click', () => {
+    played.add(b.closest('.reel').id);
+    try { localStorage.setItem(KEY, JSON.stringify([...played])); } catch (e) { /* storage blocked */ }
+    setTimeout(paint, 400);
+  }));
+  const nudged = new Set();
+  let timer = null;
+  const watch = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    clearTimeout(timer);
+    const b = $('.play', e.target), id = e.target.id;
+    if (!b || calm || played.has(id) || nudged.has(id)) return;
+    timer = setTimeout(() => {
+      if (cur !== e.target || !proto.hidden || !story.hidden) return;
+      nudged.add(id);
+      b.classList.add('nudge');
+      const h = document.createElement('span');
+      h.className = 'tap-hand';
+      h.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg>';
+      b.append(h);
+      setTimeout(() => { b.classList.remove('nudge'); h.remove(); }, 1900);
+    }, 2200);
+  }), { root: feed, threshold: 0.6 });
+  reels.forEach(r => watch.observe(r));
 }

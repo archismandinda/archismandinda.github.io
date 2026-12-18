@@ -23,7 +23,7 @@
   <script>(function(m){if(m){document.documentElement.classList.add('embed');document.documentElement.dataset.embed=m[1];}})(location.search.match(/[?&]embed=([a-z]+)/));</script>
   <!-- phones land on reels unless the visitor picked the full site (?view=full is remembered on this device) -->
   <script>(function(){var s=location.search,v;if(/[?&]embed=/.test(s))return;if(/[?&]view=full\b/.test(s)){try{localStorage.setItem('viewPref','full');}catch(e){}history.replaceState(null,'',location.pathname+location.hash);return;}try{v=localStorage.getItem('viewPref');}catch(e){}if(v!=='full'&&matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<600)location.replace('reels.html'+location.hash);})();</script>
-  <link rel="stylesheet" href="style.css?v=39">
+  <link rel="stylesheet" href="style.css?v=40">
 </head>
 <body>
   <!-- One line-icon set for the whole site (24px grid, 1.75 stroke, round caps) -->
@@ -60,6 +60,24 @@
       <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
       <symbol id="i-trend" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17M16 7h6v6"/></symbol>
       <symbol id="i-pointer" viewBox="0 0 24 24"><path d="m9 9 5 12 1.8-5.2L21 14Z"/><path d="M7.2 2.2 8 5.1M5.1 8l-2.9-.8M14 4.1 12 6M6 12l-1.9 2"/></symbol>
+      <symbol id="i-flower" viewBox="0 0 24 24"><path d="M12 21v-8"/><path d="M7 4.5 9.5 7 12 3.5 14.5 7 17 4.5V9a5 5 0 0 1-10 0Z"/><path d="M12 17.5c-1.6-2-3.8-2.6-6-2.2.7 2.1 3.2 3.2 6 2.2Z"/></symbol>
+      <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></symbol>
+      <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6"/><path d="M10 3v6.5L6.5 13v3h11v-3L14 9.5V3"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="m6 7 1 13h10l1-13"/><path d="M9 7V4h6v3"/></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4.5L17 13H5"/></symbol>
+      <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></symbol>
+      <symbol id="i-crown" viewBox="0 0 24 24"><path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5Z"/></symbol>
+      <symbol id="i-food" viewBox="0 0 24 24"><path d="M7 3v18"/><path d="M4 3v5a3 3 0 0 0 6 0V3"/><path d="M17 21V3c-2 1.5-3 4.5-3 9h3"/></symbol>
+      <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 19V6"/><path d="M3 15h18v4"/><path d="M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11.5" r="2"/></symbol>
+      <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4Z"/><path d="M14.5 7v10"/></symbol>
+      <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17V12l2-5h10l2 5v5"/><path d="M3.5 17h17"/><path d="M5 12h14"/><path d="M7 17v2M17 17v2"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></symbol>
+      <symbol id="i-hand" viewBox="0 0 24 24"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10"/><path d="M12 9.5a1.5 1.5 0 0 1 3 0V11"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16"/></symbol>
     </defs>
   </svg>
   <div class="noise" aria-hidden="true"></div>
@@ -165,7 +183,7 @@
               <span class="pill" id="pl-state">Draft</span>
             </div>
             <ol class="stepper" id="pl-steps"><li>Draft</li><li>Complete</li><li>QC</li><li>Ready</li><li>Live</li></ol>
-            <div class="live-banner" id="pl-banner" hidden>🟢 Live version stays on air while you edit <b>Draft v2</b></div>
+            <div class="live-banner" id="pl-banner" hidden><i class="live-dot"></i>Live version stays on air while you edit <b>Draft v2</b></div>
             <ul class="sections" id="pl-sections"></ul>
             <div class="con-actions" id="pl-actions"></div>
             <div class="downstream" id="pl-down" hidden>
@@ -237,9 +255,9 @@
             <div class="cx-step" data-step="1" hidden>
               <p class="cx-h">Why are you leaving?</p>
               <p class="cx-p">One tap. It helps us get better.</p>
-              <button class="cx-opt" data-next="2" data-reason="price">💸 Too expensive</button>
-              <button class="cx-opt" data-next="2" data-reason="done">✅ Finished what I was watching</button>
-              <button class="cx-opt" data-next="2" data-reason="time">⏳ Not using it enough</button>
+              <button class="cx-opt" data-next="2" data-reason="price"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg> Too expensive</button>
+              <button class="cx-opt" data-next="2" data-reason="done"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Finished what I was watching</button>
+              <button class="cx-opt" data-next="2" data-reason="time"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg> Not using it enough</button>
               <button class="link" data-next="0">← Back</button>
             </div>
             <div class="cx-step" data-step="2" hidden>
@@ -258,12 +276,12 @@
               <button class="link" data-next="5">Confirm cancellation</button>
             </div>
             <div class="cx-step center" data-step="4" hidden>
-              <p class="cx-big">🎉</p><p class="cx-h">You’re still in.</p>
+              <p class="cx-big"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg></p><p class="cx-h">You’re still in.</p>
               <p class="cx-p" id="cx-saved"></p>
               <button class="link" data-next="0">Start over</button>
             </div>
             <div class="cx-step center" data-step="5" hidden>
-              <p class="cx-big">👋</p><p class="cx-h">Cancelled. No surprises.</p>
+              <p class="cx-big"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg></p><p class="cx-h">Cancelled. No surprises.</p>
               <p class="cx-p">Access until 14 Mar. No more charges. Your watchlist will be waiting.</p>
               <button class="link" data-next="0">Start over</button>
             </div>
@@ -300,11 +318,11 @@
             <div class="status"><span>9:41</span><span>▂▄▆ ▮</span></div>
             <div class="gift-top">
               <span class="avatar" style="--h:35">K</span>
-              <div><b>@kabir.sings</b><small><span class="live-badge">LIVE</span> 👁 <span id="viewers">12,804</span></small></div>
+              <div><b>@kabir.sings</b><small><span class="live-badge">LIVE</span> <svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg> <span id="viewers">12,804</span></small></div>
               <button class="fbtn" data-follow>+ Follow</button>
             </div>
             <div class="goal">
-              <p>🎤 Goal: new song at <b>5,000</b> 🪙</p>
+              <p><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> Goal: new song at <b>5,000</b> <svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg></p>
               <div class="goal-bar"><i id="goal-bar"></i></div>
             </div>
             <ol class="gifters" id="gifters"></ol>
@@ -312,18 +330,18 @@
               <span class="combo" id="combo"></span>
             </div>
             <ul class="chat" id="chat"></ul>
-            <div class="wallet"><span>🪙 <b id="coins">900</b></span><button id="recharge">+ Get coins</button></div>
+            <div class="wallet"><span><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg> <b id="coins">900</b></span><button id="recharge">+ Get coins</button></div>
             <div class="gift-tray">
-              <button data-gift="🌹" data-cost="10" data-name="Rose">🌹<small>10</small></button>
-              <button data-gift="🎁" data-cost="50" data-name="Gift box">🎁<small>50</small></button>
-              <button data-gift="💎" data-cost="200" data-name="Diamond">💎<small>200</small></button>
-              <button data-gift="🚀" data-cost="500" data-name="Rocket">🚀<small>500</small></button>
+              <button data-gift="flower" data-cost="10" data-name="Rose"><svg class="ic" aria-hidden="true"><use href="#i-flower"/></svg><small>10</small></button>
+              <button data-gift="gift" data-cost="50" data-name="Gift box"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg><small>50</small></button>
+              <button data-gift="gem" data-cost="200" data-name="Diamond"><svg class="ic" aria-hidden="true"><use href="#i-gem"/></svg><small>200</small></button>
+              <button data-gift="rocket" data-cost="500" data-name="Rocket"><svg class="ic" aria-hidden="true"><use href="#i-rocket"/></svg><small>500</small></button>
             </div>
             <div class="overlay sheet-wrap" id="coin-sheet" hidden>
               <div class="sheet">
                 <p class="ov-h">Out of coins</p>
                 <p class="hint">Top up to keep the gifts coming.</p>
-                <button class="cta-big" data-topup="500">Get 500 🪙</button>
+                <button class="cta-big" data-topup="500">Get 500 <svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg></button>
                 <button class="link" data-close>Not now</button>
               </div>
             </div>
@@ -413,7 +431,7 @@
                 <div>
                   <p class="au-title">Monsoon Lo-fi</p>
                   <p class="au-sub">@lofi.lab · <span id="au-uses">12,400</span> videos</p>
-                  <p class="au-trend">🔺 Trending in Music</p>
+                  <p class="au-trend"><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg> Trending in Music</p>
                 </div>
               </div>
               <div class="au-player">
@@ -425,14 +443,14 @@
                 <div><span>▶ 2.4M</span></div><div><span>▶ 1.1M</span></div><div><span>▶ 908K</span></div>
                 <div><span>▶ 450K</span></div><div><span>▶ 212K</span></div><div><span>▶ 77K</span></div>
               </div>
-              <button class="cta-big pulse" data-go="cam">🎥 Use this sound</button>
+              <button class="cta-big pulse" data-go="cam"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg> Use this sound</button>
             </div>
             <div class="au-view au-cam" data-view="cam" hidden>
               <p class="sound-chip">♪ Monsoon Lo-fi</p>
               <div class="cam-tools">
                 <button data-tool="flip">⟲<small>Flip</small></button>
                 <button data-tool="speed">1x<small>Speed</small></button>
-                <button data-tool="fx">✨<small>Effects</small></button>
+                <button data-tool="fx"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg><small>Effects</small></button>
               </div>
               <div class="rec-bar"><i id="au-bar"></i></div>
               <div class="len-chips"><button class="on">15s</button><button>60s</button></div>
@@ -444,11 +462,11 @@
               <div class="post-thumb"><span>▶</span></div>
               <p class="mini-h">Caption</p>
               <p class="caption">My take on it 🌧️ <b>#MonsoonLofi</b></p>
-              <div class="post-opts"><span>👥 Everyone</span><span>💬 Comments on</span></div>
+              <div class="post-opts"><span><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg> Everyone</span><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg> Comments on</span></div>
               <button class="cta-big" data-go="done">Post</button>
             </div>
             <div class="au-view au-done" data-view="done" hidden>
-              <p class="cx-big">✨</p>
+              <p class="cx-big"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg></p>
               <p class="ov-h">You’re a creator now.</p>
               <p class="hint">You joined <b id="au-joined">12,401</b> people using this sound.</p>
               <button class="link" data-go="browse">Start over</button>
@@ -486,12 +504,12 @@
             <div class="status"><span>9:41</span><span>▂▄▆ ▮</span></div>
             <div class="tabs-top"><span>Following</span><span class="on">For You</span></div>
             <div class="ch-banner">
-              <p class="ch-tag">#ChallengeOfTheWeek <span class="hot">🔥 #1 trending</span></p>
+              <p class="ch-tag">#ChallengeOfTheWeek <span class="hot"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg> #1 trending</span></p>
               <p class="ch-title">Mirror Move</p>
               <p class="ch-entries"><b id="ch-count">48,210</b> entries · ends in 2d</p>
             </div>
             <div class="tiles">
-              <div><span>▶ 1.2M</span></div><div><span>▶ 840K</span></div><div class="crown"><span>🏆 ▶ 2.1M</span></div>
+              <div><span>▶ 1.2M</span></div><div><span>▶ 840K</span></div><div class="crown"><span><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg> ▶ 2.1M</span></div>
               <div><span>▶ 96K</span></div><div><span>▶ 310K</span></div><div><span>▶ 58K</span></div>
             </div>
             <p class="mini-h">Top creators this week</p>
@@ -507,10 +525,10 @@
               <p class="hint" id="ch-hint">Get ready…</p>
             </div>
             <div class="overlay ch-done" id="ch-done" hidden>
-              <p class="cx-big">🎉</p>
+              <p class="cx-big"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg></p>
               <p class="ov-h">You’re in!</p>
               <p class="hint">Entry <b id="ch-entry">#48,211</b> · rank #412 today</p>
-              <div class="badge-earned">🏅 <span>New challenger badge earned</span></div>
+              <div class="badge-earned"><svg class="ic" aria-hidden="true"><use href="#i-award"/></svg> <span>New challenger badge earned</span></div>
               <button class="link" id="ch-back">Back to challenge</button>
             </div>
             <div class="burst" id="ch-burst"></div>
@@ -614,12 +632,12 @@
 
               <div class="tc-view" data-view="convert">
                 <div class="tc-row" data-side="home">
-                  <span class="flag">🇮🇳</span>
+                  <span class="flag">₹</span>
                   <span class="cc"><b>INR <i class="tr">↗</i> <em>HOME</em></b><small>₹ · Indian Rupee</small></span>
                   <span class="val"><i>₹</i><b id="tc-home">0</b></span>
                 </div>
                 <div class="tc-row on" data-side="away">
-                  <span class="flag" id="tc-flag">🇪🇺</span>
+                  <span class="flag" id="tc-flag">€</span>
                   <span class="cc"><b><span id="tc-code">EUR</span> <i class="tr">↗</i> <button class="swap" id="tc-swap" aria-label="Change currency">⌄</button></b><small id="tc-name">€ · Euro</small></span>
                   <span class="val"><i id="tc-sym">€</i><b id="tc-away">50</b></span>
                 </div>
@@ -733,6 +751,6 @@
     <p class="copy">© 2026 Archisman Dinda · <button class="cancel-link" id="cancel-open">Cancel subscription to this portfolio</button></p>
   </footer>
 
-  <script src="script.js?v=38"></script>
+  <script src="script.js?v=39"></script>
 </body>
 </html>

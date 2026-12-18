@@ -247,7 +247,7 @@ body.light .co-sony { border: 1px solid var(--line); box-shadow: 0 10px 24px -14
 .status { position: absolute; top: 14px; left: 26px; right: 22px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; z-index: 8; }
 .status .nosig { color: var(--amber); }
 .try { margin: 0; font-size: 13px; font-weight: 700; color: #000; background: var(--accent); padding: 8px 14px; border-radius: 999px; transform: rotate(1.5deg); animation: wiggle 3s ease-in-out infinite; }
-.try::before { content: "☝ TRY IT · "; }
+.try::before { content: "TRY IT · "; font-weight: 800; white-space: nowrap; }
 @keyframes wiggle { 50% { transform: rotate(-1.5deg) translateY(-2px); } }
 
 /* shared phone parts */
@@ -509,7 +509,7 @@ body.light .co-sony { border: 1px solid var(--line); box-shadow: 0 10px 24px -14
 .tc-row { display: flex; align-items: center; gap: 8px; border: 1px solid var(--t-border); background: var(--t-card2); border-radius: 14px; padding: 8px 10px; cursor: pointer; position: relative; transition: border-color .2s; }
 .tc-row.on { border-color: color-mix(in srgb, var(--t-acc) 70%, transparent); }
 .tc-row.on::before { content: ""; position: absolute; left: -1px; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--t-acc); }
-.tc-row .flag { font-size: 20px; }
+.tc-row .flag { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; font-size: 15px; font-weight: 900; color: var(--t-acc); background: color-mix(in srgb, var(--t-acc) 16%, transparent); border: 1px solid color-mix(in srgb, var(--t-acc) 40%, transparent); }
 .tc-row .cc { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .tc-row .cc b { font-size: 13.5px; font-weight: 800; display: flex; align-items: center; gap: 4px; }
 .tc-row .cc small { font-size: 10px; color: var(--t-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -549,7 +549,7 @@ body.light .co-sony { border: 1px solid var(--line); box-shadow: 0 10px 24px -14
 @media (prefers-reduced-motion: reduce) { .tc-nudge { animation: none; box-shadow: 0 0 0 2px var(--t-acc); } }
 .trip .exp { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; overflow-y: auto; flex: 1; scrollbar-width: none; }
 .trip .exp li { display: flex; align-items: center; gap: 8px; padding: 8px 2px; border-bottom: 1px solid var(--t-border); animation: slide .3s; }
-.trip .exp .ico { font-size: 18px; }
+.trip .exp .ico { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 10px; font-size: 16px; color: var(--t-acc); background: color-mix(in srgb, var(--t-acc) 14%, transparent); }
 .trip .exp div { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .trip .exp div b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .trip .exp small { color: var(--t-muted); font-size: 10px; }
@@ -1207,7 +1207,7 @@ body.light .egg-toast b { color: #14111c; }
 @media (max-width: 640px) { .egg-toast { border-radius: 16px; } }
 /* prototype "Try it" label */
 .try { display: inline-flex; align-items: center; gap: 8px; }
-.try::before { content: "Try it"; text-transform: uppercase; letter-spacing: .1em; font-size: 11px; font-weight: 900; padding-right: 8px; border-right: 1px solid rgba(0,0,0,.25); }
+.try::before { content: "Try it"; text-transform: uppercase; letter-spacing: .1em; font-size: 11px; font-weight: 900; white-space: nowrap; padding-right: 8px; border-right: 1px solid rgba(0,0,0,.25); }
 /* PM mode pins: small numbered annotation markers with a design-note card */
 .pin { width: 24px; height: 24px; border-radius: 50%; border: 0; background: #14111c; color: var(--lime); font: 800 11.5px var(--font); box-shadow: 0 0 0 2px var(--lime), 0 8px 18px -6px rgba(0,0,0,.6); }
 .pin::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--lime); animation: ghostring 2s ease-out infinite; pointer-events: none; }
@@ -1338,3 +1338,27 @@ html.embed .console .dots { display: none; }
 
 /* the Path section has no top padding of its own, so a #path link lands below the fixed bar */
 #path { scroll-margin-top: 100px; }
+
+/* ---------- line icons where emoji used to be ---------- */
+/* gifts keep their own colours, drawn as line icons like the rest of the site */
+[data-gift="flower"], .g-flower { color: #ff4d7d; }
+[data-gift="gift"], .g-gift { color: #ffbf1f; }
+[data-gift="gem"], .g-gem { color: #2ee6ff; }
+[data-gift="rocket"], .g-rocket { color: #ff7a3d; }
+.g-crown { color: var(--amber); }
+.gift-tray .ic { font-size: 26px; stroke-width: 1.6; margin-bottom: 2px; }
+.fly .ic, .gift-layer .ic { stroke-width: 1.5; filter: drop-shadow(0 0 14px currentColor); }
+.combo .ic { vertical-align: -.12em; }
+.wallet .ic, .goal .ic { color: #ffcf4d; }
+.heart .ic { fill: currentColor; stroke: none; }
+.particle .ic { stroke-width: 2; }
+.cx-big .ic { stroke-width: 1.4; color: var(--accent); }
+.cx-opt .ic { font-size: 17px; margin-right: 6px; color: var(--accent); }
+.badge-earned .ic { font-size: 20px; color: var(--amber); }
+.hot .ic, .au-trend .ic, .post-opts .ic, .cta-big .ic, .live-badge + .ic { vertical-align: -.15em; }
+.lion span .ic { stroke-width: 1.2; color: var(--amber); filter: drop-shadow(0 0 40px rgba(255,191,31,.6)); }
+.sections .st .ic { color: var(--accent); }
+.sections li:not(.ok) .st .ic { color: #ff6b6b; }
+.live-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #22e3b5; box-shadow: 0 0 0 3px rgba(34,227,181,.25); vertical-align: .05em; }
+.medal { display: inline-flex; vertical-align: -.15em; }
+.medal.m0 { color: #ffcf4d; } .medal.m1 { color: #cfd6e4; } .medal.m2 { color: #e0a36a; }
