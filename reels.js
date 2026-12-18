@@ -332,12 +332,12 @@ addEventListener('pointerdown', () => document.documentElement.classList.remove(
     timer = setTimeout(() => {
       if (cur !== e.target || !proto.hidden || !story.hidden) return;
       nudged.add(id);
-      b.parentElement.classList.add('nudge');
+      b.classList.add('nudge');
       const h = document.createElement('span');
       h.className = 'tap-hand';
       h.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg>';
       b.append(h);
-      setTimeout(() => { b.parentElement.classList.remove('nudge'); h.remove(); }, 1900);
+      setTimeout(() => { b.classList.remove('nudge'); h.remove(); }, 1900);
     }, 2200);
   }), { root: feed, threshold: 0.6 });
   reels.forEach(r => watch.observe(r));
