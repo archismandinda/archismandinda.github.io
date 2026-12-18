@@ -1519,12 +1519,18 @@ GROUP BY i.description, a.touchpoint;`;
     }, 3500);
   }
 
-  // Contact composer: pick a reason, get a drafted email.
+  // Contact composer: pick a reason, get a drafted email (same drafts as Reels).
+  // Each is short, in the visitor's voice, with [brackets] where they fill in their bit.
+  const eggCount = () => { try { return (JSON.parse(localStorage.getItem('ad-eggs')) || []).length; } catch (e) { return 0; } };
   const MSG = {
-    hire: { s: 'PM role at [your company]', b: 'Hi Archisman,\n\nI’m hiring for a product manager role at [company] and your portfolio caught my eye. Are you open to a quick call this week?\n\nThanks,\n' },
-    coffee: { s: 'Coffee chat?', b: 'Hi Archisman,\n\nI’d love to swap notes on consumer products over a coffee or a call. When works for you?\n\n' },
-    tripcash: { s: 'About TripCash', b: 'Hi Archisman,\n\nI tried TripCash and wanted to say: \n\n' },
-    hi: { s: 'Hello from your portfolio', b: 'Hi Archisman,\n\n' }
+    hire: () => ({ s: 'PM role at [Company]: open to a chat?', b: 'Hi Archisman,\n\nI’m hiring a [role] for [team] at [Company], and your work on [Sony / Moj / TakaTak / TripCash] stood out.\n\nOpen to a 20-min call this week? Here’s the role: [link]\n\n[Your name]' }),
+    talk: () => ({ s: 'Swapping notes on consumer products', b: 'Hi Archisman,\n\nI’m working on [what you’re building] and would love to trade notes on [growth / creators / subscriptions / something else].\n\nCoffee or a 20-min call sometime?\n\n[Your name]' }),
+    demos: () => ({ s: 'Played your [prototype] prototype', b: 'Hi Archisman,\n\nI played the [prototype] prototype on your portfolio.\n\nWhat stuck with me: [one thing]\nWhat I’d change: [one thing]\n\n[Your name]' }),
+    secrets: () => {
+      const n = eggCount();
+      if (n >= 5) return { s: 'Found all 5 secrets on your portfolio', b: 'Hi Archisman,\n\nFound all 5 secrets. Favourite one: [which]. Do I win something?\n\n[Your name]' };
+      return { s: `Found ${n}/5 secrets. Hint, please?`, b: `Hi Archisman,\n\nI’ve found ${n} of your 5 secrets${n ? ' so far' : ' (zero, so far)'}. A hint for the next one?\n\n[Your name]` };
+    }
   };
   const send = $('#cp-send'), prev = $('#cp-preview');
   $('.cp-chips').addEventListener('click', e => {
@@ -1533,7 +1539,7 @@ GROUP BY i.description, a.touchpoint;`;
     const on = !b.classList.contains('on');
     $$('.cp-chips button').forEach(x => { x.classList.toggle('on', on && x === b); x.setAttribute('aria-pressed', on && x === b); });
     if (!on) { prev.hidden = true; send.href = `mailto:${EMAIL}`; send.innerHTML = 'Email me <i><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></i>'; return; }
-    showDraft(MSG[b.dataset.msg]);
+    showDraft(MSG[b.dataset.msg]());
   });
   function showDraft(m) {
     prev.hidden = false;
@@ -2262,11 +2268,11 @@ GROUP BY i.description, a.touchpoint;`;
     // Why you're here: a guess, with the evidence
     const intents = [
       { k: 'Hiring', s: (S.resume ? 3 : 0) + (S.chips.includes('hire') ? 4 : 0) + ((sec('path')?.dwell || 0) >= 6 ? 2 : 0) + (env.ref === 'LinkedIn' ? 2 : 0) + (S.hesitate.label.includes('Email') ? 1 : 0) + (S.reach.contact ? 1 : 0),
-        why: [S.resume && 'downloaded the résumé', S.chips.includes('hire') && 'picked “Hiring”', (sec('path')?.dwell || 0) >= 6 && 'read the career path', env.ref === 'LinkedIn' && 'came from LinkedIn'] },
-      { k: 'A fellow builder', s: ((sec('how')?.dwell || 0) >= 6 ? 2 : 0) + (document.body.classList.contains('pm') ? 3 : 0) + (protoT >= 8 ? 2 : 0) + (S.chips.includes('coffee') ? 4 : 0) + (env.ref === 'GitHub' ? 2 : 0) + (env.keyboard ? 1 : 0),
-        why: [(sec('how')?.dwell || 0) >= 6 && 'read “How I work”', document.body.classList.contains('pm') && 'found PM mode', protoT >= 8 && 'stress-tested the prototypes', S.chips.includes('coffee') && 'picked “Coffee chat”', env.ref === 'GitHub' && 'came from GitHub'] },
-      { k: 'Here for the fun', s: env.eggs * 2 + (S.stickers >= 2 ? 2 : 0) + (S.gifts >= 10 ? 2 : 0) + (S.chips.some(c => c === 'tripcash' || c === 'hi') ? 4 : 0),
-        why: [env.eggs && `found ${env.eggs} secret${env.eggs > 1 ? 's' : ''}`, S.stickers >= 2 && 'threw the stickers', S.gifts >= 10 && 'spammed gifts'] }
+        why: [S.resume && 'downloaded the résumé', S.chips.includes('hire') && 'picked “I’m hiring”', (sec('path')?.dwell || 0) >= 6 && 'read the career path', env.ref === 'LinkedIn' && 'came from LinkedIn'] },
+      { k: 'A fellow builder', s: ((sec('how')?.dwell || 0) >= 6 ? 2 : 0) + (document.body.classList.contains('pm') ? 3 : 0) + (protoT >= 8 ? 2 : 0) + (S.chips.some(c => c === 'talk' || c === 'demos') ? 4 : 0) + (env.ref === 'GitHub' ? 2 : 0) + (env.keyboard ? 1 : 0),
+        why: [(sec('how')?.dwell || 0) >= 6 && 'read “How I work”', document.body.classList.contains('pm') && 'found PM mode', protoT >= 8 && 'stress-tested the prototypes', S.chips.includes('talk') && 'picked “Talk product”', S.chips.includes('demos') && 'picked “Tried a demo”', env.ref === 'GitHub' && 'came from GitHub'] },
+      { k: 'Here for the fun', s: env.eggs * 2 + (S.stickers >= 2 ? 2 : 0) + (S.gifts >= 10 ? 2 : 0) + (S.chips.includes('secrets') ? 4 : 0),
+        why: [env.eggs && `found ${env.eggs} secret${env.eggs > 1 ? 's' : ''}`, S.stickers >= 2 && 'threw the stickers', S.gifts >= 10 && 'spammed gifts', S.chips.includes('secrets') && 'picked “Secret hunter”'] }
     ].sort((a, b) => b.s - a.s);
     const intent = intents[0].s >= 3 ? { ...intents[0], sure: intents[0].s >= 5 ? 'Fairly sure' : 'Leaning' } : null;
 
@@ -2285,8 +2291,8 @@ GROUP BY i.description, a.touchpoint;`;
     const thin = S.active < 20;
     const bars = A.ranked.slice(0, 6).map(s => `<li><span>${esc(s.name)}</span><i style="--w:${Math.max(4, s.dwell / A.ranked[0].dwell * 100)}%"></i><b>${s.dwell}s</b></li>`).join('');
     const next = A.intent?.k === 'Hiring' ? ['hire', 'Email me about the role']
-      : A.intent?.k === 'A fellow builder' ? ['coffee', 'Grab a coffee chat']
-      : A.intent ? ['hi', 'Say hi'] : null;
+      : A.intent?.k === 'A fellow builder' ? ['talk', 'Let’s talk product']
+      : A.intent ? ['secrets', 'Ask me for a hint'] : null;
     rp.innerHTML = `<div class="rp-sheet">
       <button class="rp-x" data-rp="close" aria-label="Close report">×</button>
       <p class="rp-k"><i></i> Session report · Participant 001 (you) · ${mmss(A.t)} recorded</p>
