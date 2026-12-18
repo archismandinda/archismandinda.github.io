@@ -206,13 +206,19 @@ $('[data-close]', story).addEventListener('click', closeStory);
 story.addEventListener('click', e => { if (e.target === story) closeStory(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
 
-// contact: pick a reason, get a drafted email (same drafts as the big site)
+// contact: pick a reason, get a drafted email
 {
+  // each draft is short, in the visitor's voice, with [brackets] where they fill in their bit
+  const eggs = () => { try { return (JSON.parse(localStorage.getItem('ad-eggs')) || []).length; } catch (e) { return 0; } };
   const MSG = {
-    hire: { s: 'PM role at [your company]', b: 'Hi Archisman,\n\nI’m hiring for a product manager role at [company] and your portfolio caught my eye. Are you open to a quick call this week?\n\nThanks,\n' },
-    coffee: { s: 'Coffee chat?', b: 'Hi Archisman,\n\nI’d love to swap notes on consumer products over a coffee or a call. When works for you?\n\n' },
-    tripcash: { s: 'About TripCash', b: 'Hi Archisman,\n\nI tried TripCash and wanted to say: \n\n' },
-    hi: { s: 'Hello from your portfolio', b: 'Hi Archisman,\n\n' }
+    hire: () => ({ s: 'PM role at [Company]: open to a chat?', b: 'Hi Archisman,\n\nI’m hiring a [role] for [team] at [Company], and your work on [Sony / Moj / TakaTak / TripCash] stood out.\n\nOpen to a 20-min call this week? Here’s the role: [link]\n\n[Your name]' }),
+    talk: () => ({ s: 'Swapping notes on consumer products', b: 'Hi Archisman,\n\nI’m working on [what you’re building] and would love to trade notes on [growth / creators / subscriptions / something else].\n\nCoffee or a 20-min call sometime?\n\n[Your name]' }),
+    demos: () => ({ s: 'Played your [prototype] prototype', b: 'Hi Archisman,\n\nI played the [prototype] prototype on your portfolio.\n\nWhat stuck with me: [one thing]\nWhat I’d change: [one thing]\n\n[Your name]' }),
+    secrets: () => {
+      const n = eggs();
+      if (n >= 5) return { s: 'Found all 5 secrets on your portfolio', b: 'Hi Archisman,\n\nFound all 5 secrets. Favourite one: [which]. Do I win something?\n\n[Your name]' };
+      return { s: `Found ${n}/5 secrets. Hint, please?`, b: `Hi Archisman,\n\nI’ve found ${n} of your 5 secrets${n ? ' so far' : ' (zero, so far)'}. A hint for the next one?\n\n[Your name]` };
+    }
   };
   const send = $('#cp-send'), ph = $('.ph', send), chips = $$('.cp-chips button'), PH = ph.textContent;
   $('.cp-chips').addEventListener('click', e => {
@@ -222,7 +228,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
     chips.forEach(x => { x.classList.toggle('on', on && x === b); x.setAttribute('aria-pressed', on && x === b); });
     send.classList.toggle('filled', on);
     if (!on) { send.href = `mailto:${EMAIL}`; ph.textContent = PH; return; }
-    const m = MSG[b.dataset.msg];
+    const m = MSG[b.dataset.msg]();
     send.href = `mailto:${EMAIL}?subject=${encodeURIComponent(m.s)}&body=${encodeURIComponent(m.b)}`;
     ph.textContent = m.s;
   });
